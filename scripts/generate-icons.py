@@ -5,50 +5,59 @@ base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 out_dir = os.path.join(base, 'public', 'icon')
 os.makedirs(out_dir, exist_ok=True)
 
-def draw_icon(size):
-    img = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+# Supersampling scale: draw at SIZE * SCALE then downscale with LANCZOS
+# for smooth anti-aliased edges.
+SCALE = 8
+
+
+def draw_icon(size: int) -> Image.Image:
+    canvas = size * SCALE
+    img = Image.new('RGBA', (canvas, canvas), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
-    # Background rounded rect
-    radius = size * 24 // 128
-    margin = 0
-    draw.rounded_rectangle(
-        [margin, margin, size - margin, size - margin],
-        radius=radius,
-        fill=(79, 70, 229, 255)
+    cx, cy = canvas // 2, canvas // 2
+
+    # Background circle fills the whole canvas
+    draw.ellipse(
+        [0, 0, canvas, canvas],
+        fill=(103, 178, 121, 255),  # brand-500 #67b279
     )
 
-    cx, cy = size // 2, size // 2
-    r = size * 44 // 128
-    width = max(1, size * 10 // 128)
-
-    # Outer circle
-    draw.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(255, 255, 255, 255), width=width)
+    # Outer clock circle
+    r = canvas * 44 // 128
+    width = max(1, canvas * 10 // 128)
+    draw.ellipse(
+        [cx - r, cy - r, cx + r, cy + r],
+        outline=(255, 255, 255, 255),
+        width=width,
+    )
 
     # Clock hands
+    hand_width = max(1, canvas * 10 // 128)
     # Hour hand pointing up
-    hand_width = max(1, size * 10 // 128)
     draw.line(
         [(cx, cy - r * 34 // 44), (cx, cy)],
         fill=(255, 255, 255, 255),
-        width=hand_width
+        width=hand_width,
     )
     # Minute hand pointing down-right
     draw.line(
         [(cx, cy), (cx + r * 24 // 44, cy + r * 16 // 44)],
         fill=(255, 255, 255, 255),
-        width=hand_width
+        width=hand_width,
     )
 
-    # Red slash
-    red_width = max(1, size * 10 // 128)
+    # Amber slash
+    amber_width = max(1, canvas * 10 // 128)
     draw.line(
-        [(size * 30 // 128, cy), (size * 44 // 128, cy)],
-        fill=(248, 113, 113, 255),
-        width=red_width
+        [(canvas * 30 // 128, cy), (canvas * 44 // 128, cy)],
+        fill=(245, 158, 11, 255),  # amber-500
+        width=amber_width,
     )
 
-    return img
+    # Downscale with high-quality anti-aliasing
+    return img.resize((size, size), Image.LANCZOS)
+
 
 for s in [16, 32, 48, 128]:
     draw_icon(s).save(os.path.join(out_dir, f'{s}.png'))

@@ -6,7 +6,7 @@
         v-model="form.name"
         type="text"
         required
-        class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+        class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
       />
     </div>
 
@@ -15,7 +15,7 @@
         <label class="block text-sm font-medium text-gray-700">{{ t('ruleAction') }}</label>
         <select
           v-model="form.action"
-          class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+          class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
         >
           <option value="block">Block</option>
           <option value="warn">Warn</option>
@@ -27,7 +27,7 @@
           v-model.number="limitMinutes"
           type="number"
           min="0"
-          class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+          class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
         />
       </div>
     </div>
@@ -37,7 +37,7 @@
         <label class="block text-sm font-medium text-gray-700">{{ t('matchType') }}</label>
         <select
           v-model="form.matchType"
-          class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+          class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
         >
           <option value="domain">Domain</option>
           <option value="glob">Glob</option>
@@ -50,7 +50,7 @@
           v-model="form.pattern"
           type="text"
           required
-          class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+          class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
         />
       </div>
     </div>
@@ -64,7 +64,7 @@
             :key="day - 1"
             type="button"
             class="h-8 w-8 rounded text-xs font-medium"
-            :class="window.days.includes(day - 1) ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-600'"
+            :class="window.days.includes(day - 1) ? 'bg-brand-600 text-white' : 'bg-gray-100 text-gray-600'"
             @click="toggleDay(window, day - 1)"
           >
             {{ dayLabel(day - 1) }}
@@ -83,7 +83,7 @@
         />
         <button type="button" class="text-red-500 hover:text-red-700" @click="removeWindow(idx)">×</button>
       </div>
-      <button type="button" class="mt-2 text-sm text-indigo-600 hover:text-indigo-800" @click="addWindow">
+      <button type="button" class="mt-2 text-sm text-brand-600 hover:text-brand-800" @click="addWindow">
         + {{ t('addSchedule') }}
       </button>
     </div>
@@ -91,7 +91,7 @@
     <div class="flex gap-2 pt-2">
       <button
         type="submit"
-        class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+        class="rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
       >
         {{ t('save') }}
       </button>

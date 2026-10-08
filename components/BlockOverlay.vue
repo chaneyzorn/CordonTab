@@ -1,43 +1,43 @@
 <template>
   <div
-    class="fixed inset-0 z-[2147483647] flex flex-col items-center justify-center bg-gray-900/90 p-6 text-center text-white backdrop-blur-sm"
+    class="fixed inset-0 z-[2147483647] flex flex-col items-center justify-center bg-amber-900/85 p-6 text-center text-white backdrop-blur-sm"
   >
-    <div class="max-w-md rounded-2xl bg-gray-800 p-8 shadow-2xl ring-1 ring-white/10">
-      <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-500/20">
-        <svg class="h-8 w-8 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+    <div class="max-w-md rounded-2xl bg-white p-8 shadow-2xl ring-1 ring-amber-200">
+      <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-amber-100">
+        <svg class="h-8 w-8 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
       </div>
 
-      <h2 class="mb-2 text-2xl font-bold">{{ t('blockTitle') }}</h2>
-      <p class="mb-6 text-gray-300">
+      <h2 class="mb-2 text-2xl font-bold text-gray-900">{{ t('blockTitle') }}</h2>
+      <p class="mb-6 text-gray-600">
         {{ blockMessage }}
       </p>
 
-      <div class="mb-6 rounded-lg bg-gray-700/50 p-4 text-sm">
+      <div class="mb-6 rounded-lg bg-amber-50 p-4 text-sm ring-1 ring-amber-100">
         <div class="flex justify-between">
-          <span class="text-gray-400">{{ t('labelDomain') }}</span>
-          <span class="font-medium">{{ domain }}</span>
+          <span class="text-gray-500">{{ t('labelDomain') }}</span>
+          <span class="font-medium text-gray-900">{{ domain }}</span>
         </div>
         <div class="mt-2 flex justify-between">
-          <span class="text-gray-400">{{ t('labelUsed') }}</span>
-          <span class="font-medium">{{ formatDuration(usedSeconds) }}</span>
+          <span class="text-gray-500">{{ t('labelUsed') }}</span>
+          <span class="font-medium text-gray-900">{{ formatDuration(usedSeconds) }}</span>
         </div>
         <div v-if="limitSeconds" class="mt-2 flex justify-between">
-          <span class="text-gray-400">{{ t('labelLimit') }}</span>
-          <span class="font-medium">{{ formatDuration(limitSeconds) }}</span>
+          <span class="text-gray-500">{{ t('labelLimit') }}</span>
+          <span class="font-medium text-gray-900">{{ formatDuration(limitSeconds) }}</span>
         </div>
       </div>
 
       <div class="flex flex-col gap-3">
         <button
-          class="rounded-lg bg-red-500 px-5 py-2.5 font-semibold text-white transition hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-400"
+          class="rounded-lg bg-amber-500 px-5 py-2.5 font-semibold text-white transition hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-400"
           @click="$emit('close')"
         >
           {{ t('blockCloseTab') }}
         </button>
         <button
-          class="rounded-lg bg-gray-700 px-5 py-2.5 font-medium text-white transition hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-400"
+          class="rounded-lg bg-brand-500 px-5 py-2.5 font-medium text-white transition hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-400"
           @click="$emit('override', overrideMinutes)"
         >
           {{ overrideLabel }}

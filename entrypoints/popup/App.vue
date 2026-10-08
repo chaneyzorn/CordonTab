@@ -1,10 +1,10 @@
 <template>
   <div class="w-80 p-4">
     <div class="mb-4 flex items-center justify-between">
-      <h1 class="text-lg font-bold text-indigo-600">{{ t('popupTitle') }}</h1>
+      <h1 class="text-lg font-bold text-brand-600">{{ t('popupTitle') }}</h1>
       <span
         v-if="activeMode"
-        class="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-medium text-indigo-700"
+        class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-700"
       >
         {{ t(activeMode.name) || activeMode.name }}
       </span>
@@ -47,8 +47,8 @@
             class="rounded-lg border px-2 py-2 text-xs font-medium transition"
             :class="
               activeMode?.id === mode.id
-                ? 'border-indigo-600 bg-indigo-600 text-white'
-                : 'border-gray-200 bg-white text-gray-700 hover:border-indigo-300 hover:bg-indigo-50'
+                ? 'border-brand-500 bg-brand-500 text-white'
+                : 'border-gray-200 bg-white text-gray-700 hover:border-brand-300 hover:bg-brand-50'
             "
             @click="switchMode(mode.id)"
           >
@@ -58,7 +58,7 @@
       </div>
 
       <button
-        class="w-full rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-200"
+        class="w-full rounded-lg bg-amber-100 px-4 py-2 text-sm font-medium text-amber-700 transition hover:bg-amber-200"
         @click="openOptions"
       >
         {{ t('openOptions') }}

@@ -6,7 +6,7 @@
         v-model="form.name"
         type="text"
         required
-        class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+        class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
       />
     </div>
 
@@ -15,7 +15,7 @@
       <input
         v-model="form.description"
         type="text"
-        class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+        class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
       />
     </div>
 
@@ -31,7 +31,7 @@
             v-model="form.ruleIds"
             type="checkbox"
             :value="rule.id"
-            class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+            class="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
           />
           <span class="text-gray-700">{{ rule.name }}</span>
           <span class="text-xs text-gray-400">({{ rule.pattern }})</span>
@@ -43,7 +43,7 @@
     <div class="flex gap-2 pt-2">
       <button
         type="submit"
-        class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+        class="rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
       >
         {{ t('save') }}
       </button>

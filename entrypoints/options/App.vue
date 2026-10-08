@@ -2,7 +2,7 @@
   <div class="min-h-screen bg-gray-50">
     <header class="border-b border-gray-200 bg-white">
       <div class="mx-auto max-w-5xl px-6 py-4">
-        <h1 class="text-2xl font-bold text-indigo-600">{{ t('optionsTitle') }}</h1>
+        <h1 class="text-2xl font-bold text-brand-600">{{ t('optionsTitle') }}</h1>
       </div>
     </header>
 
@@ -12,7 +12,7 @@
           v-for="tab in tabs"
           :key="tab.id"
           class="rounded-md px-4 py-2 text-sm font-medium transition"
-          :class="activeTab === tab.id ? 'bg-indigo-600 text-white' : 'text-gray-600 hover:bg-gray-100'"
+          :class="activeTab === tab.id ? 'bg-brand-600 text-white' : 'text-gray-600 hover:bg-gray-100'"
           @click="activeTab = tab.id"
         >
           {{ tab.label }}
@@ -35,7 +35,7 @@
         <div class="mb-4 flex items-center justify-between">
           <h2 class="text-lg font-semibold text-gray-800">{{ t('sectionRules') }}</h2>
           <button
-            class="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700"
+            class="rounded-md bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
             @click="startAddRule"
           >
             {{ t('addRule') }}
@@ -66,7 +66,7 @@
             </div>
             <div class="flex gap-2">
               <button
-                class="rounded-md bg-gray-100 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-200"
+                class="rounded-md bg-amber-100 px-3 py-1.5 text-sm text-amber-700 hover:bg-amber-200"
                 @click="editingRule = rule"
               >
                 {{ t('edit') }}
@@ -87,7 +87,7 @@
         <div class="mb-4 flex items-center justify-between">
           <h2 class="text-lg font-semibold text-gray-800">{{ t('sectionModes') }}</h2>
           <button
-            class="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700"
+            class="rounded-md bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
             @click="startAddMode"
           >
             {{ t('addMode') }}
@@ -109,7 +109,7 @@
             v-for="mode in modes.modes.value"
             :key="mode.id"
             class="rounded-lg border border-gray-200 bg-white p-4"
-            :class="modes.activeMode.value?.id === mode.id ? 'ring-2 ring-indigo-500' : ''"
+            :class="modes.activeMode.value?.id === mode.id ? 'ring-2 ring-brand-500' : ''"
           >
             <div class="mb-2 flex items-start justify-between">
               <div>
@@ -118,7 +118,7 @@
               </div>
               <span
                 v-if="modes.activeMode.value?.id === mode.id"
-                class="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-700"
+                class="rounded-full bg-brand-100 px-2 py-0.5 text-xs font-medium text-brand-700"
               >
                 {{ t('active') }}
               </span>
@@ -127,14 +127,14 @@
             <div class="flex gap-2">
               <button
                 v-if="modes.activeMode.value?.id !== mode.id"
-                class="rounded-md bg-indigo-600 px-3 py-1.5 text-sm text-white hover:bg-indigo-700"
+                class="rounded-md bg-brand-600 px-3 py-1.5 text-sm text-white hover:bg-brand-700"
                 @click="modes.activate(mode.id)"
               >
                 {{ t('activate') }}
               </button>
               <button
                 v-if="mode.type === 'custom'"
-                class="rounded-md bg-gray-100 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-200"
+                class="rounded-md bg-amber-100 px-3 py-1.5 text-sm text-amber-700 hover:bg-amber-200"
                 @click="editingMode = mode"
               >
                 {{ t('edit') }}
@@ -158,7 +158,7 @@
           <p class="mb-4 text-sm text-gray-600">{{ t('settingsDescription') }}</p>
           <div class="flex gap-2">
             <button
-              class="rounded-md bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200"
+              class="rounded-md bg-amber-100 px-4 py-2 text-sm font-medium text-amber-700 hover:bg-amber-200"
               @click="exportData"
             >
               {{ t('exportData') }}

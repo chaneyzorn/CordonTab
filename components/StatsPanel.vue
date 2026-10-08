@@ -5,7 +5,7 @@
         v-for="r in ranges"
         :key="r"
         class="rounded-md px-3 py-1.5 text-sm font-medium"
-        :class="range === r ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'"
+        :class="range === r ? 'bg-brand-500 text-white' : 'bg-white text-gray-700 hover:bg-brand-50'"
         @click="$emit('update:range', r)"
       >
         {{ t(`range${r.charAt(0).toUpperCase() + r.slice(1)}`) }}
