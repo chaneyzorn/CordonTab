@@ -15,7 +15,7 @@ import {
 } from '../db';
 import { state, isOverridden, setOverride } from './state';
 import type { ActiveSession } from './state';
-import { getDomain, isChromeInternalUrl, isValidHttpUrl } from '../utils/domain';
+import { getDomain, getDomainLabel, isChromeInternalUrl, isValidHttpUrl } from '../utils/domain';
 import { dateString, formatDuration } from '../utils/time';
 import { findBlockingRule } from '../utils/matcher';
 import { PRESET_MODES, PRESET_RULES } from '../utils/constants';
@@ -134,22 +134,23 @@ function startSession(
   url: string | undefined,
   title: string | undefined
 ): void {
-  const domain = getDomain(url);
+  const domain = getDomainLabel(url) || '';
+  const realDomain = getDomain(url);
   const now = Date.now();
 
   state.activeSession = {
     tabId,
     windowId,
     url: url || '',
-    domain: domain || '',
+    domain,
     startedAt: now,
   };
 
-  if (domain && isValidHttpUrl(url)) {
-    const last = lastOpenAt.get(domain);
+  if (realDomain && isValidHttpUrl(url)) {
+    const last = lastOpenAt.get(realDomain);
     if (!last || now - last > OPEN_COUNT_DEBOUNCE_MS) {
-      lastOpenAt.set(domain, now);
-      incrementOpenCount(dateString(now), domain, now).catch(console.error);
+      lastOpenAt.set(realDomain, now);
+      incrementOpenCount(dateString(now), realDomain, now).catch(console.error);
     }
   }
 
@@ -163,7 +164,7 @@ function startSession(
     title,
   }).catch(console.error);
 
-  evaluateAndNotify(tabId, url, domain);
+  evaluateAndNotify(tabId, url, realDomain);
 }
 
 async function evaluateAndNotify(
