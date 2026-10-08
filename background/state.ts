@@ -1,0 +1,33 @@
+export interface ActiveSession {
+  tabId: number;
+  windowId: number;
+  url: string;
+  domain: string;
+  startedAt: number;
+}
+
+export interface BackgroundState {
+  activeSession: ActiveSession | null;
+  focusedWindowId: number | null;
+  overrides: Map<string, number>; // domain -> until timestamp
+}
+
+export const state: BackgroundState = {
+  activeSession: null,
+  focusedWindowId: null,
+  overrides: new Map(),
+};
+
+export function isOverridden(domain: string): boolean {
+  const until = state.overrides.get(domain);
+  if (!until) return false;
+  if (Date.now() > until) {
+    state.overrides.delete(domain);
+    return false;
+  }
+  return true;
+}
+
+export function setOverride(domain: string, minutes: number): void {
+  state.overrides.set(domain, Date.now() + minutes * 60 * 1000);
+}

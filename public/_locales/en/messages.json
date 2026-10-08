@@ -1,0 +1,171 @@
+{
+  "extName": {
+    "message": "CordonTab - Screen Time & Blocker",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Track time spent per tab and domain locally, block distracting sites by rules and modes.",
+    "description": "Extension description"
+  },
+  "popupTitle": {
+    "message": "Today"
+  },
+  "optionsTitle": {
+    "message": "CordonTab Settings"
+  },
+  "blockTitle": {
+    "message": "Usage limit reached"
+  },
+  "blockMessage": {
+    "message": "$DOMAIN$ has been used for $USED$ / $LIMIT$ today.",
+    "placeholders": {
+      "domain": { "content": "$1", "example": "youtube.com" },
+      "used": { "content": "$2", "example": "1h 30m" },
+      "limit": { "content": "$3", "example": "2h" }
+    }
+  },
+  "blockCloseTab": {
+    "message": "Close tab"
+  },
+  "blockOverride": {
+    "message": "Allow $MINUTES$ more minutes",
+    "placeholders": {
+      "minutes": { "content": "$1", "example": "15" }
+    }
+  },
+  "modeWork": {
+    "message": "Work Mode"
+  },
+  "modeLeisure": {
+    "message": "Leisure Mode"
+  },
+  "modeFocus": {
+    "message": "Focus Mode"
+  },
+  "labelDomain": {
+    "message": "Domain"
+  },
+  "labelUsed": {
+    "message": "Time used"
+  },
+  "labelLimit": {
+    "message": "Limit"
+  },
+  "labelOpenCount": {
+    "message": "Opens"
+  },
+  "loading": {
+    "message": "Loading..."
+  },
+  "sectionTopDomains": {
+    "message": "Top domains"
+  },
+  "sectionModes": {
+    "message": "Quick switch"
+  },
+  "noDataYet": {
+    "message": "No browsing data today"
+  },
+  "openOptions": {
+    "message": "Open settings"
+  },
+  "ruleName": {
+    "message": "Name"
+  },
+  "rulePattern": {
+    "message": "Pattern"
+  },
+  "ruleAction": {
+    "message": "Action"
+  },
+  "ruleLimit": {
+    "message": "Daily limit (min)"
+  },
+  "ruleSchedule": {
+    "message": "Schedule"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "delete": {
+    "message": "Delete"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "addRule": {
+    "message": "Add rule"
+  },
+  "addMode": {
+    "message": "Add mode"
+  },
+  "modeName": {
+    "message": "Mode name"
+  },
+  "active": {
+    "message": "Active"
+  },
+  "tabStats": {
+    "message": "Stats"
+  },
+  "tabRules": {
+    "message": "Rules"
+  },
+  "tabModes": {
+    "message": "Modes"
+  },
+  "tabSettings": {
+    "message": "Settings"
+  },
+  "sectionStats": {
+    "message": "Usage Statistics"
+  },
+  "sectionRules": {
+    "message": "Blocking Rules"
+  },
+  "sectionSettings": {
+    "message": "Data & Settings"
+  },
+  "edit": {
+    "message": "Edit"
+  },
+  "activate": {
+    "message": "Activate"
+  },
+  "matchType": {
+    "message": "Match type"
+  },
+  "addSchedule": {
+    "message": "Add window"
+  },
+  "description": {
+    "message": "Description"
+  },
+  "selectRules": {
+    "message": "Select rules"
+  },
+  "noRules": {
+    "message": "No rules yet"
+  },
+  "rangeToday": {
+    "message": "Today"
+  },
+  "rangeWeek": {
+    "message": "Last 7 days"
+  },
+  "rangeMonth": {
+    "message": "Last 30 days"
+  },
+  "settingsDescription": {
+    "message": "All data is stored locally in IndexedDB and is never uploaded to any server."
+  },
+  "exportData": {
+    "message": "Export backup"
+  },
+  "clearData": {
+    "message": "Clear all data"
+  },
+  "confirmClearData": {
+    "message": "Are you sure you want to clear all stats, rules, and modes? This cannot be undone."
+  }
+}

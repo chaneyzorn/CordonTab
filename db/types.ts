@@ -1,0 +1,68 @@
+export type EventType =
+  | 'tabActivated'
+  | 'tabUpdated'
+  | 'tabRemoved'
+  | 'windowFocused'
+  | 'windowRemoved'
+  | 'idle'
+  | 'block'
+  | 'allowOverride';
+
+export interface EventRecord {
+  id?: number;
+  timestamp: number;
+  type: EventType;
+  tabId?: number;
+  windowId?: number;
+  url?: string;
+  domain?: string;
+  title?: string;
+}
+
+export type MatchType = 'domain' | 'glob' | 'regex';
+export type RuleAction = 'block' | 'warn';
+
+export interface TimeWindow {
+  days: number[]; // 0 = Sunday, 6 = Saturday
+  start: string; // "HH:mm"
+  end: string; // "HH:mm"
+}
+
+export interface Rule {
+  id: string;
+  name: string;
+  enabled: boolean;
+  matchType: MatchType;
+  pattern: string;
+  action: RuleAction;
+  dailyLimitSeconds?: number;
+  schedule?: TimeWindow[];
+}
+
+export interface Mode {
+  id: string;
+  name: string;
+  description?: string;
+  type: 'preset' | 'custom';
+  ruleIds: string[];
+  order: number;
+  isActive: boolean;
+}
+
+export interface DomainStat {
+  id?: [string, string]; // [date, domain]
+  date: string; // "YYYY-MM-DD"
+  domain: string;
+  totalSeconds: number;
+  openCount: number;
+  firstSeenAt: number;
+  lastSeenAt: number;
+}
+
+export interface Settings {
+  id: 'global';
+  activeModeId: string;
+  trackingEnabled: boolean;
+  overrideMinutes: number;
+  lastCleanupAt: number;
+}
