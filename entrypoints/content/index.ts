@@ -10,6 +10,14 @@ export default defineContentScript({
   matches: ['<all_urls>'],
   runAt: 'document_idle',
   main(ctx) {
+    // Prevent duplicate listeners when the content script is re-injected after
+    // an extension reload. Clean up any stale overlay host from a previous run.
+    if ((window as any).__CORDONTAB_CONTENT_SCRIPT) {
+      document.getElementById(HOST_ID)?.remove();
+      return;
+    }
+    (window as any).__CORDONTAB_CONTENT_SCRIPT = true;
+
     let app: ReturnType<typeof createApp> | null = null;
     let host: HTMLElement | null = null;
     let shadowRoot: ShadowRoot | null = null;
@@ -17,6 +25,7 @@ export default defineContentScript({
 
     function ensureHost(): HTMLElement {
       if (host) return host;
+      document.getElementById(HOST_ID)?.remove();
       host = document.createElement('div');
       host.id = HOST_ID;
       document.body.appendChild(host);

@@ -99,6 +99,13 @@ export async function startupTracking(): Promise<void> {
     details: 'extension startup',
   });
 
+  // Restore focused window so tab activation events can be evaluated right away
+  // after an extension reload, even before a windows.onFocusChanged event fires.
+  const focusedWindow = await chrome.windows.getLastFocused({ populate: false });
+  if (focusedWindow?.id) {
+    state.focusedWindowId = focusedWindow.id;
+  }
+
   if (settings.trackBackgroundWindows) {
     const tabs = await getActiveTabsInAllWindows();
     for (const tab of tabs) {
@@ -106,14 +113,12 @@ export async function startupTracking(): Promise<void> {
         await startSession(tab, now);
       }
     }
-  } else {
-    const focusedWindow = await chrome.windows.getLastFocused({ populate: false });
-    if (focusedWindow?.id) {
-      state.focusedWindowId = focusedWindow.id;
-      const tabs = await chrome.tabs.query({ active: true, windowId: focusedWindow.id });
-      if (tabs[0]) await startSession(tabs[0], now);
-    }
+  } else if (state.focusedWindowId) {
+    const tabs = await chrome.tabs.query({ active: true, windowId: state.focusedWindowId });
+    if (tabs[0]) await startSession(tabs[0], now);
   }
+
+  await reevaluateActiveTabs();
 }
 
 export async function flushAllSessions(reason: string): Promise<void> {
@@ -255,6 +260,11 @@ export async function handleTabActivated(activeInfo: chrome.tabs.TabActiveInfo):
   const now = Date.now();
   const settings = await getSettings();
 
+  // A tab activation implies its window is focused; restore the value after reload.
+  if (state.focusedWindowId === null) {
+    state.focusedWindowId = windowId;
+  }
+
   if (!(await shouldTrackWindow(windowId, settings.trackBackgroundWindows))) {
     await stopSessionForWindow(windowId, now);
     return;
@@ -276,7 +286,7 @@ export async function handleTabActivated(activeInfo: chrome.tabs.TabActiveInfo):
     await stopSessionForWindow(windowId, now);
   }
 
-  await updateActionIcon();
+  await reevaluateActiveTabs();
 }
 
 export async function handleTabUpdated(
@@ -324,7 +334,7 @@ export async function handleTabUpdated(
     }
   }
 
-  await updateActionIcon();
+  await reevaluateActiveTabs();
 }
 
 export async function handleWindowFocusChanged(windowId: number): Promise<void> {
@@ -347,7 +357,7 @@ export async function handleWindowFocusChanged(windowId: number): Promise<void> 
         await stopSessionForWindow(winId, now);
       }
     }
-    await updateActionIcon();
+    await reevaluateActiveTabs();
     return;
   }
 
@@ -368,7 +378,7 @@ export async function handleWindowFocusChanged(windowId: number): Promise<void> 
     }
   }
 
-  await updateActionIcon();
+  await reevaluateActiveTabs();
 }
 
 export async function handleTabRemoved(tabId: number, removeInfo?: chrome.tabs.TabRemoveInfo): Promise<void> {
@@ -482,6 +492,10 @@ export async function handleAlarm(alarm: chrome.alarms.Alarm): Promise<void> {
       const tab = await getFocusedActiveTab();
       if (tab) await startSession(tab, now);
     }
+
+    // Re-evaluate active tabs periodically so time limits and override expirations
+    // are enforced on the currently tracked tab(s).
+    await reevaluateActiveTabs();
   } else if (alarm.name === 'cordon-cleanup') {
     const cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000; // 90 days
     const { cleanupEventsBefore } = await import('../db/events');
@@ -550,8 +564,6 @@ export async function getCurrentStatus() {
       : undefined,
     activeSessions: sessions,
   };
-
-  await updateActionIcon();
 }
 
 export async function updateActionIcon(): Promise<void> {
@@ -715,6 +727,8 @@ export async function setTrackBackgroundWindows(enabled: boolean): Promise<void>
     timestamp: Date.now(),
     details: enabled ? 'background tracking enabled' : 'background tracking disabled',
   });
+
+  await reevaluateActiveTabs();
 }
 
 export async function switchMode(modeId: string): Promise<void> {
@@ -728,12 +742,7 @@ export async function switchMode(modeId: string): Promise<void> {
   // Clean up expired overrides when switching modes
   await cleanupExpiredOverrides();
 
-  // Re-evaluate all active sessions
-  for (const session of state.activeSessions.values()) {
-    await evaluateAndNotify(session.tabId, session.url, getDomain(session.url));
-  }
-
-  await updateActionIcon();
+  await reevaluateActiveTabs();
 }
 
 export async function handleIdleStateChanged(newState: chrome.idle.IdleState): Promise<void> {
@@ -751,7 +760,7 @@ export async function handleIdleStateChanged(newState: chrome.idle.IdleState): P
     for (const [winId] of state.activeSessions) {
       await stopSessionForWindow(winId, now);
     }
-    await updateActionIcon();
+    await reevaluateActiveTabs();
     return;
   }
 
@@ -768,7 +777,7 @@ export async function handleIdleStateChanged(newState: chrome.idle.IdleState): P
     if (tab) await startSession(tab, now);
   }
 
-  await updateActionIcon();
+  await reevaluateActiveTabs();
 }
 
 export async function applyOverride(tabId: number, minutes: number): Promise<void> {
@@ -817,10 +826,9 @@ export async function applyOverride(tabId: number, minutes: number): Promise<voi
       domain,
       details: `+${minutes} minutes`,
     });
-    await sendAllow(tabId);
   }
 
-  await updateActionIcon();
+  await reevaluateActiveTabs();
 }
 
 export async function quickBlockDomain(domain: string): Promise<void> {
@@ -843,7 +851,7 @@ export async function quickBlockDomain(domain: string): Promise<void> {
   if (existingRule) {
     if (mode.ruleIds.includes(existingRule.id)) {
       // Already blocked in current mode
-      await updateActionIcon();
+      await reevaluateActiveTabs();
       return;
     }
 
@@ -880,9 +888,7 @@ export async function quickBlockDomain(domain: string): Promise<void> {
     });
   }
 
-  // Re-evaluate active tabs
-  await reevaluateAllTabs();
-  await updateActionIcon();
+  await reevaluateActiveTabs();
 }
 
 export async function quickOverrideDomain(domain: string, seconds: number): Promise<void> {
@@ -898,9 +904,7 @@ export async function quickOverrideDomain(domain: string, seconds: number): Prom
     details: `quick override ${seconds}s in mode "${mode.name}"`,
   });
 
-  // Re-evaluate active tabs for this domain
-  await reevaluateDomain(domain);
-  await updateActionIcon();
+  await reevaluateActiveTabs();
 }
 
 export async function cancelOverride(domain: string): Promise<void> {
@@ -910,7 +914,7 @@ export async function cancelOverride(domain: string): Promise<void> {
 
   const override = await getActiveOverride(domain, mode.id);
   if (!override) {
-    await updateActionIcon();
+    await reevaluateActiveTabs();
     return;
   }
 
@@ -922,9 +926,7 @@ export async function cancelOverride(domain: string): Promise<void> {
     details: `override cancelled in mode "${mode.name}"`,
   });
 
-  // Re-evaluate active tabs for this domain so they are blocked again
-  await reevaluateDomain(domain);
-  await updateActionIcon();
+  await reevaluateActiveTabs();
 }
 
 export async function quickRemoveDomainFromMode(domain: string): Promise<void> {
@@ -960,8 +962,7 @@ export async function quickRemoveDomainFromMode(domain: string): Promise<void> {
     details: `rules removed from mode "${mode.name}"${override ? ' and override cleared' : ''}`,
   });
 
-  await reevaluateDomain(domain);
-  await updateActionIcon();
+  await reevaluateActiveTabs();
 }
 
 function matchesDomainRule(matchType: import('../db/types').MatchType, pattern: string, domain: string): boolean {
@@ -969,21 +970,9 @@ function matchesDomainRule(matchType: import('../db/types').MatchType, pattern: 
   return matchesPattern(sampleUrl, domain, matchType, pattern);
 }
 
-async function reevaluateAllTabs(): Promise<void> {
-  const tabs = await chrome.tabs.query({});
-  for (const tab of tabs) {
-    if (tab.id && tab.url) {
-      await evaluateAndNotify(tab.id, tab.url, getDomain(tab.url));
-    }
+async function reevaluateActiveTabs(): Promise<void> {
+  for (const session of state.activeSessions.values()) {
+    await evaluateAndNotify(session.tabId, session.url, getDomain(session.url));
   }
-}
-
-async function reevaluateDomain(domain: string): Promise<void> {
-  const tabs = await chrome.tabs.query({});
-  for (const tab of tabs) {
-    const tabDomain = getDomain(tab.url);
-    if (tab.id && tabDomain === domain) {
-      await evaluateAndNotify(tab.id, tab.url, tabDomain);
-    }
-  }
+  await updateActionIcon();
 }

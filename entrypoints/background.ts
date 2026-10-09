@@ -47,8 +47,25 @@ import type {
 export default defineBackground(() => {
   initializeDatabase()
     .then(() => startupTracking())
+    .then(() => reinjectContentScripts())
     .catch(console.error);
   setupAlarms();
+
+  async function reinjectContentScripts(): Promise<void> {
+    try {
+      const tabs = await chrome.tabs.query({});
+      for (const tab of tabs) {
+        if (tab.id && tab.url && (tab.url.startsWith('http://') || tab.url.startsWith('https://'))) {
+          await chrome.scripting.executeScript({
+            target: { tabId: tab.id },
+            files: ['content-scripts/content.js'],
+          });
+        }
+      }
+    } catch {
+      // Ignore tabs that cannot be injected (e.g., chrome://, discarded)
+    }
+  }
 
   chrome.tabs.onActivated.addListener((activeInfo) => {
     handleTabActivated(activeInfo).catch(console.error);
