@@ -1,43 +1,57 @@
 <template>
   <div>
-    <div class="mb-4 flex gap-2">
+    <div class="mb-5 inline-flex rounded-xl border border-gray-100 bg-white p-1 shadow-sm">
       <button
         v-for="r in ranges"
         :key="r"
-        class="rounded-md px-3 py-1.5 text-sm font-medium"
-        :class="range === r ? 'bg-brand-500 text-white' : 'bg-white text-gray-700 hover:bg-brand-50'"
+        class="rounded-lg px-4 py-1.5 text-sm font-medium transition-all duration-200"
+        :class="range === r ? 'bg-brand-500 text-white shadow-sm shadow-brand-500/20' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'"
         @click="$emit('update:range', r)"
       >
         {{ t(`range${r.charAt(0).toUpperCase() + r.slice(1)}`) }}
       </button>
     </div>
 
-    <div v-if="loading" class="py-8 text-center text-sm text-gray-500">{{ t('loading') }}</div>
+    <div v-if="loading" class="py-12 text-center text-sm text-gray-400">{{ t('loading') }}</div>
 
-    <div v-else-if="!stats.length" class="py-8 text-center text-sm text-gray-400">
-      {{ t('noDataYet') }}
+    <div v-else-if="!stats.length" class="rounded-2xl border border-dashed border-gray-200 bg-gray-50/50 py-12 text-center">
+      <p class="text-sm text-gray-400">{{ t('noDataYet') }}</p>
     </div>
 
-    <div v-else class="overflow-hidden rounded-lg border border-gray-200 bg-white">
-      <table class="min-w-full divide-y divide-gray-200">
-        <thead class="bg-gray-50">
-          <tr>
-            <th class="px-4 py-2 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+    <div v-else class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+      <table class="min-w-full">
+        <thead>
+          <tr class="border-b border-gray-100 bg-gray-50/50">
+            <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-400">
               {{ t('labelDomain') }}
             </th>
-            <th class="px-4 py-2 text-right text-xs font-medium uppercase tracking-wider text-gray-500">
+            <th class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-400">
               {{ t('labelUsed') }}
             </th>
-            <th class="px-4 py-2 text-right text-xs font-medium uppercase tracking-wider text-gray-500">
+            <th class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-400">
               {{ t('labelOpenCount') }}
             </th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-gray-200">
-          <tr v-for="stat in stats" :key="stat.domain">
-            <td class="px-4 py-2 text-sm font-medium text-gray-900">{{ stat.domain }}</td>
-            <td class="px-4 py-2 text-right text-sm text-gray-600">{{ formatDuration(stat.totalSeconds) }}</td>
-            <td class="px-4 py-2 text-right text-sm text-gray-600">{{ stat.openCount }}</td>
+        <tbody class="divide-y divide-gray-50">
+          <tr
+            v-for="(stat, idx) in stats"
+            :key="stat.domain"
+            class="transition-colors hover:bg-gray-50/50"
+          >
+            <td class="px-5 py-3.5">
+              <div class="flex items-center gap-3">
+                <span
+                  class="flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-semibold"
+                  :class="idx < 3 ? 'bg-brand-100 text-brand-700' : 'bg-gray-100 text-gray-500'"
+                >
+                  {{ idx + 1 }}
+                </span>
+                <span class="text-sm font-medium text-gray-800">{{ stat.domain }}</span>
+              </div>
+            </td>
+            <td class="px-5 py-3.5 text-right text-sm font-medium text-gray-600">{{ formatDuration(stat.totalSeconds) }}</td>
+            <td class="px-5 py-3.5 text-right text-sm text-gray-500">{{ stat.openCount }}</td>
           </tr>
         </tbody>
       </table>

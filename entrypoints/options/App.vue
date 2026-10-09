@@ -1,18 +1,27 @@
 <template>
-  <div class="min-h-screen bg-gray-50">
-    <header class="border-b border-gray-200 bg-white">
-      <div class="mx-auto max-w-5xl px-6 py-4">
-        <h1 class="text-2xl font-bold text-brand-600">{{ t('optionsTitle') }}</h1>
+  <div class="min-h-screen bg-gray-50/80">
+    <header class="border-b border-gray-100 bg-white/80 backdrop-blur">
+      <div class="mx-auto flex max-w-5xl items-center gap-3 px-8 py-5">
+        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-600 shadow-sm">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 3" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl font-semibold text-gray-900">{{ t('optionsTitle') }}</h1>
+          <p class="text-xs text-gray-500">CordonTab</p>
+        </div>
       </div>
     </header>
 
-    <main class="mx-auto max-w-5xl px-6 py-6">
-      <nav class="mb-6 flex gap-1 rounded-lg bg-white p-1 shadow-sm">
+    <main class="mx-auto max-w-5xl px-8 py-8">
+      <nav class="mb-8 inline-flex rounded-full border border-gray-100 bg-white p-1 shadow-sm">
         <button
           v-for="tab in tabs"
           :key="tab.id"
-          class="rounded-md px-4 py-2 text-sm font-medium transition"
-          :class="activeTab === tab.id ? 'bg-brand-600 text-white' : 'text-gray-600 hover:bg-gray-100'"
+          class="rounded-full px-5 py-2 text-sm font-medium transition-all duration-200"
+          :class="activeTab === tab.id ? 'bg-brand-50 text-brand-700 shadow-sm' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'"
           @click="activeTab = tab.id"
         >
           {{ tab.label }}
@@ -20,8 +29,10 @@
       </nav>
 
       <!-- Stats -->
-      <section v-if="activeTab === 'stats'">
-        <h2 class="mb-4 text-lg font-semibold text-gray-800">{{ t('sectionStats') }}</h2>
+      <section v-if="activeTab === 'stats'" class="animate-fade-in">
+        <div class="mb-6 flex items-center justify-between">
+          <h2 class="text-lg font-semibold text-gray-900">{{ t('sectionStats') }}</h2>
+        </div>
         <StatsPanel
           v-model:range="stats.range.value"
           :loading="stats.loading.value"
@@ -31,13 +42,16 @@
       </section>
 
       <!-- Rules -->
-      <section v-if="activeTab === 'rules'">
-        <div class="mb-4 flex items-center justify-between">
-          <h2 class="text-lg font-semibold text-gray-800">{{ t('sectionRules') }}</h2>
+      <section v-if="activeTab === 'rules'" class="animate-fade-in">
+        <div class="mb-6 flex items-center justify-between">
+          <h2 class="text-lg font-semibold text-gray-900">{{ t('sectionRules') }}</h2>
           <button
-            class="rounded-md bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-brand-500/20 transition-all duration-200 hover:bg-brand-600 hover:shadow-md hover:shadow-brand-500/25"
             @click="startAddRule"
           >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
             {{ t('addRule') }}
           </button>
         </div>
@@ -50,29 +64,38 @@
           @cancel="editingRule = undefined"
         />
 
-        <div v-if="rules.loading.value" class="text-sm text-gray-500">{{ t('loading') }}</div>
-        <div v-else class="space-y-3">
+        <div v-if="rules.loading.value" class="py-10 text-center text-sm text-gray-400">{{ t('loading') }}</div>
+        <div v-else class="grid gap-3">
           <div
             v-for="rule in rules.rules.value"
             :key="rule.id"
-            class="flex items-center justify-between rounded-lg border border-gray-200 bg-white p-4"
+            class="group flex items-center justify-between rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-all duration-200 hover:border-brand-100 hover:shadow-md"
           >
-            <div>
-              <div class="font-medium text-gray-900">{{ rule.name }}</div>
-              <div class="text-sm text-gray-500">
-                {{ rule.matchType }}: {{ rule.pattern }}
-                <span v-if="rule.dailyLimitSeconds">• {{ formatDuration(rule.dailyLimitSeconds) }}</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <div
+                  class="h-2 w-2 rounded-full"
+                  :class="rule.enabled ? 'bg-brand-400' : 'bg-gray-300'"
+                />
+                <div class="font-medium text-gray-900">{{ rule.name }}</div>
+              </div>
+              <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-500">
+                <span class="rounded-md bg-gray-100 px-1.5 py-0.5">{{ rule.matchType }}</span>
+                <span class="truncate max-w-[280px]">{{ rule.pattern }}</span>
+                <span v-if="rule.dailyLimitSeconds" class="rounded-md bg-amber-50 px-1.5 py-0.5 text-amber-700">
+                  {{ formatDuration(rule.dailyLimitSeconds) }}
+                </span>
               </div>
             </div>
-            <div class="flex gap-2">
+            <div class="flex items-center gap-2 pl-4">
               <button
-                class="rounded-md bg-amber-100 px-3 py-1.5 text-sm text-amber-700 hover:bg-amber-200"
+                class="rounded-lg bg-gray-50 px-3 py-1.5 text-sm text-gray-600 transition-colors hover:bg-brand-50 hover:text-brand-700"
                 @click="editingRule = rule"
               >
                 {{ t('edit') }}
               </button>
               <button
-                class="rounded-md bg-red-50 px-3 py-1.5 text-sm text-red-600 hover:bg-red-100"
+                class="rounded-lg bg-red-50 px-3 py-1.5 text-sm text-red-600 transition-colors hover:bg-red-100"
                 @click="rules.remove(rule.id)"
               >
                 {{ t('delete') }}
@@ -83,13 +106,16 @@
       </section>
 
       <!-- Modes -->
-      <section v-if="activeTab === 'modes'">
-        <div class="mb-4 flex items-center justify-between">
-          <h2 class="text-lg font-semibold text-gray-800">{{ t('sectionModes') }}</h2>
+      <section v-if="activeTab === 'modes'" class="animate-fade-in">
+        <div class="mb-6 flex items-center justify-between">
+          <h2 class="text-lg font-semibold text-gray-900">{{ t('sectionModes') }}</h2>
           <button
-            class="rounded-md bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-brand-500/20 transition-all duration-200 hover:bg-brand-600 hover:shadow-md hover:shadow-brand-500/25"
             @click="startAddMode"
           >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
             {{ t('addMode') }}
           </button>
         </div>
@@ -103,45 +129,45 @@
           @cancel="editingMode = undefined"
         />
 
-        <div v-if="modes.loading.value" class="text-sm text-gray-500">{{ t('loading') }}</div>
+        <div v-if="modes.loading.value" class="py-10 text-center text-sm text-gray-400">{{ t('loading') }}</div>
         <div v-else class="grid gap-4 md:grid-cols-2">
           <div
             v-for="mode in modes.modes.value"
             :key="mode.id"
-            class="rounded-lg border border-gray-200 bg-white p-4"
-            :class="modes.activeMode.value?.id === mode.id ? 'ring-2 ring-brand-500' : ''"
+            class="relative rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition-all duration-200"
+            :class="modes.activeMode.value?.id === mode.id ? 'border-brand-200 bg-brand-50/30 ring-1 ring-brand-100' : 'hover:border-brand-100 hover:shadow-md'"
           >
-            <div class="mb-2 flex items-start justify-between">
+            <div class="mb-3 flex items-start justify-between">
               <div>
                 <div class="font-medium text-gray-900">{{ mode.name }}</div>
-                <div class="text-sm text-gray-500">{{ mode.description || '' }}</div>
+                <div class="mt-0.5 text-sm text-gray-500">{{ mode.description || '' }}</div>
               </div>
               <span
                 v-if="modes.activeMode.value?.id === mode.id"
-                class="rounded-full bg-brand-100 px-2 py-0.5 text-xs font-medium text-brand-700"
+                class="rounded-full bg-brand-100 px-2.5 py-1 text-xs font-medium text-brand-700"
               >
                 {{ t('active') }}
               </span>
             </div>
-            <div class="mb-3 text-xs text-gray-400">{{ mode.ruleIds.length }} rules</div>
+            <div class="mb-4 text-xs text-gray-400">{{ mode.ruleIds.length }} rules</div>
             <div class="flex gap-2">
               <button
                 v-if="modes.activeMode.value?.id !== mode.id"
-                class="rounded-md bg-brand-600 px-3 py-1.5 text-sm text-white hover:bg-brand-700"
+                class="rounded-lg bg-brand-500 px-3 py-1.5 text-sm font-medium text-white shadow-sm shadow-brand-500/20 transition-all hover:bg-brand-600 hover:shadow-md"
                 @click="modes.activate(mode.id)"
               >
                 {{ t('activate') }}
               </button>
               <button
                 v-if="mode.type === 'custom'"
-                class="rounded-md bg-amber-100 px-3 py-1.5 text-sm text-amber-700 hover:bg-amber-200"
+                class="rounded-lg bg-gray-50 px-3 py-1.5 text-sm text-gray-600 transition-colors hover:bg-brand-50 hover:text-brand-700"
                 @click="editingMode = mode"
               >
                 {{ t('edit') }}
               </button>
               <button
                 v-if="mode.type === 'custom'"
-                class="rounded-md bg-red-50 px-3 py-1.5 text-sm text-red-600 hover:bg-red-100"
+                class="rounded-lg bg-red-50 px-3 py-1.5 text-sm text-red-600 transition-colors hover:bg-red-100"
                 @click="modes.remove(mode.id)"
               >
                 {{ t('delete') }}
@@ -152,21 +178,27 @@
       </section>
 
       <!-- Settings -->
-      <section v-if="activeTab === 'settings'">
-        <h2 class="mb-4 text-lg font-semibold text-gray-800">{{ t('sectionSettings') }}</h2>
-        <div class="rounded-lg border border-gray-200 bg-white p-4">
-          <p class="mb-4 text-sm text-gray-600">{{ t('settingsDescription') }}</p>
-          <div class="flex gap-2">
+      <section v-if="activeTab === 'settings'" class="animate-fade-in">
+        <h2 class="mb-6 text-lg font-semibold text-gray-900">{{ t('sectionSettings') }}</h2>
+        <div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+          <p class="mb-5 text-sm leading-relaxed text-gray-600">{{ t('settingsDescription') }}</p>
+          <div class="flex gap-3">
             <button
-              class="rounded-md bg-amber-100 px-4 py-2 text-sm font-medium text-amber-700 hover:bg-amber-200"
+              class="inline-flex items-center gap-1.5 rounded-xl bg-brand-50 px-4 py-2.5 text-sm font-medium text-brand-700 transition-colors hover:bg-brand-100"
               @click="exportData"
             >
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
               {{ t('exportData') }}
             </button>
             <button
-              class="rounded-md bg-red-50 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-100"
+              class="inline-flex items-center gap-1.5 rounded-xl bg-red-50 px-4 py-2.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-100"
               @click="clearData"
             >
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
               {{ t('clearData') }}
             </button>
           </div>
@@ -209,7 +241,6 @@ function t(key: string): string {
 
 function startAddRule() {
   editingRule.value = undefined;
-  // Force re-render by toggling
   setTimeout(() => {
     editingRule.value = {
       id: crypto.randomUUID(),
@@ -271,3 +302,13 @@ async function clearData() {
   location.reload();
 }
 </script>
+
+<style>
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+</style>

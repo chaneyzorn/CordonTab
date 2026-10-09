@@ -1,55 +1,59 @@
 <template>
-  <form class="space-y-4 rounded-lg border border-gray-200 bg-white p-4" @submit.prevent="submit">
+  <form class="space-y-5 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm" @submit.prevent="submit">
     <div>
-      <label class="block text-sm font-medium text-gray-700">{{ t('modeName') }}</label>
+      <label class="mb-1.5 block text-sm font-medium text-gray-700">{{ t('modeName') }}</label>
       <input
         v-model="form.name"
         type="text"
         required
-        class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+        class="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-4 py-2.5 text-sm text-gray-900 outline-none transition-all duration-200 placeholder:text-gray-400 focus:border-brand-300 focus:bg-white focus:ring-4 focus:ring-brand-500/10"
+        :placeholder="t('modeName')"
       />
     </div>
 
     <div>
-      <label class="block text-sm font-medium text-gray-700">{{ t('description') }}</label>
+      <label class="mb-1.5 block text-sm font-medium text-gray-700">{{ t('description') }}</label>
       <input
         v-model="form.description"
         type="text"
-        class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+        class="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-4 py-2.5 text-sm text-gray-900 outline-none transition-all duration-200 placeholder:text-gray-400 focus:border-brand-300 focus:bg-white focus:ring-4 focus:ring-brand-500/10"
+        :placeholder="t('description')"
       />
     </div>
 
     <div>
-      <label class="block text-sm font-medium text-gray-700">{{ t('selectRules') }}</label>
-      <div class="mt-2 max-h-48 overflow-auto rounded-md border border-gray-200 p-2">
+      <label class="mb-2 block text-sm font-medium text-gray-700">{{ t('selectRules') }}</label>
+      <div class="max-h-56 overflow-auto rounded-2xl border border-gray-100 bg-gray-50/50 p-2">
         <label
           v-for="rule in rules"
           :key="rule.id"
-          class="flex items-center gap-2 py-1 text-sm"
+          class="flex cursor-pointer items-center gap-3 rounded-xl p-2.5 text-sm transition-colors hover:bg-white"
         >
           <input
             v-model="form.ruleIds"
             type="checkbox"
             :value="rule.id"
-            class="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+            class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500/20"
           />
-          <span class="text-gray-700">{{ rule.name }}</span>
-          <span class="text-xs text-gray-400">({{ rule.pattern }})</span>
+          <div class="min-w-0">
+            <div class="font-medium text-gray-700">{{ rule.name }}</div>
+            <div class="text-xs text-gray-400">{{ rule.pattern }}</div>
+          </div>
         </label>
-        <p v-if="!rules.length" class="text-sm text-gray-400">{{ t('noRules') }}</p>
+        <p v-if="!rules.length" class="py-4 text-center text-sm text-gray-400">{{ t('noRules') }}</p>
       </div>
     </div>
 
-    <div class="flex gap-2 pt-2">
+    <div class="flex gap-3 pt-2">
       <button
         type="submit"
-        class="rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
+        class="rounded-xl bg-brand-500 px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-brand-500/20 transition-all duration-200 hover:bg-brand-600 hover:shadow-md hover:shadow-brand-500/25"
       >
         {{ t('save') }}
       </button>
       <button
         type="button"
-        class="rounded-md bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200"
+        class="rounded-xl bg-gray-100 px-5 py-2.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-200"
         @click="$emit('cancel')"
       >
         {{ t('cancel') }}
