@@ -75,6 +75,7 @@ export type DebugEventType =
   | 'windowFocused'
   | 'windowRemoved'
   | 'idle'
+  | 'sessionStarted'
   | 'sessionFinalized'
   | 'recordFlushed'
   | 'block'

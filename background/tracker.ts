@@ -93,7 +93,7 @@ export async function handleTabActivated(activeInfo: chrome.tabs.TabActiveInfo):
       domain: getDomainLabel(tab.url) || '',
       title: tab.title,
     });
-    startSession(tabId, windowId, tab.url, tab.title);
+    await startSession(tabId, windowId, tab.url, tab.title);
   } catch {
     state.activeSession = null;
   }
@@ -120,7 +120,7 @@ export async function handleTabUpdated(
     });
     if (state.activeSession && state.activeSession.tabId === tabId) {
       await finalizeSession(state.activeSession, now);
-      startSession(tabId, tab.windowId ?? state.activeSession.windowId, tab.url, tab.title);
+      await startSession(tabId, tab.windowId ?? state.activeSession.windowId, tab.url, tab.title);
     }
   } else if (changeInfo.status === 'complete' && tab.active) {
     await debug({
@@ -158,15 +158,28 @@ export async function handleWindowFocusChanged(windowId: number): Promise<void> 
   }
 
   try {
-    const [activeTab] = await chrome.tabs.query({ active: true, windowId });
-    if (activeTab) {
+    const tabs = await chrome.tabs.query({ active: true, windowId });
+    const activeTab = tabs[0];
+    if (activeTab?.id) {
       if (state.activeSession) {
         await finalizeSession(state.activeSession, now);
       }
-      startSession(activeTab.id!, activeTab.windowId!, activeTab.url, activeTab.title);
+      await startSession(activeTab.id, activeTab.windowId, activeTab.url, activeTab.title);
+    } else {
+      await debug({
+        type: 'windowFocused',
+        timestamp: Date.now(),
+        windowId,
+        details: 'no active tab found after window focus change',
+      });
     }
-  } catch {
-    // ignore
+  } catch (err) {
+    await debug({
+      type: 'windowFocused',
+      timestamp: Date.now(),
+      windowId,
+      details: `query active tab failed: ${err}`,
+    });
   }
 }
 
@@ -193,15 +206,17 @@ async function ensureSession(tab: chrome.tabs.Tab): Promise<void> {
   if (state.activeSession) {
     await finalizeSession(state.activeSession, Date.now());
   }
-  startSession(tab.id, tab.windowId ?? 0, tab.url, tab.title);
+  await startSession(tab.id, tab.windowId, tab.url, tab.title);
 }
 
-function startSession(
-  tabId: number,
-  windowId: number,
+async function startSession(
+  tabId: number | undefined,
+  windowId: number | undefined,
   url: string | undefined,
   title: string | undefined
-): void {
+): Promise<void> {
+  if (!tabId || !windowId) return;
+
   const domain = getDomainLabel(url) || '';
   const realDomain = getDomain(url);
   const now = Date.now();
@@ -213,6 +228,17 @@ function startSession(
     domain,
     startedAt: now,
   };
+
+  await debug({
+    type: 'sessionStarted',
+    timestamp: now,
+    tabId,
+    windowId,
+    url,
+    domain,
+    title,
+    details: domain ? `tracking ${domain}` : 'no trackable domain',
+  });
 
   if (realDomain && isValidHttpUrl(url)) {
     const last = lastOpenAt.get(realDomain);
@@ -437,7 +463,7 @@ export async function handleIdleStateChanged(newState: chrome.idle.IdleState): P
     try {
       const [activeTab] = await chrome.tabs.query({ active: true, windowId: state.focusedWindowId });
       if (activeTab) {
-        startSession(activeTab.id!, activeTab.windowId!, activeTab.url, activeTab.title);
+        await startSession(activeTab.id, activeTab.windowId, activeTab.url, activeTab.title);
       }
     } catch {
       // ignore
