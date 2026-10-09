@@ -3,12 +3,43 @@ export function normalizeDomain(domain?: string): string | undefined {
   return domain.toLowerCase().replace(/^www\./, '');
 }
 
+function isPrivateIpOrLocalhost(hostname: string): boolean {
+  const lower = hostname.toLowerCase();
+
+  if (lower === 'localhost' || lower === '[::1]') return true;
+
+  const parts = lower.split('.');
+  if (parts.length === 4) {
+    const nums = parts.map((p) => parseInt(p, 10));
+    if (nums.every((n) => !Number.isNaN(n) && n >= 0 && n <= 255)) {
+      const [a, b] = nums;
+      if (a === 127 || a === 10) return true;
+      if (a === 172 && b >= 16 && b <= 31) return true;
+      if (a === 192 && b === 168) return true;
+    }
+  }
+
+  // IPv6 unique local addresses (fc00::/7)
+  if (lower.startsWith('[fc') || lower.startsWith('[fd')) return true;
+
+  return false;
+}
+
 export function getDomain(url?: string): string | undefined {
   if (!url) return undefined;
   try {
     if (!url.startsWith('http://') && !url.startsWith('https://')) return undefined;
-    const { hostname } = new URL(url);
-    return normalizeDomain(hostname) || undefined;
+    const { hostname, port } = new URL(url);
+    const normalized = normalizeDomain(hostname) || undefined;
+    if (!normalized) return undefined;
+
+    // For localhost and private IPs, include the port so that different local
+    // services (e.g. 127.0.0.1:3000 vs 127.0.0.1:8080) are tracked separately.
+    if (port && isPrivateIpOrLocalhost(hostname)) {
+      return `${normalized}:${port}`;
+    }
+
+    return normalized;
   } catch {
     return undefined;
   }
@@ -43,7 +74,8 @@ export function getDomainLabel(url?: string): string | undefined {
 
     if (protocol === 'chrome:' || protocol === 'edge:') {
       // e.g. chrome://newtab/ -> "chrome-newtab"
-      const path = parsed.pathname.replace(/^\/+|\/+$/g, '');
+      // Chrome-style URLs put the path-like component in the hostname.
+      const path = parsed.hostname || parsed.pathname.replace(/^\/+|\/+$/g, '');
       return path ? `chrome-${path}` : 'chrome-internal';
     }
 
@@ -67,4 +99,38 @@ export function getDomainLabel(url?: string): string | undefined {
   }
 
   return 'other';
+}
+
+const INTERNAL_PAGE_I18N_KEYS: Record<string, string> = {
+  'chrome-newtab': 'pageChromeNewtab',
+  'chrome-bookmarks': 'pageChromeBookmarks',
+  'chrome-history': 'pageChromeHistory',
+  'chrome-settings': 'pageChromeSettings',
+  'chrome-extensions': 'pageChromeExtensions',
+  'chrome-downloads': 'pageChromeDownloads',
+  'chrome-internal': 'pageBrowserInternal',
+  'chrome-extension': 'pageChromeExtension',
+  'blank': 'pageBlank',
+  'local-file': 'pageLocalFile',
+  'data-url': 'pageDataUrl',
+};
+
+export function getDomainDisplayI18nKey(url?: string): string | undefined {
+  if (!url) return undefined;
+
+  // Normal websites (including IP addresses like 127.0.0.1) should show their domain as-is
+  if (getDomain(url)) return undefined;
+
+  const label = getDomainLabel(url);
+  if (!label) return undefined;
+
+  if (label in INTERNAL_PAGE_I18N_KEYS) {
+    return INTERNAL_PAGE_I18N_KEYS[label];
+  }
+
+  if (label.startsWith('chrome-') || label.startsWith('edge-')) {
+    return 'pageBrowserInternal';
+  }
+
+  return 'pageInternal';
 }

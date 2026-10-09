@@ -85,7 +85,7 @@
             </div>
             <div v-else>
               <div class="mb-3 flex items-center justify-between">
-                <span class="max-w-[200px] truncate text-sm font-semibold text-gray-900">{{ currentSite.domain }}</span>
+                <span class="max-w-[200px] truncate text-sm font-semibold text-gray-900">{{ displayDomain }}</span>
                 <span
                   class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium"
                   :class="siteStatusClass"
@@ -292,6 +292,7 @@ import { useExtensionState } from '../../composables/useExtensionState';
 import { useStats } from '../../composables/useStats';
 import { PRESET_MODES } from '../../utils/constants';
 import { sendMessage } from '../../utils/messaging';
+import { getDomainDisplayI18nKey } from '../../utils/domain';
 
 const {
   loading,
@@ -355,6 +356,13 @@ const siteStatusText = computed(() => {
   if (currentSite.value.hasOverride) return t('siteOverridden');
   if (currentSite.value.isBlocked) return t('siteBlocked');
   return t('siteAllowed');
+});
+
+const displayDomain = computed(() => {
+  if (!currentSite.value) return '';
+  const key = currentSite.value.url ? getDomainDisplayI18nKey(currentSite.value.url) : undefined;
+  if (key) return t(key);
+  return currentSite.value.domain;
 });
 
 function t(key: string): string {

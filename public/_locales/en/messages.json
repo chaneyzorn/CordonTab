@@ -288,6 +288,42 @@
   "siteInternalHint": {
     "message": "Browser pages can't be blocked"
   },
+  "pageChromeNewtab": {
+    "message": "New Tab"
+  },
+  "pageChromeBookmarks": {
+    "message": "Bookmarks"
+  },
+  "pageChromeHistory": {
+    "message": "History"
+  },
+  "pageChromeSettings": {
+    "message": "Settings"
+  },
+  "pageChromeExtensions": {
+    "message": "Extensions"
+  },
+  "pageChromeDownloads": {
+    "message": "Downloads"
+  },
+  "pageBrowserInternal": {
+    "message": "Browser page"
+  },
+  "pageChromeExtension": {
+    "message": "Extension page"
+  },
+  "pageBlank": {
+    "message": "Blank page"
+  },
+  "pageLocalFile": {
+    "message": "Local file"
+  },
+  "pageDataUrl": {
+    "message": "Data URL"
+  },
+  "pageInternal": {
+    "message": "Internal page"
+  },
   "minutesShort": {
     "message": "m"
   },

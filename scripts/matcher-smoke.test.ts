@@ -1,4 +1,5 @@
 import { matchesPattern, evaluateRule, findBlockingRule } from '../utils/matcher.ts';
+import { getDomain, getDomainLabel, getDomainDisplayI18nKey } from '../utils/domain.ts';
 import type { Rule } from '../db/types.ts';
 
 function assert(cond: boolean, msg: string) {
@@ -48,5 +49,21 @@ assert(evaluateRule(limitRule, 'https://youtube.com', 'youtube.com', 3600).match
 // findBlockingRule
 const found = findBlockingRule([scheduleRule], 'https://youtube.com', 'youtube.com', 0, now);
 assert(found?.id === 'r1', 'find blocking rule');
+
+// Localhost / private IP port handling
+assert(getDomain('http://localhost:3000/') === 'localhost:3000', 'localhost with port');
+assert(getDomain('http://127.0.0.1:8080/') === '127.0.0.1:8080', '127.0.0.1 with port');
+assert(getDomain('http://192.168.1.10:5000/') === '192.168.1.10:5000', 'private IP with port');
+assert(getDomain('http://10.0.0.5:9000/') === '10.0.0.5:9000', '10.x IP with port');
+assert(getDomain('http://172.20.0.1:4000/') === '172.20.0.1:4000', '172.16-31 IP with port');
+assert(getDomain('http://localhost/') === 'localhost', 'localhost without port');
+assert(getDomain('http://127.0.0.1/') === '127.0.0.1', '127.0.0.1 without port');
+assert(getDomain('http://example.com:8080/') === 'example.com', 'public domain ignores port');
+assert(getDomain('https://example.com/') === 'example.com', 'public domain without port');
+
+// Labels and display names for local services
+assert(getDomainLabel('http://127.0.0.1:3000/') === '127.0.0.1:3000', 'label for local service');
+assert(getDomainDisplayI18nKey('http://127.0.0.1:3000/') === undefined, 'local service uses raw domain display');
+assert(getDomainDisplayI18nKey('chrome://newtab/') === 'pageChromeNewtab', 'internal page gets display key');
 
 console.log('Matcher smoke tests passed');

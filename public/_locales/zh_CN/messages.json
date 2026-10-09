@@ -288,6 +288,42 @@
   "siteInternalHint": {
     "message": "浏览器内置页面无法被拦截"
   },
+  "pageChromeNewtab": {
+    "message": "Chrome 新标签页"
+  },
+  "pageChromeBookmarks": {
+    "message": "Chrome 书签"
+  },
+  "pageChromeHistory": {
+    "message": "Chrome 历史记录"
+  },
+  "pageChromeSettings": {
+    "message": "Chrome 设置"
+  },
+  "pageChromeExtensions": {
+    "message": "Chrome 扩展程序"
+  },
+  "pageChromeDownloads": {
+    "message": "Chrome 下载"
+  },
+  "pageBrowserInternal": {
+    "message": "浏览器内置页面"
+  },
+  "pageChromeExtension": {
+    "message": "Chrome 扩展页面"
+  },
+  "pageBlank": {
+    "message": "空白页"
+  },
+  "pageLocalFile": {
+    "message": "本地文件"
+  },
+  "pageDataUrl": {
+    "message": "数据链接"
+  },
+  "pageInternal": {
+    "message": "内置页面"
+  },
   "minutesShort": {
     "message": "分"
   },
