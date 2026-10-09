@@ -765,42 +765,56 @@ export async function quickBlockDomain(domain: string): Promise<void> {
   const mode = await getModeById(settings.activeModeId);
   if (!mode || !domain) return;
 
-  // Check if there's already a matching rule for this domain in the current mode
   const rules = await getAllRules();
+
+  // Look for any existing enabled block rule matching this domain, even if it
+  // was previously removed from the current mode. Reusing it avoids duplicates.
   const existingRule = rules.find(
     (r) =>
       r.enabled &&
       r.action === 'block' &&
       r.matchType === 'domain' &&
-      r.pattern.toLowerCase() === domain.toLowerCase() &&
-      mode.ruleIds.includes(r.id)
+      r.pattern.toLowerCase() === domain.toLowerCase()
   );
 
   if (existingRule) {
-    // Already blocked in current mode
-    return;
+    if (mode.ruleIds.includes(existingRule.id)) {
+      // Already blocked in current mode
+      return;
+    }
+
+    // Reuse existing rule by adding it back to the current mode
+    mode.ruleIds.push(existingRule.id);
+    await saveMode(mode);
+
+    await debug({
+      type: 'debugToggled',
+      timestamp: Date.now(),
+      domain,
+      details: `existing block rule reused in mode "${mode.name}"`,
+    });
+  } else {
+    // Create new rule and add to current mode
+    const ruleId = crypto.randomUUID();
+    await saveRule({
+      id: ruleId,
+      name: `Block ${domain}`,
+      enabled: true,
+      matchType: 'domain',
+      pattern: domain,
+      action: 'block',
+    });
+
+    mode.ruleIds.push(ruleId);
+    await saveMode(mode);
+
+    await debug({
+      type: 'debugToggled',
+      timestamp: Date.now(),
+      domain,
+      details: `quick block added to mode "${mode.name}"`,
+    });
   }
-
-  // Create new rule and add to current mode
-  const ruleId = crypto.randomUUID();
-  await saveRule({
-    id: ruleId,
-    name: `Block ${domain}`,
-    enabled: true,
-    matchType: 'domain',
-    pattern: domain,
-    action: 'block',
-  });
-
-  mode.ruleIds.push(ruleId);
-  await saveMode(mode);
-
-  await debug({
-    type: 'debugToggled',
-    timestamp: Date.now(),
-    domain,
-    details: `quick block added to mode "${mode.name}"`,
-  });
 
   // Re-evaluate active tabs
   await reevaluateAllTabs();
