@@ -1,11 +1,11 @@
 <template>
   <div>
-    <div class="mb-5 inline-flex rounded-full border border-gray-100 bg-gray-50 px-1 py-1">
+    <div class="mb-5 inline-flex rounded-full border border-gray-200 bg-gray-100 px-1 py-1">
       <button
         v-for="r in ranges"
         :key="r"
         class="rounded-full px-4 py-1.5 text-sm font-medium transition-all duration-200"
-        :class="range === r ? 'bg-white text-brand-700 shadow-sm ring-1 ring-black/5' : 'text-gray-500 hover:text-gray-700'"
+        :class="range === r ? 'border border-brand-200 bg-white text-brand-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
         @click="$emit('update:range', r)"
       >
         {{ t(`range${r.charAt(0).toUpperCase() + r.slice(1)}`) }}
@@ -43,7 +43,7 @@
               <div class="flex items-center gap-3">
                 <span
                   class="flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-semibold"
-                  :class="idx < 3 ? 'bg-brand-100 text-brand-700' : 'bg-gray-100 text-gray-500'"
+                  :class="idx < 3 ? 'border border-brand-200 bg-brand-100 text-brand-800' : 'bg-gray-100 text-gray-500'"
                 >
                   {{ idx + 1 }}
                 </span>

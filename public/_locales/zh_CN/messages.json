@@ -204,6 +204,24 @@
   "debugFocused": {
     "message": "当前聚焦"
   },
+  "debugWindow": {
+    "message": "窗口"
+  },
+  "debugTab": {
+    "message": "标签页"
+  },
+  "debugSessionElapsed": {
+    "message": "本次时长"
+  },
+  "debugTodayShort": {
+    "message": "今日"
+  },
+  "debugDomain": {
+    "message": "域名"
+  },
+  "debugUrl": {
+    "message": "完整 URL"
+  },
   "trackBackgroundWindowsTitle": {
     "message": "跟踪非聚焦窗口"
   },

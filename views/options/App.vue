@@ -16,12 +16,12 @@
             </div>
           </div>
 
-          <nav class="inline-flex self-start rounded-full border border-gray-100 bg-gray-50 px-1 py-1 sm:self-auto">
+          <nav class="inline-flex self-start rounded-full border border-gray-200 bg-gray-100 px-1 py-1 sm:self-auto">
             <button
               v-for="tab in tabs"
               :key="tab.id"
               class="rounded-full px-4 py-2 text-sm font-medium transition-all duration-200"
-              :class="activeTab === tab.id ? 'bg-white text-brand-700 shadow-sm ring-1 ring-black/5' : 'text-gray-500 hover:text-gray-700'"
+              :class="activeTab === tab.id ? 'border border-brand-200 bg-white text-brand-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
               @click="activeTab = tab.id"
             >
               {{ tab.label }}
@@ -85,7 +85,7 @@
               <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-500">
                 <span class="rounded-md bg-gray-100 px-1.5 py-0.5">{{ rule.matchType }}</span>
                 <span class="truncate max-w-[280px]">{{ rule.pattern }}</span>
-                <span v-if="rule.dailyLimitSeconds" class="rounded-md bg-amber-50 px-1.5 py-0.5 text-amber-700">
+                <span v-if="rule.dailyLimitSeconds" class="rounded-md border border-amber-200 bg-white px-1.5 py-0.5 text-amber-800">
                   {{ formatDuration(rule.dailyLimitSeconds) }}
                 </span>
               </div>
@@ -147,7 +147,7 @@
               </div>
               <span
                 v-if="modes.activeMode.value?.id === mode.id"
-                class="rounded-full bg-brand-100 px-2.5 py-1 text-xs font-medium text-brand-700"
+                class="rounded-full border border-brand-200 bg-white px-2.5 py-1 text-xs font-medium text-brand-800"
               >
                 {{ t('active') }}
               </span>

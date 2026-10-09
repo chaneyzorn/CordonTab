@@ -204,6 +204,24 @@
   "debugFocused": {
     "message": "Focused"
   },
+  "debugWindow": {
+    "message": "Window"
+  },
+  "debugTab": {
+    "message": "Tab"
+  },
+  "debugSessionElapsed": {
+    "message": "Session"
+  },
+  "debugTodayShort": {
+    "message": "Today"
+  },
+  "debugDomain": {
+    "message": "Domain"
+  },
+  "debugUrl": {
+    "message": "URL"
+  },
   "trackBackgroundWindowsTitle": {
     "message": "Track background windows"
   },

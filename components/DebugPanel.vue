@@ -23,37 +23,92 @@
     <!-- Current state -->
     <div class="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
       <div class="mb-4 flex items-center justify-between">
-        <h3 class="text-sm font-semibold text-gray-900">{{ t('debugCurrentState') }}</h3>
-        <span v-if="debug.state.value" class="text-xs text-gray-400">
-          {{ debug.state.value.activeSessionCount }} active session{{ debug.state.value.activeSessionCount === 1 ? '' : 's' }}
-        </span>
+        <div class="flex items-center gap-2">
+          <h3 class="text-sm font-semibold text-gray-900">{{ t('debugCurrentState') }}</h3>
+          <span class="relative flex h-2 w-2">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-400 opacity-75" />
+            <span class="relative inline-flex h-2 w-2 rounded-full bg-brand-500" />
+          </span>
+        </div>
+        <div class="flex items-center gap-3 text-xs">
+          <span class="rounded-full border border-gray-200 bg-white px-2 py-1 font-medium text-gray-800">
+            idle: <span :class="debug.state.value?.idleState === 'active' ? 'text-brand-700' : 'text-amber-700'">{{ debug.state.value?.idleState }}</span>
+          </span>
+          <span class="text-gray-400">
+            {{ debug.state.value?.activeSessionCount || 0 }} session{{ debug.state.value?.activeSessionCount === 1 ? '' : 's' }}
+          </span>
+        </div>
       </div>
       <div v-if="debug.loading.value" class="text-sm text-gray-400">{{ t('loading') }}</div>
       <div v-else-if="!debug.state.value?.activeSessions.length" class="text-sm text-gray-500">
         {{ t('debugNoActiveSession') }}
       </div>
-      <div v-else class="space-y-4">
-        <div class="flex justify-between text-sm">
-          <span class="text-gray-500">Idle</span>
-          <span class="font-medium" :class="debug.state.value.idleState === 'active' ? 'text-brand-600' : 'text-amber-600'">{{ debug.state.value.idleState }}</span>
-        </div>
+      <div v-else class="space-y-3">
         <div
           v-for="session in debug.state.value.activeSessions"
           :key="session.windowId"
-          class="rounded-xl border border-gray-100 bg-gray-50/50 p-3 text-sm"
-          :class="session.isFocused ? 'ring-1 ring-brand-100' : ''"
+          class="relative overflow-hidden rounded-xl border p-4 text-sm transition-all duration-200"
+          :class="session.isFocused
+            ? 'border-brand-200 bg-brand-50 shadow-sm ring-1 ring-brand-100'
+            : 'border-gray-100 bg-white hover:border-brand-100 hover:shadow-sm'"
         >
-          <div class="mb-2 flex items-center justify-between">
-            <span class="font-medium text-gray-900">
-              Window {{ session.windowId }}
-              <span v-if="session.isFocused" class="ml-1.5 rounded-full bg-brand-100 px-2 py-0.5 text-xs text-brand-700">focused</span>
-            </span>
-            <span class="font-mono text-xs text-gray-500">tab {{ session.tabId }}</span>
+          <div class="mb-3 flex items-start justify-between gap-4">
+            <div class="flex items-center gap-2">
+              <div
+                class="flex h-8 w-8 items-center justify-center rounded-lg"
+                :class="session.isFocused ? 'bg-brand-100 text-brand-600' : 'bg-gray-100 text-gray-500'"
+              >
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <div>
+                <div class="font-semibold text-gray-900">
+                  {{ t('debugWindow') }}: {{ session.windowId }}
+                  <span v-if="session.isFocused" class="ml-1.5 inline-flex items-center rounded-full border border-brand-200 bg-white px-2 py-0.5 text-xs font-medium text-brand-800">
+                    {{ t('debugFocused') }}
+                  </span>
+                </div>
+                <div class="text-xs text-gray-500">{{ t('debugTab') }}: {{ session.tabId }}</div>
+              </div>
+            </div>
+            <div class="flex shrink-0 flex-col items-end gap-1.5 text-xs">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] uppercase tracking-wider text-gray-500">{{ t('debugSessionElapsed') }}:</span>
+                <span class="font-mono text-sm font-semibold text-gray-900">{{ formatDuration(session.elapsedSeconds) }}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] uppercase tracking-wider text-gray-500">{{ t('debugTodayShort') }}:</span>
+                <span class="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-white px-2 py-0.5 font-medium text-amber-800">
+                  <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  {{ formatDuration(session.todaySeconds) }}
+                </span>
+              </div>
+            </div>
           </div>
-          <div class="mb-1 truncate font-mono text-gray-600">{{ session.url || '-' }}</div>
-          <div class="flex justify-between text-xs text-gray-500">
-            <span>{{ session.domain || '-' }}</span>
-            <span>{{ formatDuration(session.elapsedSeconds) }} / {{ t('debugToday') }} {{ formatDuration(session.todaySeconds) }}</span>
+          <div class="space-y-1.5 border-t border-gray-100 pt-3 text-xs">
+            <div class="flex items-center gap-2">
+              <svg class="h-3.5 w-3.5 shrink-0 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+              </svg>
+              <span class="shrink-0 text-gray-500">{{ t('debugDomain') }}:</span>
+              <span
+                v-if="session.domain"
+                class="inline-block truncate rounded-full border border-brand-200 bg-white px-2 py-0.5 font-medium text-brand-800"
+              >
+                {{ session.domain }}
+              </span>
+              <span v-else class="text-gray-500">-</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <svg class="h-3.5 w-3.5 shrink-0 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+              </svg>
+              <span class="shrink-0 text-gray-500">{{ t('debugUrl') }}:</span>
+              <span class="truncate font-mono text-gray-700">{{ session.url || '-' }}</span>
+            </div>
           </div>
         </div>
       </div>
@@ -121,20 +176,20 @@ function formatTime(timestamp: number): string {
 function eventTypeClass(type: DebugEventType): string {
   switch (type) {
     case 'block':
-      return 'bg-red-100 text-red-700';
+      return 'border border-red-200 bg-white text-red-800';
     case 'allowOverride':
-      return 'bg-amber-100 text-amber-700';
+      return 'border border-amber-200 bg-white text-amber-800';
     case 'sessionStarted':
-      return 'bg-emerald-100 text-emerald-700';
+      return 'border border-emerald-200 bg-white text-emerald-800';
     case 'sessionFinalized':
     case 'recordFlushed':
-      return 'bg-blue-100 text-blue-700';
+      return 'border border-blue-200 bg-white text-blue-800';
     case 'idle':
-      return 'bg-purple-100 text-purple-700';
+      return 'border border-purple-200 bg-white text-purple-800';
     case 'debugToggled':
-      return 'bg-gray-200 text-gray-700';
+      return 'border border-gray-200 bg-white text-gray-800';
     default:
-      return 'bg-brand-100 text-brand-700';
+      return 'border border-brand-200 bg-white text-brand-800';
   }
 }
 
