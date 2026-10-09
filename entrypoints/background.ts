@@ -1,6 +1,8 @@
 import { defineBackground } from 'wxt/sandbox';
 import {
   initializeDatabase,
+  startupTracking,
+  flushAllSessions,
   handleTabActivated,
   handleTabUpdated,
   handleWindowFocusChanged,
@@ -32,7 +34,9 @@ import type {
 } from '../utils/messaging';
 
 export default defineBackground(() => {
-  initializeDatabase().catch(console.error);
+  initializeDatabase()
+    .then(() => startupTracking())
+    .catch(console.error);
   setupAlarms();
 
   chrome.tabs.onActivated.addListener((activeInfo) => {
@@ -57,6 +61,10 @@ export default defineBackground(() => {
 
   chrome.alarms.onAlarm.addListener((alarm) => {
     handleAlarm(alarm).catch(console.error);
+  });
+
+  chrome.runtime.onSuspend.addListener(() => {
+    flushAllSessions('suspend').catch(console.error);
   });
 
   chrome.runtime.onMessage.addListener((message: ExtensionMessage, sender, sendResponse) => {

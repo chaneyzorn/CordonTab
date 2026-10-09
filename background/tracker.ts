@@ -54,6 +54,45 @@ export async function initializeDatabase(): Promise<void> {
   }
 }
 
+export async function startupTracking(): Promise<void> {
+  const now = Date.now();
+  const settings = await getSettings();
+
+  await debug({
+    type: 'debugToggled',
+    timestamp: now,
+    details: 'extension startup',
+  });
+
+  if (settings.trackBackgroundWindows) {
+    const tabs = await getActiveTabsInAllWindows();
+    for (const tab of tabs) {
+      if (tab.windowId && !state.activeSessions.has(tab.windowId)) {
+        await startSession(tab, now);
+      }
+    }
+  } else {
+    const focusedWindow = await chrome.windows.getLastFocused({ populate: false });
+    if (focusedWindow?.id) {
+      state.focusedWindowId = focusedWindow.id;
+      const tabs = await chrome.tabs.query({ active: true, windowId: focusedWindow.id });
+      if (tabs[0]) await startSession(tabs[0], now);
+    }
+  }
+}
+
+export async function flushAllSessions(reason: string): Promise<void> {
+  const now = Date.now();
+  await debug({
+    type: 'debugToggled',
+    timestamp: now,
+    details: `extension shutdown: ${reason}`,
+  });
+  for (const [winId] of state.activeSessions) {
+    await stopSessionForWindow(winId, now);
+  }
+}
+
 async function finalizeSession(session: ActiveSession, until: number): Promise<void> {
   if (!session || until <= session.startedAt) return;
   const seconds = Math.floor((until - session.startedAt) / 1000);
@@ -261,14 +300,16 @@ export async function handleWindowFocusChanged(windowId: number): Promise<void> 
     details: windowId === chrome.windows.WINDOW_ID_NONE ? 'window lost focus' : `focused window ${windowId}`,
   });
 
+  const settings = await getSettings();
+
   if (windowId === chrome.windows.WINDOW_ID_NONE) {
-    for (const [winId] of state.activeSessions) {
-      await stopSessionForWindow(winId, now);
+    if (!settings.trackBackgroundWindows) {
+      for (const [winId] of state.activeSessions) {
+        await stopSessionForWindow(winId, now);
+      }
     }
     return;
   }
-
-  const settings = await getSettings();
 
   if (!settings.trackBackgroundWindows) {
     for (const [winId] of state.activeSessions) {
