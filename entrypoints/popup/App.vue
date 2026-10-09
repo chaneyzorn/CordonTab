@@ -24,11 +24,11 @@
       </button>
     </header>
 
-    <nav class="mx-5 mb-3 mt-3 inline-flex rounded-full border border-gray-200 bg-gray-100 px-1 py-1">
+    <nav class="mx-5 mb-3 mt-3 flex rounded-full border border-gray-200 bg-gray-100 px-1 py-1">
       <button
         v-for="tab in tabs"
         :key="tab.id"
-        class="rounded-full px-3 py-1.5 text-xs font-medium transition-all duration-200"
+        class="flex-1 rounded-full px-2 py-1.5 text-xs font-medium transition-all duration-200"
         :class="activeTab === tab.id ? 'border border-brand-200 bg-white text-brand-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
         @click="activeTab = tab.id"
       >
@@ -47,20 +47,7 @@
 
       <div v-else>
         <!-- Now tab -->
-        <div v-if="activeTab === 'now'" class="space-y-4">
-          <!-- Mode switcher -->
-          <div class="flex items-center justify-between rounded-full border border-gray-200 bg-gray-100 px-1 py-1">
-            <button
-              v-for="mode in [workMode, leisureMode, focusMode]"
-              :key="mode.id"
-              class="flex-1 rounded-full px-2 py-1.5 text-xs font-medium transition-all duration-200"
-              :class="activeMode?.id === mode.id ? 'border border-brand-200 bg-white text-brand-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
-              @click="switchMode(mode.id)"
-            >
-              {{ t(mode.name) || mode.name }}
-            </button>
-          </div>
-
+        <div v-if="activeTab === 'now'" class="flex min-h-[280px] flex-col justify-between space-y-4">
           <!-- Current site -->
           <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
             <div class="mb-3 flex items-center gap-2">
@@ -136,29 +123,29 @@
             </div>
           </div>
 
+          <!-- Mode switcher -->
+          <div class="mt-auto flex items-center justify-between rounded-full border border-gray-200 bg-gray-100 px-1 py-1">
+            <button
+              v-for="mode in [workMode, leisureMode, focusMode]"
+              :key="mode.id"
+              class="flex-1 rounded-full px-2 py-1.5 text-xs font-medium transition-all duration-200"
+              :class="activeMode?.id === mode.id ? 'border border-brand-200 bg-white text-brand-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+              @click="switchMode(mode.id)"
+            >
+              {{ t(mode.name) || mode.name }}
+            </button>
+          </div>
         </div>
 
         <!-- Stats tab -->
-        <div v-else-if="activeTab === 'stats'" class="space-y-4">
-          <div class="flex items-center justify-between rounded-full border border-gray-200 bg-gray-100 px-1 py-1">
-            <button
-              v-for="r in statsRanges"
-              :key="r"
-              class="flex-1 rounded-full px-2 py-1.5 text-xs font-medium transition-all duration-200"
-              :class="statsRange === r ? 'border border-brand-200 bg-white text-brand-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
-              @click="statsRange = r"
-            >
-              {{ t(`range${r.charAt(0).toUpperCase() + r.slice(1)}`) }}
-            </button>
-          </div>
-
+        <div v-else-if="activeTab === 'stats'" class="flex min-h-[280px] flex-col justify-between space-y-4">
           <div v-if="statsLoading" class="py-8 text-center text-sm text-gray-400">{{ t('loading') }}</div>
           <div v-else-if="!rangeStats.length" class="rounded-xl border border-dashed border-gray-200 bg-gray-50 py-8 text-center">
             <p class="text-sm text-gray-400">{{ t('noDataYet') }}</p>
           </div>
           <div v-else class="space-y-2">
             <div
-              v-for="(stat, idx) in rangeStats"
+              v-for="(stat, idx) in rangeStats.slice(0, 5)"
               :key="stat.domain"
               class="group flex items-center justify-between rounded-xl border border-gray-100 bg-white px-3 py-2.5 shadow-sm transition-all duration-200 hover:border-brand-100 hover:shadow-md"
             >
@@ -177,18 +164,30 @@
               </div>
             </div>
           </div>
+
+          <div class="mt-auto flex items-center justify-between rounded-full border border-gray-200 bg-gray-100 px-1 py-1">
+            <button
+              v-for="r in statsRanges"
+              :key="r"
+              class="flex-1 rounded-full px-2 py-1.5 text-xs font-medium transition-all duration-200"
+              :class="statsRange === r ? 'border border-brand-200 bg-white text-brand-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+              @click="statsRange = r"
+            >
+              {{ t(`range${r.charAt(0).toUpperCase() + r.slice(1)}`) }}
+            </button>
+          </div>
         </div>
 
         <!-- Debug tab -->
         <div v-else-if="activeTab === 'debug'" class="space-y-4">
           <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-            <div class="mb-3 flex items-center justify-between">
-              <div>
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
                 <h3 class="text-sm font-semibold text-gray-900">{{ t('debugEnableTitle') }}</h3>
                 <p class="mt-1 text-xs text-gray-500">{{ t('debugEnableDescription') }}</p>
               </div>
               <button
-                class="relative inline-flex h-6 w-10 items-center rounded-full transition-colors duration-200"
+                class="relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors duration-200"
                 :class="debugEnabled ? 'bg-brand-400' : 'bg-gray-200'"
                 @click="toggleDebug"
               >
