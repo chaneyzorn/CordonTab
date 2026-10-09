@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gray-50/80">
+  <div class="min-h-screen bg-white">
     <header class="border-b border-gray-100 bg-white/80 backdrop-blur">
       <div class="mx-auto flex max-w-5xl items-center gap-3 px-8 py-5">
         <div class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-600 shadow-sm">
@@ -16,12 +16,12 @@
     </header>
 
     <main class="mx-auto max-w-5xl px-8 py-8">
-      <nav class="mb-8 inline-flex rounded-full border border-gray-100 bg-white p-1 shadow-sm">
+      <nav class="mb-8 inline-flex rounded-full border border-gray-100 bg-gray-50 px-1 py-1">
         <button
           v-for="tab in tabs"
           :key="tab.id"
           class="rounded-full px-5 py-2 text-sm font-medium transition-all duration-200"
-          :class="activeTab === tab.id ? 'bg-brand-50 text-brand-700 shadow-sm' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'"
+          :class="activeTab === tab.id ? 'bg-white text-brand-700 shadow-sm ring-1 ring-black/5' : 'text-gray-500 hover:text-gray-700'"
           @click="activeTab = tab.id"
         >
           {{ tab.label }}

@@ -26,7 +26,7 @@
 
       <div v-else class="space-y-5">
         <!-- Active mode pill -->
-        <div class="mt-1 flex items-center justify-between rounded-full border border-gray-100 bg-gray-50 px-1 py-1">
+        <div class="mt-4 flex items-center justify-between rounded-full border border-gray-100 bg-gray-50 px-1 py-1">
           <button
             v-for="mode in [workMode, leisureMode, focusMode]"
             :key="mode.id"
@@ -72,7 +72,7 @@
 
         <!-- Open options -->
         <button
-          class="flex w-full items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
+          class="flex w-full items-center justify-center gap-1.5 rounded-full border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
           @click="openOptions"
         >
           <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
