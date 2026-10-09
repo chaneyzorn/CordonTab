@@ -47,13 +47,13 @@
     <div class="flex gap-3 pt-2">
       <button
         type="submit"
-        class="rounded-xl bg-brand-500 px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-brand-500/20 transition-all duration-200 hover:bg-brand-600 hover:shadow-md hover:shadow-brand-500/25"
+        class="rounded-full bg-brand-400 px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-brand-400/20 transition-all duration-200 hover:bg-brand-500 hover:shadow-md hover:shadow-brand-500/25"
       >
         {{ t('save') }}
       </button>
       <button
         type="button"
-        class="rounded-xl bg-gray-100 px-5 py-2.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-200"
+        class="rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
         @click="$emit('cancel')"
       >
         {{ t('cancel') }}

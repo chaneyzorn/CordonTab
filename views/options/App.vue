@@ -2,35 +2,37 @@
   <div class="min-h-screen bg-gray-50 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
     <div class="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm">
       <header class="border-b border-gray-100 bg-white px-6 py-5 sm:px-8">
-        <div class="flex items-center gap-3">
-          <div class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-600 shadow-sm">
-            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 7v5l3 3" stroke-linecap="round" />
-            </svg>
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex items-center gap-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-600 shadow-sm">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 3" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-xl font-semibold text-gray-900">{{ t('optionsTitle') }}</h1>
+              <p class="text-xs text-gray-500">CordonTab</p>
+            </div>
           </div>
-          <div>
-            <h1 class="text-xl font-semibold text-gray-900">{{ t('optionsTitle') }}</h1>
-            <p class="text-xs text-gray-500">CordonTab</p>
-          </div>
+
+          <nav class="inline-flex self-start rounded-full border border-gray-100 bg-gray-50 px-1 py-1 sm:self-auto">
+            <button
+              v-for="tab in tabs"
+              :key="tab.id"
+              class="rounded-full px-4 py-2 text-sm font-medium transition-all duration-200"
+              :class="activeTab === tab.id ? 'bg-white text-brand-700 shadow-sm ring-1 ring-black/5' : 'text-gray-500 hover:text-gray-700'"
+              @click="activeTab = tab.id"
+            >
+              {{ tab.label }}
+            </button>
+          </nav>
         </div>
       </header>
 
       <main class="px-6 py-8 sm:px-8">
-      <nav class="mb-8 inline-flex rounded-full border border-gray-100 bg-gray-50 px-1 py-1">
-        <button
-          v-for="tab in tabs"
-          :key="tab.id"
-          class="rounded-full px-5 py-2 text-sm font-medium transition-all duration-200"
-          :class="activeTab === tab.id ? 'bg-white text-brand-700 shadow-sm ring-1 ring-black/5' : 'text-gray-500 hover:text-gray-700'"
-          @click="activeTab = tab.id"
-        >
-          {{ tab.label }}
-        </button>
-      </nav>
-
-      <!-- Stats -->
-      <section v-if="activeTab === 'stats'" class="animate-fade-in">
+        <!-- Stats -->
+        <section v-if="activeTab === 'stats'" class="animate-fade-in">
         <div class="mb-6 flex items-center justify-between">
           <h2 class="text-lg font-semibold text-gray-900">{{ t('sectionStats') }}</h2>
         </div>
@@ -47,7 +49,7 @@
         <div class="mb-6 flex items-center justify-between">
           <h2 class="text-lg font-semibold text-gray-900">{{ t('sectionRules') }}</h2>
           <button
-            class="inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-brand-500/20 transition-all duration-200 hover:bg-brand-600 hover:shadow-md hover:shadow-brand-500/25"
+            class="inline-flex items-center gap-1.5 rounded-full bg-brand-400 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-brand-400/20 transition-all duration-200 hover:bg-brand-500 hover:shadow-md hover:shadow-brand-500/25"
             @click="startAddRule"
           >
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -90,13 +92,13 @@
             </div>
             <div class="flex items-center gap-2 pl-4">
               <button
-                class="rounded-lg bg-gray-50 px-3 py-1.5 text-sm text-gray-600 transition-colors hover:bg-brand-50 hover:text-brand-700"
+                class="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
                 @click="editingRule = rule"
               >
                 {{ t('edit') }}
               </button>
               <button
-                class="rounded-lg bg-red-50 px-3 py-1.5 text-sm text-red-600 transition-colors hover:bg-red-100"
+                class="rounded-full border border-red-200 bg-white px-3 py-1.5 text-sm font-medium text-red-600 shadow-sm transition-all duration-200 hover:bg-red-50 hover:shadow"
                 @click="rules.remove(rule.id)"
               >
                 {{ t('delete') }}
@@ -111,7 +113,7 @@
         <div class="mb-6 flex items-center justify-between">
           <h2 class="text-lg font-semibold text-gray-900">{{ t('sectionModes') }}</h2>
           <button
-            class="inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-brand-500/20 transition-all duration-200 hover:bg-brand-600 hover:shadow-md hover:shadow-brand-500/25"
+            class="inline-flex items-center gap-1.5 rounded-full bg-brand-400 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-brand-400/20 transition-all duration-200 hover:bg-brand-500 hover:shadow-md hover:shadow-brand-500/25"
             @click="startAddMode"
           >
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -154,21 +156,21 @@
             <div class="flex gap-2">
               <button
                 v-if="modes.activeMode.value?.id !== mode.id"
-                class="rounded-lg bg-brand-500 px-3 py-1.5 text-sm font-medium text-white shadow-sm shadow-brand-500/20 transition-all hover:bg-brand-600 hover:shadow-md"
+                class="rounded-full bg-brand-400 px-3 py-1.5 text-sm font-medium text-white shadow-sm shadow-brand-400/20 transition-all hover:bg-brand-500 hover:shadow-md"
                 @click="modes.activate(mode.id)"
               >
                 {{ t('activate') }}
               </button>
               <button
                 v-if="mode.type === 'custom'"
-                class="rounded-lg bg-gray-50 px-3 py-1.5 text-sm text-gray-600 transition-colors hover:bg-brand-50 hover:text-brand-700"
+                class="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
                 @click="editingMode = mode"
               >
                 {{ t('edit') }}
               </button>
               <button
                 v-if="mode.type === 'custom'"
-                class="rounded-lg bg-red-50 px-3 py-1.5 text-sm text-red-600 transition-colors hover:bg-red-100"
+                class="rounded-full border border-red-200 bg-white px-3 py-1.5 text-sm font-medium text-red-600 shadow-sm transition-all duration-200 hover:bg-red-50 hover:shadow"
                 @click="modes.remove(mode.id)"
               >
                 {{ t('delete') }}
@@ -185,7 +187,7 @@
           <p class="mb-5 text-sm leading-relaxed text-gray-600">{{ t('settingsDescription') }}</p>
           <div class="flex gap-3">
             <button
-              class="inline-flex items-center gap-1.5 rounded-xl bg-brand-50 px-4 py-2.5 text-sm font-medium text-brand-700 transition-colors hover:bg-brand-100"
+              class="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
               @click="exportData"
             >
               <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -194,7 +196,7 @@
               {{ t('exportData') }}
             </button>
             <button
-              class="inline-flex items-center gap-1.5 rounded-xl bg-red-50 px-4 py-2.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-100"
+              class="inline-flex items-center gap-1.5 rounded-full bg-red-500 px-4 py-2.5 text-sm font-medium text-white shadow-sm shadow-red-500/20 transition-all duration-200 hover:bg-red-600 hover:shadow-md hover:shadow-red-500/25"
               @click="clearData"
             >
               <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
