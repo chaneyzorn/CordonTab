@@ -117,6 +117,9 @@
   "tabSettings": {
     "message": "设置"
   },
+  "tabDebug": {
+    "message": "调试"
+  },
   "sectionStats": {
     "message": "使用统计"
   },
@@ -167,5 +170,35 @@
   },
   "confirmClearData": {
     "message": "确定要清空所有统计数据、规则和模式吗？此操作不可恢复。"
+  },
+  "sectionDebug": {
+    "message": "调试"
+  },
+  "debugEnableTitle": {
+    "message": "启用调试日志"
+  },
+  "debugEnableDescription": {
+    "message": "开启后，跟踪事件和完整 URL 会被记录到本地，用于排查问题。"
+  },
+  "debugCurrentState": {
+    "message": "当前跟踪状态"
+  },
+  "debugNoActiveSession": {
+    "message": "当前没有正在跟踪的浏览会话。"
+  },
+  "debugEventLog": {
+    "message": "事件日志"
+  },
+  "debugNoEvents": {
+    "message": "还没有调试事件。"
+  },
+  "clearDebugEvents": {
+    "message": "清空日志"
+  },
+  "debugTracking": {
+    "message": "正在跟踪"
+  },
+  "debugToday": {
+    "message": "今日："
   }
 }

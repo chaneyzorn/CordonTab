@@ -117,6 +117,9 @@
   "tabSettings": {
     "message": "Settings"
   },
+  "tabDebug": {
+    "message": "Debug"
+  },
   "sectionStats": {
     "message": "Usage Statistics"
   },
@@ -167,5 +170,35 @@
   },
   "confirmClearData": {
     "message": "Are you sure you want to clear all stats, rules, and modes? This cannot be undone."
+  },
+  "sectionDebug": {
+    "message": "Debug"
+  },
+  "debugEnableTitle": {
+    "message": "Enable debug logging"
+  },
+  "debugEnableDescription": {
+    "message": "When enabled, tracking events and full URLs are recorded locally for troubleshooting."
+  },
+  "debugCurrentState": {
+    "message": "Current tracking state"
+  },
+  "debugNoActiveSession": {
+    "message": "No active browsing session."
+  },
+  "debugEventLog": {
+    "message": "Event log"
+  },
+  "debugNoEvents": {
+    "message": "No debug events yet."
+  },
+  "clearDebugEvents": {
+    "message": "Clear log"
+  },
+  "debugTracking": {
+    "message": "Tracking"
+  },
+  "debugToday": {
+    "message": "Today:"
   }
 }

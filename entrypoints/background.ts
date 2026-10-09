@@ -5,9 +5,14 @@ import {
   handleTabUpdated,
   handleWindowFocusChanged,
   handleTabRemoved,
+  handleIdleStateChanged,
   handleAlarm,
   setupAlarms,
   getCurrentStatus,
+  getDebugState,
+  getDebugEventLogs,
+  setDebugEnabled,
+  clearDebugEvents,
   switchMode,
   applyOverride,
 } from '../background/tracker';
@@ -18,6 +23,10 @@ import type {
   SwitchModeMessage,
   OverrideMessage,
   CloseTabMessage,
+  GetDebugStateMessage,
+  GetDebugEventsMessage,
+  SetDebugEnabledMessage,
+  ClearDebugEventsMessage,
 } from '../utils/messaging';
 
 export default defineBackground(() => {
@@ -36,8 +45,12 @@ export default defineBackground(() => {
     handleWindowFocusChanged(windowId).catch(console.error);
   });
 
-  chrome.tabs.onRemoved.addListener((tabId) => {
-    handleTabRemoved(tabId).catch(console.error);
+  chrome.tabs.onRemoved.addListener((tabId, removeInfo) => {
+    handleTabRemoved(tabId, removeInfo).catch(console.error);
+  });
+
+  chrome.idle.onStateChanged.addListener((newState) => {
+    handleIdleStateChanged(newState).catch(console.error);
   });
 
   chrome.alarms.onAlarm.addListener((alarm) => {
@@ -72,6 +85,28 @@ export default defineBackground(() => {
           if (tabId) {
             await chrome.tabs.remove(tabId);
           }
+          sendResponse({ ok: true });
+          break;
+        }
+        case 'GET_DEBUG_STATE': {
+          const debugState = await getDebugState();
+          sendResponse(debugState);
+          break;
+        }
+        case 'GET_DEBUG_EVENTS': {
+          const { limit } = message as GetDebugEventsMessage;
+          const events = await getDebugEventLogs(limit);
+          sendResponse(events);
+          break;
+        }
+        case 'SET_DEBUG_ENABLED': {
+          const { enabled } = message as SetDebugEnabledMessage;
+          await setDebugEnabled(enabled);
+          sendResponse({ ok: true });
+          break;
+        }
+        case 'CLEAR_DEBUG_EVENTS': {
+          await clearDebugEvents();
           sendResponse({ ok: true });
           break;
         }

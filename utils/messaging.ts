@@ -6,7 +6,11 @@ export type MessageType =
   | 'OVERRIDE'
   | 'CLOSE_TAB'
   | 'BLOCK'
-  | 'ALLOW';
+  | 'ALLOW'
+  | 'GET_DEBUG_STATE'
+  | 'GET_DEBUG_EVENTS'
+  | 'SET_DEBUG_ENABLED'
+  | 'CLEAR_DEBUG_EVENTS';
 
 export interface BaseMessage {
   type: MessageType;
@@ -44,13 +48,35 @@ export interface AllowMessage extends BaseMessage {
   type: 'ALLOW';
 }
 
+export interface GetDebugStateMessage extends BaseMessage {
+  type: 'GET_DEBUG_STATE';
+}
+
+export interface GetDebugEventsMessage extends BaseMessage {
+  type: 'GET_DEBUG_EVENTS';
+  limit?: number;
+}
+
+export interface SetDebugEnabledMessage extends BaseMessage {
+  type: 'SET_DEBUG_ENABLED';
+  enabled: boolean;
+}
+
+export interface ClearDebugEventsMessage extends BaseMessage {
+  type: 'CLEAR_DEBUG_EVENTS';
+}
+
 export type ExtensionMessage =
   | GetStatusMessage
   | SwitchModeMessage
   | OverrideMessage
   | CloseTabMessage
   | BlockMessage
-  | AllowMessage;
+  | AllowMessage
+  | GetDebugStateMessage
+  | GetDebugEventsMessage
+  | SetDebugEnabledMessage
+  | ClearDebugEventsMessage;
 
 export interface ExtensionStatus {
   activeMode?: Mode;
@@ -58,6 +84,14 @@ export interface ExtensionStatus {
   activeTabId?: number;
   blockedDomain?: string;
   todayStats: DomainStat[];
+  debugEnabled: boolean;
+  activeSession?: {
+    url: string;
+    domain: string;
+    startedAt: number;
+    elapsedSeconds: number;
+    todaySeconds: number;
+  };
 }
 
 export function sendMessage<T = unknown>(message: ExtensionMessage): Promise<T> {

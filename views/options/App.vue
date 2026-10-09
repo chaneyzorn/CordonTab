@@ -207,6 +207,14 @@
           </div>
         </div>
       </section>
+
+      <!-- Debug -->
+      <section v-if="activeTab === 'debug'" class="animate-fade-in">
+        <div class="mb-6 flex items-center justify-between">
+          <h2 class="text-lg font-semibold text-gray-900">{{ t('sectionDebug') }}</h2>
+        </div>
+        <DebugPanel />
+      </section>
     </main>
     </div>
   </div>
@@ -220,6 +228,7 @@ import { useStats } from '../../composables/useStats';
 import RuleForm from '../../components/RuleForm.vue';
 import ModeForm from '../../components/ModeForm.vue';
 import StatsPanel from '../../components/StatsPanel.vue';
+import DebugPanel from '../../components/DebugPanel.vue';
 import type { Rule, Mode } from '../../db/types';
 import { formatDuration } from '../../utils/time';
 import { db } from '../../db/dexie';
@@ -237,6 +246,7 @@ const tabs = computed(() => [
   { id: 'rules', label: t('tabRules') },
   { id: 'modes', label: t('tabModes') },
   { id: 'settings', label: t('tabSettings') },
+  { id: 'debug', label: t('tabDebug') },
 ]);
 
 function t(key: string): string {

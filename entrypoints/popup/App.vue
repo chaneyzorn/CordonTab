@@ -70,6 +70,19 @@
           </div>
         </section>
 
+        <!-- Debug mini info -->
+        <div v-if="debugEnabled && activeSession" class="rounded-xl border border-brand-100 bg-brand-50/50 p-3">
+          <div class="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-brand-700">
+            <span class="h-2 w-2 rounded-full bg-brand-400" />
+            {{ t('debugTracking') }}
+          </div>
+          <div class="truncate text-xs font-mono text-gray-600">{{ activeSession.domain || activeSession.url }}</div>
+          <div class="mt-1 flex justify-between text-xs text-gray-500">
+            <span>{{ formatDuration(activeSession.elapsedSeconds) }}</span>
+            <span>{{ t('debugToday') }} {{ formatDuration(activeSession.todaySeconds) }}</span>
+          </div>
+        </div>
+
         <!-- Open options -->
         <button
           class="flex w-full items-center justify-center gap-1.5 rounded-full border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
@@ -91,7 +104,7 @@ import { computed } from 'vue';
 import { useExtensionState } from '../../composables/useExtensionState';
 import { PRESET_MODES } from '../../utils/constants';
 
-const { loading, activeMode, topDomains, error, switchMode, formatDuration } = useExtensionState();
+const { loading, activeMode, activeSession, debugEnabled, topDomains, error, switchMode, formatDuration } = useExtensionState();
 
 const workMode = computed(() => PRESET_MODES[0]);
 const leisureMode = computed(() => PRESET_MODES[1]);

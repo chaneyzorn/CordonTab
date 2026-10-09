@@ -65,4 +65,30 @@ export interface Settings {
   trackingEnabled: boolean;
   overrideMinutes: number;
   lastCleanupAt: number;
+  debugEnabled: boolean;
+}
+
+export type DebugEventType =
+  | 'tabActivated'
+  | 'tabUpdated'
+  | 'tabRemoved'
+  | 'windowFocused'
+  | 'windowRemoved'
+  | 'idle'
+  | 'sessionFinalized'
+  | 'recordFlushed'
+  | 'block'
+  | 'allowOverride'
+  | 'debugToggled';
+
+export interface DebugEvent {
+  id?: number;
+  timestamp: number;
+  type: DebugEventType;
+  tabId?: number;
+  windowId?: number;
+  url?: string;
+  domain?: string;
+  title?: string;
+  details?: string;
 }

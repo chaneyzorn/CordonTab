@@ -7,11 +7,12 @@ const DEFAULT_SETTINGS: Settings = {
   trackingEnabled: true,
   overrideMinutes: 15,
   lastCleanupAt: 0,
+  debugEnabled: false,
 };
 
 export async function getSettings(): Promise<Settings> {
   const existing = await db.settings.get('global');
-  if (existing) return existing;
+  if (existing) return { ...DEFAULT_SETTINGS, ...existing };
   await db.settings.add(DEFAULT_SETTINGS);
   return DEFAULT_SETTINGS;
 }

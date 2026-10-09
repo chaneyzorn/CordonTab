@@ -1,6 +1,7 @@
 import {
   db,
   logEvent,
+  logDebugEvent,
   addSeconds,
   incrementOpenCount,
   getStat,
@@ -12,6 +13,8 @@ import {
   getAllModes,
   saveMode,
   saveRule,
+  getDebugEvents,
+  clearDebugEvents,
 } from '../db';
 import { state, isOverridden, setOverride } from './state';
 import type { ActiveSession } from './state';
@@ -27,6 +30,12 @@ const AGGREGATION_INTERVAL_MINUTES = 1;
 
 let lastOpenAt: Map<string, number> = new Map();
 let lastAlarmName: string | null = null;
+
+async function debug(record: Omit<import('../db/types').DebugEvent, 'id'>): Promise<void> {
+  await logDebugEvent(record).catch(() => {
+    // ignore
+  });
+}
 
 export async function initializeDatabase(): Promise<void> {
   const settings = await getSettings();
@@ -47,24 +56,43 @@ export async function initializeDatabase(): Promise<void> {
   }
 }
 
-function finalizeSession(session: ActiveSession, until: number): void {
+async function finalizeSession(session: ActiveSession, until: number): Promise<void> {
   if (!session || until <= session.startedAt) return;
   const seconds = Math.floor((until - session.startedAt) / 1000);
   if (seconds <= 0) return;
 
   const date = dateString(session.startedAt);
+  await debug({
+    type: 'sessionFinalized',
+    timestamp: until,
+    tabId: session.tabId,
+    windowId: session.windowId,
+    url: session.url,
+    domain: session.domain,
+    details: `${seconds}s for ${date}`,
+  });
   addSeconds(date, session.domain, seconds, until).catch(console.error);
 }
 
 export async function handleTabActivated(activeInfo: chrome.tabs.TabActiveInfo): Promise<void> {
   const { tabId, windowId } = activeInfo;
+  const now = Date.now();
 
   if (state.activeSession) {
-    finalizeSession(state.activeSession, Date.now());
+    await await finalizeSession(state.activeSession, now);
   }
 
   try {
     const tab = await chrome.tabs.get(tabId);
+    await debug({
+      type: 'tabActivated',
+      timestamp: now,
+      tabId,
+      windowId,
+      url: tab.url,
+      domain: getDomainLabel(tab.url) || '',
+      title: tab.title,
+    });
     startSession(tabId, windowId, tab.url, tab.title);
   } catch {
     state.activeSession = null;
@@ -77,21 +105,53 @@ export async function handleTabUpdated(
   tab: chrome.tabs.Tab
 ): Promise<void> {
   if (!tab.active) return;
+  const now = Date.now();
 
-  if (changeInfo.url && state.activeSession && state.activeSession.tabId === tabId) {
-    finalizeSession(state.activeSession, Date.now());
-    startSession(tabId, tab.windowId ?? state.activeSession.windowId, tab.url, tab.title);
+  if (changeInfo.url) {
+    await debug({
+      type: 'tabUpdated',
+      timestamp: now,
+      tabId,
+      windowId: tab.windowId,
+      url: tab.url,
+      domain: getDomainLabel(tab.url) || '',
+      title: tab.title,
+      details: state.activeSession?.tabId === tabId ? 'active tab url changed' : 'active tab updated',
+    });
+    if (state.activeSession && state.activeSession.tabId === tabId) {
+      await finalizeSession(state.activeSession, now);
+      startSession(tabId, tab.windowId ?? state.activeSession.windowId, tab.url, tab.title);
+    }
   } else if (changeInfo.status === 'complete' && tab.active) {
+    await debug({
+      type: 'tabUpdated',
+      timestamp: now,
+      tabId,
+      windowId: tab.windowId,
+      url: tab.url,
+      domain: getDomainLabel(tab.url) || '',
+      title: tab.title,
+      details: 'active tab load complete',
+    });
     await ensureSession(tab);
   }
 }
 
 export async function handleWindowFocusChanged(windowId: number): Promise<void> {
+  const now = Date.now();
+  const previousWindowId = state.focusedWindowId;
   state.focusedWindowId = windowId === chrome.windows.WINDOW_ID_NONE ? null : windowId;
+
+  await debug({
+    type: 'windowFocused',
+    timestamp: now,
+    windowId: previousWindowId ?? undefined,
+    details: windowId === chrome.windows.WINDOW_ID_NONE ? 'window lost focus' : `focused window ${windowId}`,
+  });
 
   if (windowId === chrome.windows.WINDOW_ID_NONE) {
     if (state.activeSession) {
-      finalizeSession(state.activeSession, Date.now());
+      await finalizeSession(state.activeSession, now);
       state.activeSession = null;
     }
     return;
@@ -101,7 +161,7 @@ export async function handleWindowFocusChanged(windowId: number): Promise<void> 
     const [activeTab] = await chrome.tabs.query({ active: true, windowId });
     if (activeTab) {
       if (state.activeSession) {
-        finalizeSession(state.activeSession, Date.now());
+        await finalizeSession(state.activeSession, now);
       }
       startSession(activeTab.id!, activeTab.windowId!, activeTab.url, activeTab.title);
     }
@@ -110,12 +170,20 @@ export async function handleWindowFocusChanged(windowId: number): Promise<void> 
   }
 }
 
-export async function handleTabRemoved(tabId: number): Promise<void> {
+export async function handleTabRemoved(tabId: number, removeInfo?: chrome.tabs.TabRemoveInfo): Promise<void> {
+  const now = Date.now();
   if (state.activeSession && state.activeSession.tabId === tabId) {
-    finalizeSession(state.activeSession, Date.now());
+    await finalizeSession(state.activeSession, now);
     state.activeSession = null;
   }
-  await logEvent({ type: 'tabRemoved', timestamp: Date.now(), tabId });
+  await debug({
+    type: 'tabRemoved',
+    timestamp: now,
+    tabId,
+    windowId: removeInfo?.windowId,
+    details: state.activeSession?.tabId === tabId ? 'active tab removed' : 'background tab removed',
+  });
+  await logEvent({ type: 'tabRemoved', timestamp: now, tabId });
 }
 
 async function ensureSession(tab: chrome.tabs.Tab): Promise<void> {
@@ -123,7 +191,7 @@ async function ensureSession(tab: chrome.tabs.Tab): Promise<void> {
   if (state.activeSession && state.activeSession.tabId === tab.id) return;
 
   if (state.activeSession) {
-    finalizeSession(state.activeSession, Date.now());
+    await finalizeSession(state.activeSession, Date.now());
   }
   startSession(tab.id, tab.windowId ?? 0, tab.url, tab.title);
 }
@@ -207,6 +275,14 @@ async function evaluateAndNotify(
       // Tab may not have content script yet
     });
     await logEvent({ type: 'block', timestamp: Date.now(), tabId, url, domain });
+    await debug({
+      type: 'block',
+      timestamp: Date.now(),
+      tabId,
+      url,
+      domain,
+      details: `rule "${blockingRule.name}" used ${formatDuration(usedSeconds)} / ${blockingRule.dailyLimitSeconds ? formatDuration(blockingRule.dailyLimitSeconds) : 'no limit'}`,
+    });
   } else {
     await sendAllow(tabId);
   }
@@ -221,10 +297,19 @@ async function sendAllow(tabId: number): Promise<void> {
 
 export async function handleAlarm(alarm: chrome.alarms.Alarm): Promise<void> {
   if (alarm.name === 'cordon-sync') {
+    const now = Date.now();
     if (state.activeSession) {
-      const now = Date.now();
-      finalizeSession(state.activeSession, now);
+      await finalizeSession(state.activeSession, now);
       state.activeSession.startedAt = now;
+      await debug({
+        type: 'recordFlushed',
+        timestamp: now,
+        tabId: state.activeSession.tabId,
+        windowId: state.activeSession.windowId,
+        url: state.activeSession.url,
+        domain: state.activeSession.domain,
+        details: 'alarm sync, session resumed',
+      });
     }
   } else if (alarm.name === 'cordon-cleanup') {
     const cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000; // 90 days
@@ -251,17 +336,71 @@ export async function getCurrentStatus() {
   const settings = await getSettings();
   const activeMode = await getModeById(settings.activeModeId);
   const today = dateString(Date.now());
-  const { getTopDomains } = await import('../db/stats');
+  const { getTopDomains, getStat } = await import('../db/stats');
   const todayStats = await getTopDomains(today, 10);
+  const session = state.activeSession;
+  const currentStat = session ? await getStat(today, session.domain) : undefined;
 
   return {
     activeMode,
-    activeDomain: state.activeSession?.domain,
-    activeTabId: state.activeSession?.tabId,
+    activeDomain: session?.domain,
+    activeTabId: session?.tabId,
     blockedDomain: undefined as string | undefined,
     todayStats,
+    debugEnabled: settings.debugEnabled,
+    activeSession: session
+      ? {
+          url: session.url,
+          domain: session.domain,
+          startedAt: session.startedAt,
+          elapsedSeconds: Math.floor((Date.now() - session.startedAt) / 1000),
+          todaySeconds: currentStat?.totalSeconds || 0,
+        }
+      : undefined,
   };
 }
+
+export async function getDebugState() {
+  const settings = await getSettings();
+  const today = dateString(Date.now());
+  const { getStat } = await import('../db/stats');
+  const session = state.activeSession;
+  const currentStat = session ? await getStat(today, session.domain) : undefined;
+
+  return {
+    debugEnabled: settings.debugEnabled,
+    activeSession: session
+      ? {
+          tabId: session.tabId,
+          windowId: session.windowId,
+          url: session.url,
+          domain: session.domain,
+          startedAt: session.startedAt,
+          elapsedSeconds: Math.floor((Date.now() - session.startedAt) / 1000),
+          todaySeconds: currentStat?.totalSeconds || 0,
+        }
+      : null,
+    idleState: state.idleState,
+    focusedWindowId: state.focusedWindowId,
+  };
+}
+
+export async function getDebugEventLogs(limit = 100) {
+  return await getDebugEvents(limit);
+}
+
+export async function setDebugEnabled(enabled: boolean): Promise<void> {
+  await updateSettings({ debugEnabled: enabled });
+  await logDebugEvent({
+    type: 'debugToggled',
+    timestamp: Date.now(),
+    details: enabled ? 'debug enabled' : 'debug disabled',
+  }).catch(() => {
+    // ignore
+  });
+}
+
+export { clearDebugEvents };
 
 export async function switchMode(modeId: string): Promise<void> {
   const { setActiveMode, getModeById } = await import('../db/modes');
@@ -275,6 +414,34 @@ export async function switchMode(modeId: string): Promise<void> {
   if (state.activeSession) {
     const { tabId, url, domain } = state.activeSession;
     await evaluateAndNotify(tabId, url, domain);
+  }
+}
+
+export async function handleIdleStateChanged(newState: chrome.idle.IdleState): Promise<void> {
+  const previousState = state.idleState;
+  state.idleState = newState;
+  const now = Date.now();
+
+  await debug({
+    type: 'idle',
+    timestamp: now,
+    details: `${previousState} -> ${newState}`,
+  });
+
+  if (newState !== 'active') {
+    if (state.activeSession) {
+      await finalizeSession(state.activeSession, now);
+      state.activeSession = null;
+    }
+  } else if (state.focusedWindowId) {
+    try {
+      const [activeTab] = await chrome.tabs.query({ active: true, windowId: state.focusedWindowId });
+      if (activeTab) {
+        startSession(activeTab.id!, activeTab.windowId!, activeTab.url, activeTab.title);
+      }
+    } catch {
+      // ignore
+    }
   }
 }
 
@@ -299,6 +466,14 @@ export async function applyOverride(tabId: number, minutes: number): Promise<voi
       tabId,
       url: state.activeSession.url,
       domain,
+    });
+    await debug({
+      type: 'allowOverride',
+      timestamp: Date.now(),
+      tabId,
+      url: state.activeSession.url,
+      domain,
+      details: `+${minutes} minutes`,
     });
     await sendAllow(tabId);
   }
