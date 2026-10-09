@@ -296,5 +296,8 @@
   },
   "confirmDeleteMode": {
     "message": "Are you sure you want to delete this mode?"
+  },
+  "openFullDebug": {
+    "message": "Open full debug"
   }
 }

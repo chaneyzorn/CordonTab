@@ -296,5 +296,8 @@
   },
   "confirmDeleteMode": {
     "message": "确定要删除这个模式吗？"
+  },
+  "openFullDebug": {
+    "message": "打开完整调试"
   }
 }

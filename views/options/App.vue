@@ -283,7 +283,14 @@ const modes = useModes();
 const stats = useStats();
 const settings = useSettings();
 
-const activeTab = ref('stats');
+const activeTab = ref(getInitialTabFromHash());
+
+function getInitialTabFromHash(): string {
+  if (typeof window === 'undefined') return 'stats';
+  const hash = window.location.hash.replace('#', '');
+  const validTabs = ['stats', 'rules', 'modes', 'settings', 'debug'];
+  return validTabs.includes(hash) ? hash : 'stats';
+}
 const editingRule = ref<Rule | undefined>(undefined);
 const editingMode = ref<Mode | undefined>(undefined);
 
