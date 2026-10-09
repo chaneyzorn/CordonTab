@@ -20,6 +20,7 @@ import {
   cleanupExpiredOverrides,
   deleteOverridesForDomain,
   getActiveOverride,
+  deleteOverride,
 } from '../db';
 import { state } from './state';
 import type { ActiveSession } from './state';
@@ -567,7 +568,8 @@ async function getCurrentSiteStatus(activeMode: import('../db/types').Mode | und
   const domain = getDomain(tab.url);
   if (!domain) return undefined;
 
-  const hasOverride = activeMode ? await hasActiveOverride(domain, activeMode.id) : false;
+  const override = activeMode ? await getActiveOverride(domain, activeMode.id) : undefined;
+  const hasOverride = !!override;
 
   let blockingRule: import('../db/types').Rule | undefined;
   if (activeMode && !hasOverride) {
@@ -585,6 +587,7 @@ async function getCurrentSiteStatus(activeMode: import('../db/types').Mode | und
     isBlocked: !!blockingRule,
     blockingRule,
     hasOverride,
+    overrideExpiresAt: override?.expiresAt,
     isInternal: false,
   };
 }
@@ -837,6 +840,26 @@ export async function quickOverrideDomain(domain: string, seconds: number): Prom
   await reevaluateDomain(domain);
 }
 
+export async function cancelOverride(domain: string): Promise<void> {
+  const settings = await getSettings();
+  const mode = await getModeById(settings.activeModeId);
+  if (!mode || !domain) return;
+
+  const override = await getActiveOverride(domain, mode.id);
+  if (!override) return;
+
+  await deleteOverride(override.id);
+  await debug({
+    type: 'debugToggled',
+    timestamp: Date.now(),
+    domain,
+    details: `override cancelled in mode "${mode.name}"`,
+  });
+
+  // Re-evaluate active tabs for this domain so they are blocked again
+  await reevaluateDomain(domain);
+}
+
 export async function quickRemoveDomainFromMode(domain: string): Promise<void> {
   const settings = await getSettings();
   const mode = await getModeById(settings.activeModeId);
@@ -852,16 +875,22 @@ export async function quickRemoveDomainFromMode(domain: string): Promise<void> {
     )
     .map((r) => r.id);
 
-  if (matchingRuleIds.length === 0) return;
+  if (matchingRuleIds.length > 0) {
+    mode.ruleIds = mode.ruleIds.filter((id) => !matchingRuleIds.includes(id));
+    await saveMode(mode);
+  }
 
-  mode.ruleIds = mode.ruleIds.filter((id) => !matchingRuleIds.includes(id));
-  await saveMode(mode);
+  // Also clear any active override for this domain so the site is truly allowed
+  const override = await getActiveOverride(domain, mode.id);
+  if (override) {
+    await deleteOverride(override.id);
+  }
 
   await debug({
     type: 'debugToggled',
     timestamp: Date.now(),
     domain,
-    details: `rules removed from mode "${mode.name}"`,
+    details: `rules removed from mode "${mode.name}"${override ? ' and override cleared' : ''}`,
   });
 
   await reevaluateDomain(domain);

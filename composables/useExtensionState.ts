@@ -2,7 +2,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue';
 import type { Mode, DomainStat } from '../db/types';
 import type { ExtensionStatus, CurrentSiteStatus } from '../utils/messaging';
 import { sendMessage } from '../utils/messaging';
-import { formatDuration } from '../utils/time';
+import { formatDuration, formatCountdown } from '../utils/time';
 
 export function useExtensionState() {
   const loading = ref(true);
@@ -78,6 +78,15 @@ export function useExtensionState() {
     }
   }
 
+  async function quickCancelOverride(domain: string) {
+    try {
+      await sendMessage({ type: 'CANCEL_OVERRIDE', domain });
+      await refresh();
+    } catch (e) {
+      error.value = String(e);
+    }
+  }
+
   onMounted(() => {
     refresh();
   });
@@ -99,6 +108,8 @@ export function useExtensionState() {
     quickBlockDomain,
     quickOverrideDomain,
     quickRemoveDomainFromMode,
+    quickCancelOverride,
     formatDuration,
+    formatCountdown,
   };
 }

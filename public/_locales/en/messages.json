@@ -270,6 +270,9 @@
   "removeFromMode": {
     "message": "Remove from mode"
   },
+  "cancelOverride": {
+    "message": "Cancel override"
+  },
   "temporaryAllow": {
     "message": "Temporary allow"
   },
@@ -281,6 +284,12 @@
   },
   "siteOverridden": {
     "message": "Temporarily allowed"
+  },
+  "overrideResumesIn": {
+    "message": "Resumes blocking in $TIME$",
+    "placeholders": {
+      "time": { "content": "$1", "example": "14:32" }
+    }
   },
   "siteInternal": {
     "message": "Internal page"

@@ -270,6 +270,9 @@
   "removeFromMode": {
     "message": "从当前模式移除"
   },
+  "cancelOverride": {
+    "message": "取消放行"
+  },
   "temporaryAllow": {
     "message": "临时放行"
   },
@@ -281,6 +284,12 @@
   },
   "siteOverridden": {
     "message": "已临时放行"
+  },
+  "overrideResumesIn": {
+    "message": "$TIME$ 后恢复拦截",
+    "placeholders": {
+      "time": { "content": "$1", "example": "14:32" }
+    }
   },
   "siteInternal": {
     "message": "内置页面"
