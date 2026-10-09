@@ -275,6 +275,8 @@ export async function handleTabActivated(activeInfo: chrome.tabs.TabActiveInfo):
   } catch {
     await stopSessionForWindow(windowId, now);
   }
+
+  await updateActionIcon();
 }
 
 export async function handleTabUpdated(
@@ -321,6 +323,8 @@ export async function handleTabUpdated(
       await startSession(tab, now);
     }
   }
+
+  await updateActionIcon();
 }
 
 export async function handleWindowFocusChanged(windowId: number): Promise<void> {
@@ -343,6 +347,7 @@ export async function handleWindowFocusChanged(windowId: number): Promise<void> 
         await stopSessionForWindow(winId, now);
       }
     }
+    await updateActionIcon();
     return;
   }
 
@@ -362,6 +367,8 @@ export async function handleWindowFocusChanged(windowId: number): Promise<void> 
       if (tabs[0]) await startSession(tabs[0], now);
     }
   }
+
+  await updateActionIcon();
 }
 
 export async function handleTabRemoved(tabId: number, removeInfo?: chrome.tabs.TabRemoveInfo): Promise<void> {
@@ -543,6 +550,52 @@ export async function getCurrentStatus() {
       : undefined,
     activeSessions: sessions,
   };
+
+  await updateActionIcon();
+}
+
+export async function updateActionIcon(): Promise<void> {
+  try {
+    const settings = await getSettings();
+    const mode = await getModeById(settings.activeModeId);
+    const currentSite = await getCurrentSiteStatus(mode);
+
+    let badgeText = '';
+    let badgeColor = '';
+    let statusText = '';
+
+    if (!currentSite) {
+      statusText = chrome.i18n.getMessage('statusNoActiveSite') || 'No active site';
+    } else if (currentSite.isInternal) {
+      statusText = chrome.i18n.getMessage('siteInternal') || 'Internal page';
+    } else if (currentSite.hasOverride) {
+      badgeText = ' ';
+      badgeColor = '#F59E0B';
+      statusText = chrome.i18n.getMessage('siteOverridden') || 'Temporarily allowed';
+    } else if (currentSite.isBlocked) {
+      badgeText = ' ';
+      badgeColor = '#EF4444';
+      statusText = chrome.i18n.getMessage('siteBlocked') || 'Blocked';
+    } else {
+      statusText = chrome.i18n.getMessage('siteAllowed') || 'Allowed';
+    }
+
+    const modeName = mode ? chrome.i18n.getMessage(mode.name) || mode.name : '';
+    const domain = currentSite?.domain || '';
+
+    chrome.action.setBadgeText({ text: badgeText });
+    if (badgeColor) {
+      chrome.action.setBadgeBackgroundColor({ color: badgeColor });
+    }
+
+    const titleParts = ['CordonTab'];
+    if (modeName) titleParts.push(modeName);
+    if (domain) titleParts.push(domain);
+    titleParts.push(statusText);
+    chrome.action.setTitle({ title: titleParts.join(' - ') });
+  } catch {
+    // Ignore icon update errors
+  }
 }
 
 async function getCurrentSiteStatus(activeMode: import('../db/types').Mode | undefined) {
@@ -679,6 +732,8 @@ export async function switchMode(modeId: string): Promise<void> {
   for (const session of state.activeSessions.values()) {
     await evaluateAndNotify(session.tabId, session.url, getDomain(session.url));
   }
+
+  await updateActionIcon();
 }
 
 export async function handleIdleStateChanged(newState: chrome.idle.IdleState): Promise<void> {
@@ -696,6 +751,7 @@ export async function handleIdleStateChanged(newState: chrome.idle.IdleState): P
     for (const [winId] of state.activeSessions) {
       await stopSessionForWindow(winId, now);
     }
+    await updateActionIcon();
     return;
   }
 
@@ -711,6 +767,8 @@ export async function handleIdleStateChanged(newState: chrome.idle.IdleState): P
     const tab = await getFocusedActiveTab();
     if (tab) await startSession(tab, now);
   }
+
+  await updateActionIcon();
 }
 
 export async function applyOverride(tabId: number, minutes: number): Promise<void> {
@@ -761,6 +819,8 @@ export async function applyOverride(tabId: number, minutes: number): Promise<voi
     });
     await sendAllow(tabId);
   }
+
+  await updateActionIcon();
 }
 
 export async function quickBlockDomain(domain: string): Promise<void> {
@@ -783,6 +843,7 @@ export async function quickBlockDomain(domain: string): Promise<void> {
   if (existingRule) {
     if (mode.ruleIds.includes(existingRule.id)) {
       // Already blocked in current mode
+      await updateActionIcon();
       return;
     }
 
@@ -821,6 +882,7 @@ export async function quickBlockDomain(domain: string): Promise<void> {
 
   // Re-evaluate active tabs
   await reevaluateAllTabs();
+  await updateActionIcon();
 }
 
 export async function quickOverrideDomain(domain: string, seconds: number): Promise<void> {
@@ -838,6 +900,7 @@ export async function quickOverrideDomain(domain: string, seconds: number): Prom
 
   // Re-evaluate active tabs for this domain
   await reevaluateDomain(domain);
+  await updateActionIcon();
 }
 
 export async function cancelOverride(domain: string): Promise<void> {
@@ -846,7 +909,10 @@ export async function cancelOverride(domain: string): Promise<void> {
   if (!mode || !domain) return;
 
   const override = await getActiveOverride(domain, mode.id);
-  if (!override) return;
+  if (!override) {
+    await updateActionIcon();
+    return;
+  }
 
   await deleteOverride(override.id);
   await debug({
@@ -858,6 +924,7 @@ export async function cancelOverride(domain: string): Promise<void> {
 
   // Re-evaluate active tabs for this domain so they are blocked again
   await reevaluateDomain(domain);
+  await updateActionIcon();
 }
 
 export async function quickRemoveDomainFromMode(domain: string): Promise<void> {
@@ -894,6 +961,7 @@ export async function quickRemoveDomainFromMode(domain: string): Promise<void> {
   });
 
   await reevaluateDomain(domain);
+  await updateActionIcon();
 }
 
 function matchesDomainRule(matchType: import('../db/types').MatchType, pattern: string, domain: string): boolean {

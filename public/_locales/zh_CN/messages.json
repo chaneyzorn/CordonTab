@@ -66,6 +66,9 @@
   "noDataYet": {
     "message": "今天还没有浏览记录"
   },
+  "statusNoActiveSite": {
+    "message": "没有活动站点"
+  },
   "openOptions": {
     "message": "打开设置"
   },

@@ -66,6 +66,9 @@
   "noDataYet": {
     "message": "No browsing data today"
   },
+  "statusNoActiveSite": {
+    "message": "No active site"
+  },
   "openOptions": {
     "message": "Open settings"
   },
