@@ -22,7 +22,9 @@ import {
   quickOverrideDomain,
   quickRemoveDomainFromMode,
   cancelOverride,
+  evaluateAndNotify,
 } from '../background/tracker';
+import { getDomain } from '../utils/domain';
 import type {
   ExtensionMessage,
   ExtensionStatus,
@@ -34,6 +36,7 @@ import type {
   QuickRemoveDomainFromModeMessage,
   CancelOverrideMessage,
   CloseTabMessage,
+  EvaluateTabMessage,
   GetDebugStateMessage,
   GetDebugEventsMessage,
   SetDebugEnabledMessage,
@@ -126,6 +129,15 @@ export default defineBackground(() => {
           const tabId = (message as CloseTabMessage).tabId ?? sender.tab?.id;
           if (tabId) {
             await chrome.tabs.remove(tabId);
+          }
+          sendResponse({ ok: true });
+          break;
+        }
+        case 'EVALUATE_TAB': {
+          const tabId = sender.tab?.id;
+          const url = sender.tab?.url;
+          if (tabId && url) {
+            await evaluateAndNotify(tabId, url, getDomain(url));
           }
           sendResponse({ ok: true });
           break;

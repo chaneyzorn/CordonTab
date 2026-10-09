@@ -394,7 +394,7 @@ export async function handleTabRemoved(tabId: number, removeInfo?: chrome.tabs.T
   await logEvent({ type: 'tabRemoved', timestamp: now, tabId });
 }
 
-async function evaluateAndNotify(
+export async function evaluateAndNotify(
   tabId: number,
   url: string | undefined,
   domain: string | undefined

@@ -9,6 +9,7 @@ export type MessageType =
   | 'QUICK_REMOVE_DOMAIN_FROM_MODE'
   | 'CANCEL_OVERRIDE'
   | 'CLOSE_TAB'
+  | 'EVALUATE_TAB'
   | 'BLOCK'
   | 'ALLOW'
   | 'GET_DEBUG_STATE'
@@ -62,6 +63,10 @@ export interface CloseTabMessage extends BaseMessage {
   tabId: number;
 }
 
+export interface EvaluateTabMessage extends BaseMessage {
+  type: 'EVALUATE_TAB';
+}
+
 export interface BlockMessage extends BaseMessage {
   type: 'BLOCK';
   rule: Rule;
@@ -106,6 +111,7 @@ export type ExtensionMessage =
   | QuickRemoveDomainFromModeMessage
   | CancelOverrideMessage
   | CloseTabMessage
+  | EvaluateTabMessage
   | BlockMessage
   | AllowMessage
   | GetDebugStateMessage

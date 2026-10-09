@@ -76,8 +76,8 @@ export default defineContentScript({
       return true;
     });
 
-    // Notify background that content script is ready
-    chrome.runtime.sendMessage({ type: 'GET_STATUS' }).catch(() => {
+    // Ask background to evaluate this tab and send back BLOCK / ALLOW
+    chrome.runtime.sendMessage({ type: 'EVALUATE_TAB' }).catch(() => {
       // Background may not be ready yet
     });
 
