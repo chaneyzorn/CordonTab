@@ -1,21 +1,22 @@
 <template>
-  <div class="min-h-screen bg-white">
-    <header class="border-b border-gray-100 bg-white/80 backdrop-blur">
-      <div class="mx-auto flex max-w-5xl items-center gap-3 px-8 py-5">
-        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-600 shadow-sm">
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 7v5l3 3" stroke-linecap="round" />
-          </svg>
+  <div class="min-h-screen bg-gray-50 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+    <div class="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm">
+      <header class="border-b border-gray-100 bg-white px-6 py-5 sm:px-8">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-600 shadow-sm">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 3" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl font-semibold text-gray-900">{{ t('optionsTitle') }}</h1>
+            <p class="text-xs text-gray-500">CordonTab</p>
+          </div>
         </div>
-        <div>
-          <h1 class="text-xl font-semibold text-gray-900">{{ t('optionsTitle') }}</h1>
-          <p class="text-xs text-gray-500">CordonTab</p>
-        </div>
-      </div>
-    </header>
+      </header>
 
-    <main class="mx-auto max-w-5xl px-8 py-8">
+      <main class="px-6 py-8 sm:px-8">
       <nav class="mb-8 inline-flex rounded-full border border-gray-100 bg-gray-50 px-1 py-1">
         <button
           v-for="tab in tabs"
@@ -205,6 +206,7 @@
         </div>
       </section>
     </main>
+    </div>
   </div>
 </template>
 

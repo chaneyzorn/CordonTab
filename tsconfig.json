@@ -19,6 +19,8 @@
     "entrypoints/**/*.vue",
     "entrypoints/**/*.tsx",
     "components/**/*.vue",
+    "views/**/*.vue",
+    "views/**/*.ts",
     "composables/**/*.ts",
     "db/**/*.ts",
     "utils/**/*.ts",

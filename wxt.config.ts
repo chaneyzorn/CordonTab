@@ -5,6 +5,11 @@ export default defineConfig({
   vite: () => ({
     plugins: [vue()],
   }),
+  hooks: {
+    'build:manifestGenerated': (_wxt, manifest) => {
+      delete (manifest as any).options_ui;
+    },
+  },
   manifest: {
     name: '__MSG_extName__',
     description: '__MSG_extDescription__',

@@ -3,6 +3,7 @@ import type { Config } from 'tailwindcss';
 export default {
   content: [
     './entrypoints/**/*.{html,ts,vue,tsx}',
+    './views/**/*.{html,ts,vue,tsx}',
     './components/**/*.vue',
     './composables/**/*.ts',
   ],
