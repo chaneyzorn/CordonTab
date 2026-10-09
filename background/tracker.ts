@@ -119,7 +119,20 @@ async function startSession(tab: chrome.tabs.Tab, now: number): Promise<void> {
   });
 
   if (realDomain && isValidHttpUrl(tab.url)) {
-    incrementOpenCount(dateString(now), realDomain, now).catch(console.error);
+    const lastCounted = state.countedTabs.get(tab.id);
+    if (lastCounted !== realDomain) {
+      state.countedTabs.set(tab.id, realDomain);
+      incrementOpenCount(dateString(now), realDomain, now).catch(console.error);
+      await debug({
+        type: 'recordFlushed',
+        timestamp: now,
+        tabId: tab.id,
+        windowId,
+        url: tab.url,
+        domain: realDomain,
+        details: `open count incremented${lastCounted ? ` (was ${lastCounted})` : ''}`,
+      });
+    }
   }
 
   logEvent({
@@ -293,6 +306,8 @@ export async function handleTabRemoved(tabId: number, removeInfo?: chrome.tabs.T
     }
   }
 
+  state.countedTabs.delete(tabId);
+
   await debug({
     type: 'tabRemoved',
     timestamp: now,
@@ -409,26 +424,43 @@ export async function getCurrentStatus() {
   const today = dateString(Date.now());
   const { getTopDomains, getStat } = await import('../db/stats');
   const todayStats = await getTopDomains(today, 10);
-  const session = state.focusedWindowId ? state.activeSessions.get(state.focusedWindowId) : undefined;
-  const currentStat = session ? await getStat(today, session.domain) : undefined;
+
+  const sessions = [];
+  for (const session of state.activeSessions.values()) {
+    const currentStat = await getStat(today, session.domain);
+    sessions.push({
+      windowId: session.windowId,
+      tabId: session.tabId,
+      url: session.url,
+      domain: session.domain,
+      startedAt: session.startedAt,
+      elapsedSeconds: Math.floor((Date.now() - session.startedAt) / 1000),
+      todaySeconds: currentStat?.totalSeconds || 0,
+      isFocused: session.windowId === state.focusedWindowId,
+    });
+  }
+
+  const focusedSession = state.focusedWindowId ? state.activeSessions.get(state.focusedWindowId) : undefined;
+  const focusedStat = focusedSession ? await getStat(today, focusedSession.domain) : undefined;
 
   return {
     activeMode,
-    activeDomain: session?.domain,
-    activeTabId: session?.tabId,
+    activeDomain: focusedSession?.domain,
+    activeTabId: focusedSession?.tabId,
     blockedDomain: undefined as string | undefined,
     todayStats,
     debugEnabled: settings.debugEnabled,
     trackBackgroundWindows: settings.trackBackgroundWindows,
-    activeSession: session
+    activeSession: focusedSession
       ? {
-          url: session.url,
-          domain: session.domain,
-          startedAt: session.startedAt,
-          elapsedSeconds: Math.floor((Date.now() - session.startedAt) / 1000),
-          todaySeconds: currentStat?.totalSeconds || 0,
+          url: focusedSession.url,
+          domain: focusedSession.domain,
+          startedAt: focusedSession.startedAt,
+          elapsedSeconds: Math.floor((Date.now() - focusedSession.startedAt) / 1000),
+          todaySeconds: focusedStat?.totalSeconds || 0,
         }
       : undefined,
+    activeSessions: sessions,
   };
 }
 
@@ -436,24 +468,28 @@ export async function getDebugState() {
   const settings = await getSettings();
   const today = dateString(Date.now());
   const { getStat } = await import('../db/stats');
-  const session = state.focusedWindowId ? state.activeSessions.get(state.focusedWindowId) : undefined;
-  const currentStat = session ? await getStat(today, session.domain) : undefined;
+
+  const sessions = [];
+  for (const session of state.activeSessions.values()) {
+    const currentStat = await getStat(today, session.domain);
+    sessions.push({
+      tabId: session.tabId,
+      windowId: session.windowId,
+      url: session.url,
+      domain: session.domain,
+      startedAt: session.startedAt,
+      elapsedSeconds: Math.floor((Date.now() - session.startedAt) / 1000),
+      todaySeconds: currentStat?.totalSeconds || 0,
+      isFocused: session.windowId === state.focusedWindowId,
+    });
+  }
 
   return {
     debugEnabled: settings.debugEnabled,
     trackBackgroundWindows: settings.trackBackgroundWindows,
-    activeSession: session
-      ? {
-          tabId: session.tabId,
-          windowId: session.windowId,
-          url: session.url,
-          domain: session.domain,
-          startedAt: session.startedAt,
-          elapsedSeconds: Math.floor((Date.now() - session.startedAt) / 1000),
-          todaySeconds: currentStat?.totalSeconds || 0,
-        }
-      : null,
-    activeSessionCount: state.activeSessions.size,
+    activeSession: sessions[0] ?? null,
+    activeSessions: sessions,
+    activeSessionCount: sessions.length,
     idleState: state.idleState,
     focusedWindowId: state.focusedWindowId,
   };

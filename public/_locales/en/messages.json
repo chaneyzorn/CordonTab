@@ -201,6 +201,9 @@
   "debugToday": {
     "message": "Today:"
   },
+  "debugFocused": {
+    "message": "Focused"
+  },
   "trackBackgroundWindowsTitle": {
     "message": "Track background windows"
   },

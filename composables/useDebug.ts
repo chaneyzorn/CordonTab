@@ -2,18 +2,22 @@ import { ref, onMounted, onUnmounted } from 'vue';
 import { sendMessage } from '../utils/messaging';
 import type { DebugEvent } from '../db/types';
 
+export interface DebugSession {
+  tabId: number;
+  windowId: number;
+  url: string;
+  domain: string;
+  startedAt: number;
+  elapsedSeconds: number;
+  todaySeconds: number;
+  isFocused: boolean;
+}
+
 export interface DebugState {
   debugEnabled: boolean;
   trackBackgroundWindows: boolean;
-  activeSession: {
-    tabId: number;
-    windowId: number;
-    url: string;
-    domain: string;
-    startedAt: number;
-    elapsedSeconds: number;
-    todaySeconds: number;
-  } | null;
+  activeSession: DebugSession | null;
+  activeSessions: DebugSession[];
   activeSessionCount: number;
   idleState: string;
   focusedWindowId: number | null;
@@ -47,11 +51,6 @@ export function useDebug() {
     await refresh();
   }
 
-  async function setTrackBackgroundWindows(enabled: boolean) {
-    await sendMessage({ type: 'SET_TRACK_BACKGROUND_WINDOWS', enabled });
-    await refresh();
-  }
-
   async function clearEvents() {
     await sendMessage({ type: 'CLEAR_DEBUG_EVENTS' });
     await refresh();
@@ -73,7 +72,6 @@ export function useDebug() {
     error,
     refresh,
     setDebugEnabled,
-    setTrackBackgroundWindows,
     clearEvents,
   };
 }

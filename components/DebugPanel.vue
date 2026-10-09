@@ -20,26 +20,6 @@
       </div>
     </div>
 
-    <!-- Background tracking switch -->
-    <div class="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="text-sm font-semibold text-gray-900">{{ t('trackBackgroundWindowsTitle') }}</h3>
-          <p class="mt-1 text-xs text-gray-500">{{ t('trackBackgroundWindowsDescription') }}</p>
-        </div>
-        <button
-          class="relative inline-flex h-7 w-12 items-center rounded-full transition-colors duration-200"
-          :class="debug.state.value?.trackBackgroundWindows ? 'bg-brand-400' : 'bg-gray-200'"
-          @click="toggleBackgroundTracking"
-        >
-          <span
-            class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-200"
-            :class="debug.state.value?.trackBackgroundWindows ? 'translate-x-6' : 'translate-x-1'"
-          />
-        </button>
-      </div>
-    </div>
-
     <!-- Current state -->
     <div class="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
       <div class="mb-4 flex items-center justify-between">
@@ -49,33 +29,32 @@
         </span>
       </div>
       <div v-if="debug.loading.value" class="text-sm text-gray-400">{{ t('loading') }}</div>
-      <div v-else-if="!debug.state.value?.activeSession" class="text-sm text-gray-500">
+      <div v-else-if="!debug.state.value?.activeSessions.length" class="text-sm text-gray-500">
         {{ t('debugNoActiveSession') }}
       </div>
-      <div v-else class="space-y-3 text-sm">
-        <div class="flex justify-between">
-          <span class="text-gray-500">URL</span>
-          <span class="max-w-[70%] truncate font-mono text-gray-900">{{ debug.state.value.activeSession.url || '-' }}</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="text-gray-500">Domain</span>
-          <span class="font-medium text-gray-900">{{ debug.state.value.activeSession.domain || '-' }}</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="text-gray-500">Tab / Window</span>
-          <span class="font-mono text-gray-900">{{ debug.state.value.activeSession.tabId }} / {{ debug.state.value.activeSession.windowId }}</span>
-        </div>
-        <div class="flex justify-between">
+      <div v-else class="space-y-4">
+        <div class="flex justify-between text-sm">
           <span class="text-gray-500">Idle</span>
           <span class="font-medium" :class="debug.state.value.idleState === 'active' ? 'text-brand-600' : 'text-amber-600'">{{ debug.state.value.idleState }}</span>
         </div>
-        <div class="flex justify-between">
-          <span class="text-gray-500">Session elapsed</span>
-          <span class="font-mono text-gray-900">{{ formatDuration(debug.state.value.activeSession.elapsedSeconds) }}</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="text-gray-500">Today total</span>
-          <span class="font-mono text-gray-900">{{ formatDuration(debug.state.value.activeSession.todaySeconds) }}</span>
+        <div
+          v-for="session in debug.state.value.activeSessions"
+          :key="session.windowId"
+          class="rounded-xl border border-gray-100 bg-gray-50/50 p-3 text-sm"
+          :class="session.isFocused ? 'ring-1 ring-brand-100' : ''"
+        >
+          <div class="mb-2 flex items-center justify-between">
+            <span class="font-medium text-gray-900">
+              Window {{ session.windowId }}
+              <span v-if="session.isFocused" class="ml-1.5 rounded-full bg-brand-100 px-2 py-0.5 text-xs text-brand-700">focused</span>
+            </span>
+            <span class="font-mono text-xs text-gray-500">tab {{ session.tabId }}</span>
+          </div>
+          <div class="mb-1 truncate font-mono text-gray-600">{{ session.url || '-' }}</div>
+          <div class="flex justify-between text-xs text-gray-500">
+            <span>{{ session.domain || '-' }}</span>
+            <span>{{ formatDuration(session.elapsedSeconds) }} / {{ t('debugToday') }} {{ formatDuration(session.todaySeconds) }}</span>
+          </div>
         </div>
       </div>
     </div>
@@ -131,11 +110,6 @@ function t(key: string): string {
 function toggleDebug() {
   const enabled = !debug.state.value?.debugEnabled;
   debug.setDebugEnabled(enabled);
-}
-
-function toggleBackgroundTracking() {
-  const enabled = !debug.state.value?.trackBackgroundWindows;
-  debug.setTrackBackgroundWindows(enabled);
 }
 
 function formatTime(timestamp: number): string {

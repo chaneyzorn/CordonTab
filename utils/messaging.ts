@@ -92,6 +92,7 @@ export interface ExtensionStatus {
   blockedDomain?: string;
   todayStats: DomainStat[];
   debugEnabled: boolean;
+  trackBackgroundWindows: boolean;
   activeSession?: {
     url: string;
     domain: string;
@@ -99,6 +100,16 @@ export interface ExtensionStatus {
     elapsedSeconds: number;
     todaySeconds: number;
   };
+  activeSessions?: {
+    windowId: number;
+    tabId: number;
+    url: string;
+    domain: string;
+    startedAt: number;
+    elapsedSeconds: number;
+    todaySeconds: number;
+    isFocused: boolean;
+  }[];
 }
 
 export function sendMessage<T = unknown>(message: ExtensionMessage): Promise<T> {

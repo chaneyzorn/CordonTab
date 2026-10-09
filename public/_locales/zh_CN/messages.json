@@ -201,6 +201,9 @@
   "debugToday": {
     "message": "今日："
   },
+  "debugFocused": {
+    "message": "当前聚焦"
+  },
   "trackBackgroundWindowsTitle": {
     "message": "跟踪非聚焦窗口"
   },

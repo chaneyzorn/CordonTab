@@ -8,6 +8,7 @@ export interface ActiveSession {
 
 export interface BackgroundState {
   activeSessions: Map<number, ActiveSession>; // windowId -> session
+  countedTabs: Map<number, string>; // tabId -> last counted domain
   focusedWindowId: number | null;
   idleState: chrome.idle.IdleState;
   overrides: Map<string, number>; // domain -> until timestamp
@@ -15,6 +16,7 @@ export interface BackgroundState {
 
 export const state: BackgroundState = {
   activeSessions: new Map(),
+  countedTabs: new Map(),
   focusedWindowId: null,
   idleState: 'active',
   overrides: new Map(),

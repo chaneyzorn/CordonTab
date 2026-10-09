@@ -71,15 +71,26 @@
         </section>
 
         <!-- Debug mini info -->
-        <div v-if="debugEnabled && activeSession" class="rounded-xl border border-brand-100 bg-brand-50/50 p-3">
-          <div class="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-brand-700">
-            <span class="h-2 w-2 rounded-full bg-brand-400" />
-            {{ t('debugTracking') }}
-          </div>
-          <div class="truncate text-xs font-mono text-gray-600">{{ activeSession.domain || activeSession.url }}</div>
-          <div class="mt-1 flex justify-between text-xs text-gray-500">
-            <span>{{ formatDuration(activeSession.elapsedSeconds) }}</span>
-            <span>{{ t('debugToday') }} {{ formatDuration(activeSession.todaySeconds) }}</span>
+        <div v-if="debugEnabled && activeSessions?.length" class="space-y-2">
+          <div
+            v-for="session in activeSessions"
+            :key="session.windowId"
+            class="rounded-xl border border-brand-100 bg-brand-50/50 p-3"
+          >
+            <div class="mb-1.5 flex items-center justify-between">
+              <div class="flex items-center gap-1.5 text-xs font-medium text-brand-700">
+                <span class="h-2 w-2 rounded-full bg-brand-400" />
+                {{ t('debugTracking') }}
+              </div>
+              <span v-if="session.isFocused" class="rounded-full bg-brand-100 px-1.5 py-0.5 text-[10px] font-medium text-brand-700">
+                {{ t('debugFocused') }}
+              </span>
+            </div>
+            <div class="truncate text-xs font-mono text-gray-600">{{ session.domain || session.url }}</div>
+            <div class="mt-1 flex justify-between text-xs text-gray-500">
+              <span>{{ formatDuration(session.elapsedSeconds) }}</span>
+              <span>{{ t('debugToday') }} {{ formatDuration(session.todaySeconds) }}</span>
+            </div>
           </div>
         </div>
 
@@ -104,7 +115,7 @@ import { computed } from 'vue';
 import { useExtensionState } from '../../composables/useExtensionState';
 import { PRESET_MODES } from '../../utils/constants';
 
-const { loading, activeMode, activeSession, debugEnabled, topDomains, error, switchMode, formatDuration } = useExtensionState();
+const { loading, activeMode, activeSessions, debugEnabled, topDomains, error, switchMode, formatDuration } = useExtensionState();
 
 const workMode = computed(() => PRESET_MODES[0]);
 const leisureMode = computed(() => PRESET_MODES[1]);

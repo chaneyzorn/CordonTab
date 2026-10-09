@@ -1,4 +1,4 @@
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import type { Mode, DomainStat } from '../db/types';
 import type { ExtensionStatus } from '../utils/messaging';
 import { sendMessage } from '../utils/messaging';
@@ -10,6 +10,7 @@ export function useExtensionState() {
   const activeDomain = ref<string | undefined>(undefined);
   const activeTabId = ref<number | undefined>(undefined);
   const activeSession = ref<ExtensionStatus['activeSession']>(undefined);
+  const activeSessions = ref<ExtensionStatus['activeSessions']>([]);
   const debugEnabled = ref(false);
   const todayStats = ref<DomainStat[]>([]);
   const error = ref<string | undefined>(undefined);
@@ -27,6 +28,7 @@ export function useExtensionState() {
       activeDomain.value = status.activeDomain;
       activeTabId.value = status.activeTabId;
       activeSession.value = status.activeSession;
+      activeSessions.value = status.activeSessions || [];
       debugEnabled.value = status.debugEnabled;
       todayStats.value = status.todayStats || [];
     } catch (e) {
@@ -46,8 +48,15 @@ export function useExtensionState() {
     }
   }
 
+  let intervalId: ReturnType<typeof setInterval> | null = null;
+
   onMounted(() => {
     refresh();
+    intervalId = setInterval(refresh, 1000);
+  });
+
+  onUnmounted(() => {
+    if (intervalId) clearInterval(intervalId);
   });
 
   return {
@@ -56,6 +65,7 @@ export function useExtensionState() {
     activeDomain,
     activeTabId,
     activeSession,
+    activeSessions,
     debugEnabled,
     todayStats,
     topDomains,
