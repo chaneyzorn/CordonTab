@@ -1,20 +1,24 @@
 <template>
   <div class="w-[340px] overflow-hidden bg-white">
-    <header class="flex items-center justify-between bg-gradient-to-br from-brand-50 to-white px-5 pb-3 pt-4">
-      <div class="flex items-center gap-2">
-        <div class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 text-brand-600">
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 7v5l3 3" stroke-linecap="round" />
-          </svg>
-        </div>
+    <header class="flex items-center justify-between border-b border-gray-100 bg-white px-4 py-3">
+      <div class="flex items-center gap-2.5">
+        <img
+          src="/icon/32.png"
+          alt=""
+          class="h-7 w-7"
+        >
         <div>
-          <h1 class="text-base font-semibold text-gray-900">{{ t('popupTitle') }}</h1>
-          <p class="text-xs text-gray-500">CordonTab</p>
+          <h1 class="text-sm font-bold text-gray-900">
+            CordonTab
+          </h1>
+          <p class="text-xs text-gray-500">
+            {{ activeMode ? t(activeMode.name) : t('loading') }}
+          </p>
         </div>
       </div>
       <button
-        class="flex h-8 w-8 items-center justify-center rounded-full text-gray-500 transition-all duration-200 hover:bg-brand-50 hover:text-brand-700"
+        class="flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 transition-all duration-200 hover:bg-gray-100 hover:text-gray-700"
+        :title="t('openOptions')"
         @click="openOptions"
       >
         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -24,19 +28,25 @@
       </button>
     </header>
 
-    <nav class="mx-5 mb-3 mt-3 flex rounded-full border border-gray-200 bg-gray-100 px-1 py-1">
-      <button
-        v-for="tab in tabs"
-        :key="tab.id"
-        class="flex-1 rounded-full px-2 py-1.5 text-xs font-medium transition-all duration-200"
-        :class="activeTab === tab.id ? 'border border-brand-200 bg-white text-brand-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
-        @click="activeTab = tab.id"
-      >
-        {{ tab.label }}
-      </button>
+    <nav class="border-b border-gray-200 bg-gray-50/80 px-4">
+      <div class="flex">
+        <button
+          v-for="tab in tabs"
+          :key="tab.id"
+          class="relative flex-1 px-2 py-3 text-xs font-medium transition-colors duration-200"
+          :class="activeTab === tab.id ? 'text-brand-700' : 'text-gray-500 hover:text-gray-700'"
+          @click="activeTab = tab.id"
+        >
+          {{ tab.label }}
+          <span
+            v-if="activeTab === tab.id"
+            class="absolute bottom-0 left-2 right-2 h-0.5 rounded-t-full bg-brand-500"
+          />
+        </button>
+      </div>
     </nav>
 
-    <main class="px-5 pb-5">
+    <main class="bg-gray-50 px-4 pb-4 pt-4">
       <div v-if="loading" class="py-10 text-center text-sm text-gray-400">
         {{ t('loading') }}
       </div>
@@ -47,7 +57,20 @@
 
       <div v-else>
         <!-- Now tab -->
-        <div v-if="activeTab === 'now'" class="flex min-h-[280px] flex-col justify-between space-y-4">
+        <div v-if="activeTab === 'now'" class="flex min-h-[280px] flex-col space-y-4">
+          <!-- Mode switcher -->
+          <div class="flex items-center justify-between rounded-full border border-gray-200 bg-gray-100 px-1 py-1">
+            <button
+              v-for="mode in [workMode, leisureMode, focusMode]"
+              :key="mode.id"
+              class="flex-1 rounded-full px-2 py-1.5 text-xs font-medium transition-all duration-200"
+              :class="activeMode?.id === mode.id ? 'border border-brand-200 bg-white text-brand-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+              @click="switchMode(mode.id)"
+            >
+              {{ t(mode.name) || mode.name }}
+            </button>
+          </div>
+
           <!-- Current site -->
           <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
             <div class="mb-3 flex items-center gap-2">
@@ -71,8 +94,15 @@
                 </span>
               </div>
 
+              <!-- Internal / special page -->
+              <div v-if="currentSite.isInternal" class="space-y-2">
+                <div class="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-500">
+                  {{ t('siteInternalHint') }}
+                </div>
+              </div>
+
               <!-- Not blocked -->
-              <div v-if="!currentSite.isBlocked && !currentSite.hasOverride" class="space-y-2">
+              <div v-else-if="!currentSite.isBlocked && !currentSite.hasOverride" class="space-y-2">
                 <button
                   class="flex w-full items-center justify-center gap-1.5 rounded-full bg-brand-400 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-brand-400/20 transition-all duration-200 hover:bg-brand-500 hover:shadow-md hover:shadow-brand-500/25"
                   @click="quickBlockDomain(currentSite.domain)"
@@ -122,23 +152,22 @@
               </div>
             </div>
           </div>
-
-          <!-- Mode switcher -->
-          <div class="mt-auto flex items-center justify-between rounded-full border border-gray-200 bg-gray-100 px-1 py-1">
-            <button
-              v-for="mode in [workMode, leisureMode, focusMode]"
-              :key="mode.id"
-              class="flex-1 rounded-full px-2 py-1.5 text-xs font-medium transition-all duration-200"
-              :class="activeMode?.id === mode.id ? 'border border-brand-200 bg-white text-brand-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
-              @click="switchMode(mode.id)"
-            >
-              {{ t(mode.name) || mode.name }}
-            </button>
-          </div>
         </div>
 
         <!-- Stats tab -->
-        <div v-else-if="activeTab === 'stats'" class="flex min-h-[280px] flex-col justify-between space-y-4">
+        <div v-else-if="activeTab === 'stats'" class="flex min-h-[280px] flex-col space-y-4">
+          <div class="flex items-center justify-between rounded-full border border-gray-200 bg-gray-100 px-1 py-1">
+            <button
+              v-for="r in statsRanges"
+              :key="r"
+              class="flex-1 rounded-full px-2 py-1.5 text-xs font-medium transition-all duration-200"
+              :class="statsRange === r ? 'border border-brand-200 bg-white text-brand-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+              @click="statsRange = r"
+            >
+              {{ t(`range${r.charAt(0).toUpperCase() + r.slice(1)}`) }}
+            </button>
+          </div>
+
           <div v-if="statsLoading" class="py-8 text-center text-sm text-gray-400">{{ t('loading') }}</div>
           <div v-else-if="!rangeStats.length" class="rounded-xl border border-dashed border-gray-200 bg-gray-50 py-8 text-center">
             <p class="text-sm text-gray-400">{{ t('noDataYet') }}</p>
@@ -163,18 +192,6 @@
                 <div class="text-[10px] text-gray-400">{{ stat.openCount }} {{ t('labelOpenCount') }}</div>
               </div>
             </div>
-          </div>
-
-          <div class="mt-auto flex items-center justify-between rounded-full border border-gray-200 bg-gray-100 px-1 py-1">
-            <button
-              v-for="r in statsRanges"
-              :key="r"
-              class="flex-1 rounded-full px-2 py-1.5 text-xs font-medium transition-all duration-200"
-              :class="statsRange === r ? 'border border-brand-200 bg-white text-brand-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
-              @click="statsRange = r"
-            >
-              {{ t(`range${r.charAt(0).toUpperCase() + r.slice(1)}`) }}
-            </button>
           </div>
         </div>
 
@@ -235,7 +252,7 @@
                     {{ t('debugFocused') }}
                   </span>
                 </div>
-                <div class="mt-2 space-y-1 text-[10px]">
+                <div class="mt-2 flex items-center justify-between text-[10px]">
                   <div class="flex items-center gap-1.5">
                     <span class="text-gray-500">{{ t('debugSessionElapsed') }}:</span>
                     <span class="font-mono font-semibold text-gray-900">{{ formatDuration(elapsedSince(session.startedAt)) }}</span>
@@ -326,6 +343,7 @@ const overrideMinutes = [5, 15, 30, 60];
 
 const siteStatusClass = computed(() => {
   if (!currentSite.value) return '';
+  if (currentSite.value.isInternal) return 'border border-gray-200 bg-gray-100 text-gray-500';
   if (currentSite.value.hasOverride) return 'border border-amber-200 bg-white text-amber-800';
   if (currentSite.value.isBlocked) return 'border border-red-200 bg-white text-red-700';
   return 'border border-gray-200 bg-white text-gray-600';
@@ -333,6 +351,7 @@ const siteStatusClass = computed(() => {
 
 const siteStatusText = computed(() => {
   if (!currentSite.value) return '';
+  if (currentSite.value.isInternal) return t('siteInternal');
   if (currentSite.value.hasOverride) return t('siteOverridden');
   if (currentSite.value.isBlocked) return t('siteBlocked');
   return t('siteAllowed');

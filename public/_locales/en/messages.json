@@ -282,6 +282,12 @@
   "siteOverridden": {
     "message": "Temporarily allowed"
   },
+  "siteInternal": {
+    "message": "Internal page"
+  },
+  "siteInternalHint": {
+    "message": "Browser pages can't be blocked"
+  },
   "minutesShort": {
     "message": "m"
   },

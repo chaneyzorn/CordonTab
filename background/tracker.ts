@@ -552,8 +552,20 @@ async function getCurrentSiteStatus(activeMode: import('../db/types').Mode | und
   const tab = tabs[0];
   if (!tab?.id || !tab.url) return undefined;
 
+  // Always label internal / special URLs so the popup can show them
+  if (isChromeInternalUrl(tab.url) || !isValidHttpUrl(tab.url)) {
+    return {
+      domain: getDomainLabel(tab.url) || 'other',
+      url: tab.url,
+      tabId: tab.id,
+      isBlocked: false,
+      hasOverride: false,
+      isInternal: true,
+    };
+  }
+
   const domain = getDomain(tab.url);
-  if (!domain || isChromeInternalUrl(tab.url)) return undefined;
+  if (!domain) return undefined;
 
   const hasOverride = activeMode ? await hasActiveOverride(domain, activeMode.id) : false;
 
@@ -573,6 +585,7 @@ async function getCurrentSiteStatus(activeMode: import('../db/types').Mode | und
     isBlocked: !!blockingRule,
     blockingRule,
     hasOverride,
+    isInternal: false,
   };
 }
 

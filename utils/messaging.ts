@@ -114,6 +114,7 @@ export interface CurrentSiteStatus {
   isBlocked: boolean;
   blockingRule?: Rule;
   hasOverride: boolean;
+  isInternal?: boolean;
 }
 
 export interface ExtensionStatus {

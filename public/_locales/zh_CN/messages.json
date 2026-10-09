@@ -282,6 +282,12 @@
   "siteOverridden": {
     "message": "已临时放行"
   },
+  "siteInternal": {
+    "message": "内置页面"
+  },
+  "siteInternalHint": {
+    "message": "浏览器内置页面无法被拦截"
+  },
   "minutesShort": {
     "message": "分"
   },
