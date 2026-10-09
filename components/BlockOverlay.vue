@@ -1,14 +1,14 @@
 <template>
   <div
-    class="fixed inset-0 z-[2147483647] flex flex-col items-center justify-center bg-amber-500/10 p-6 text-center text-white backdrop-blur-md"
+    class="fixed inset-0 z-[2147483647] flex flex-col items-center justify-center bg-gray-900/40 p-6 text-center backdrop-blur-md"
   >
     <div
-      class="max-w-sm w-full rounded-3xl border border-white/60 bg-white/95 p-8 shadow-2xl shadow-amber-900/10"
+      class="w-full max-w-sm rounded-2xl border border-gray-100 bg-white p-8 shadow-2xl"
     >
       <div
-        class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-400 shadow-lg shadow-orange-400/25"
+        class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-100 text-brand-600"
       >
-        <svg class="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
       </div>
@@ -18,34 +18,66 @@
         {{ blockMessage }}
       </p>
 
-      <div class="mb-6 space-y-2 rounded-2xl bg-gray-50 p-4 text-left text-sm">
-        <div class="flex justify-between">
-          <span class="text-gray-400">{{ t('labelDomain') }}</span>
-          <span class="font-medium text-gray-800">{{ domain }}</span>
+      <div class="mb-6 space-y-3 rounded-2xl border border-gray-100 bg-gray-50 p-4 text-left text-sm">
+        <div class="flex items-center gap-3">
+          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-brand-500 shadow-sm">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-[10px] text-gray-400">{{ t('labelDomain') }}</div>
+            <div class="truncate font-medium text-gray-800">{{ domain }}</div>
+          </div>
         </div>
-        <div class="flex justify-between">
-          <span class="text-gray-400">{{ t('labelUsed') }}</span>
-          <span class="font-medium text-gray-800">{{ formatDuration(usedSeconds) }}</span>
+
+        <div class="flex items-center gap-3">
+          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-brand-500 shadow-sm">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-[10px] text-gray-400">{{ t('labelUsed') }}</div>
+            <div class="font-medium text-gray-800">{{ formatDuration(usedSeconds) }}</div>
+          </div>
         </div>
-        <div v-if="limitSeconds" class="flex justify-between">
-          <span class="text-gray-400">{{ t('labelLimit') }}</span>
-          <span class="font-medium text-gray-800">{{ formatDuration(limitSeconds) }}</span>
+
+        <div v-if="limitSeconds" class="space-y-2 rounded-xl border border-gray-100 bg-white p-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] text-gray-400">{{ t('labelLimit') }}</span>
+            <span class="font-medium text-gray-800">{{ formatDuration(limitSeconds) }}</span>
+          </div>
+          <div class="h-2 w-full overflow-hidden rounded-full bg-gray-100">
+            <div
+              class="h-full rounded-full bg-brand-400 transition-all duration-500"
+              :style="{ width: `${Math.min(100, Math.round((usedSeconds / limitSeconds) * 100))}%` }"
+            />
+          </div>
         </div>
       </div>
 
-      <div class="flex flex-col gap-3">
+      <div class="flex flex-col gap-4">
         <button
-          class="rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-400/25 transition-all duration-200 hover:from-amber-500 hover:to-orange-500 hover:shadow-xl hover:shadow-orange-400/30 focus:outline-none focus:ring-2 focus:ring-orange-300"
+          class="rounded-full bg-brand-400 px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-brand-400/20 transition-all duration-200 hover:bg-brand-500 hover:shadow-md hover:shadow-brand-500/25"
           @click="$emit('close')"
         >
           {{ t('blockCloseTab') }}
         </button>
-        <button
-          class="rounded-xl bg-brand-50 px-5 py-3 text-sm font-semibold text-brand-600 transition-all duration-200 hover:bg-brand-100 focus:outline-none focus:ring-2 focus:ring-brand-200"
-          @click="$emit('override', overrideMinutes)"
-        >
-          {{ overrideLabel }}
-        </button>
+
+        <div class="space-y-2">
+          <div class="text-xs font-medium text-gray-500">{{ t('temporaryAllow') }}</div>
+          <div class="grid grid-cols-4 gap-2">
+            <button
+              v-for="m in overrideOptions"
+              :key="m"
+              class="rounded-full border border-amber-200 bg-white px-1 py-2 text-xs font-semibold text-amber-700 shadow-sm transition-all duration-200 hover:bg-amber-50 hover:text-amber-800"
+              @click="$emit('override', m)"
+            >
+              {{ m }}{{ t('minutesShort') }}
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -61,7 +93,7 @@ const props = defineProps<{
   domain: string;
   usedSeconds: number;
   limitSeconds?: number;
-  overrideMinutes: number;
+  overrideOptions: number[];
 }>();
 
 defineEmits<{
@@ -75,9 +107,5 @@ function t(key: string): string {
 
 const blockMessage = computed(() => {
   return chrome.i18n.getMessage('blockMessage', [props.domain, formatDuration(props.usedSeconds), formatDuration(props.limitSeconds || 0)]);
-});
-
-const overrideLabel = computed(() => {
-  return chrome.i18n.getMessage('blockOverride', [String(props.overrideMinutes)]);
 });
 </script>

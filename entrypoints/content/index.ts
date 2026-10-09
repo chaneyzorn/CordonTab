@@ -42,7 +42,7 @@ export default defineContentScript({
         domain: message.domain,
         usedSeconds: message.usedSeconds,
         limitSeconds: message.limitSeconds,
-        overrideMinutes: 15,
+        overrideOptions: [5, 15, 30, 60],
         onClose: () => {
           chrome.runtime.sendMessage({ type: 'CLOSE_TAB' });
         },
