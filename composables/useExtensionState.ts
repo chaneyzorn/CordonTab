@@ -78,15 +78,8 @@ export function useExtensionState() {
     }
   }
 
-  let intervalId: ReturnType<typeof setInterval> | null = null;
-
   onMounted(() => {
     refresh();
-    intervalId = setInterval(refresh, 1000);
-  });
-
-  onUnmounted(() => {
-    if (intervalId) clearInterval(intervalId);
   });
 
   return {

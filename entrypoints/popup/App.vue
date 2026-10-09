@@ -209,14 +209,14 @@
                 </span>
                 {{ t('debugTracking') }}
               </div>
-              <span class="text-[10px] font-medium text-brand-700">{{ activeSessions.length }} session{{ activeSessions.length === 1 ? '' : 's' }}</span>
+              <span class="text-[10px] font-medium text-brand-700">{{ (activeSessions || []).length }} session{{ (activeSessions || []).length === 1 ? '' : 's' }}</span>
             </div>
-            <div v-if="!activeSessions?.length" class="py-2 text-sm text-gray-500">
+            <div v-if="!(activeSessions || []).length" class="py-2 text-sm text-gray-500">
               {{ t('debugNoActiveSession') }}
             </div>
             <div v-else class="space-y-2">
               <div
-                v-for="session in activeSessions"
+                v-for="session in activeSessions || []"
                 :key="session.windowId"
                 class="rounded-xl border border-brand-100 bg-white px-3 py-2.5 text-xs shadow-sm"
                 :class="session.isFocused ? 'ring-1 ring-brand-200' : ''"
@@ -239,7 +239,7 @@
                 <div class="mt-2 space-y-1 text-[10px]">
                   <div class="flex items-center gap-1.5">
                     <span class="text-gray-500">{{ t('debugSessionElapsed') }}:</span>
-                    <span class="font-mono font-semibold text-gray-900">{{ formatDuration(session.elapsedSeconds) }}</span>
+                    <span class="font-mono font-semibold text-gray-900">{{ formatDuration(elapsedSince(session.startedAt)) }}</span>
                   </div>
                   <div class="flex items-center gap-1.5">
                     <span class="text-gray-500">{{ t('debugTodayShort') }}:</span>
@@ -271,7 +271,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useExtensionState } from '../../composables/useExtensionState';
 import { useStats } from '../../composables/useStats';
 import { PRESET_MODES } from '../../utils/constants';
@@ -292,6 +292,23 @@ const {
 } = useExtensionState();
 
 const { range: statsRange, loading: statsLoading, aggregated: rangeStats, load: loadStats } = useStats();
+
+const now = ref(Date.now());
+let nowInterval: ReturnType<typeof setInterval> | null = null;
+
+onMounted(() => {
+  nowInterval = setInterval(() => {
+    now.value = Date.now();
+  }, 1000);
+});
+
+onUnmounted(() => {
+  if (nowInterval) clearInterval(nowInterval);
+});
+
+function elapsedSince(startedAt: number): number {
+  return Math.floor((now.value - startedAt) / 1000);
+}
 
 const activeTab = ref<'now' | 'stats' | 'debug'>('now');
 const statsRanges = ['today', 'week', 'month'] as const;
