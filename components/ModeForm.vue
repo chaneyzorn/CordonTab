@@ -36,7 +36,7 @@
             class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500/20"
           />
           <div class="min-w-0">
-            <div class="font-medium text-gray-700">{{ rule.name }}</div>
+            <div class="font-medium text-gray-700">{{ displayName(rule.name) }}</div>
             <div class="text-xs text-gray-400">{{ rule.pattern }}</div>
           </div>
         </label>
@@ -65,6 +65,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import type { Mode, Rule } from '../db/types';
+import { displayName } from '../utils/i18n';
 
 const props = defineProps<{
   mode?: Mode;

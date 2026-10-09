@@ -209,5 +209,26 @@
   },
   "trackBackgroundWindowsDescription": {
     "message": "开启后，即使窗口未被聚焦，其当前标签页仍会继续计时；关闭时仅跟踪当前聚焦窗口。"
+  },
+  "modeWorkDescription": {
+    "message": "工作时段屏蔽社交和娱乐网站。"
+  },
+  "modeLeisureDescription": {
+    "message": "放松模式，仅保留每日时长限制。"
+  },
+  "modeFocusDescription": {
+    "message": "完全屏蔽所有分心网站。"
+  },
+  "ruleBlockSocial": {
+    "message": "社交媒体"
+  },
+  "ruleBlockVideoEntertainment": {
+    "message": "视频娱乐"
+  },
+  "ruleBlockNews": {
+    "message": "新闻网站"
+  },
+  "ruleLimitVideo60": {
+    "message": "视频每日限额"
   }
 }

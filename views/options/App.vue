@@ -80,7 +80,7 @@
                   class="h-2 w-2 rounded-full"
                   :class="rule.enabled ? 'bg-brand-400' : 'bg-gray-300'"
                 />
-                <div class="font-medium text-gray-900">{{ rule.name }}</div>
+                <div class="font-medium text-gray-900">{{ displayName(rule.name) }}</div>
               </div>
               <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-500">
                 <span class="rounded-md bg-gray-100 px-1.5 py-0.5">{{ rule.matchType }}</span>
@@ -142,8 +142,8 @@
           >
             <div class="mb-3 flex items-start justify-between">
               <div>
-                <div class="font-medium text-gray-900">{{ mode.name }}</div>
-                <div class="mt-0.5 text-sm text-gray-500">{{ mode.description || '' }}</div>
+                <div class="font-medium text-gray-900">{{ displayName(mode.name) }}</div>
+                <div class="mt-0.5 text-sm text-gray-500">{{ displayName(mode.description || '') }}</div>
               </div>
               <span
                 v-if="modes.activeMode.value?.id === mode.id"
@@ -251,6 +251,7 @@ import StatsPanel from '../../components/StatsPanel.vue';
 import DebugPanel from '../../components/DebugPanel.vue';
 import type { Rule, Mode } from '../../db/types';
 import { formatDuration } from '../../utils/time';
+import { displayName } from '../../utils/i18n';
 import { db } from '../../db/dexie';
 
 const rules = useRules();

@@ -10,7 +10,7 @@ export const PRESET_MODES: Mode[] = [
   {
     id: MODE_IDS.WORK,
     name: 'modeWork',
-    description: 'Block social and entertainment sites during work hours.',
+    description: 'modeWorkDescription',
     type: 'preset',
     ruleIds: ['block-social', 'block-video-entertainment'],
     order: 0,
@@ -19,7 +19,7 @@ export const PRESET_MODES: Mode[] = [
   {
     id: MODE_IDS.LEISURE,
     name: 'modeLeisure',
-    description: 'Relaxed mode with only daily time limits.',
+    description: 'modeLeisureDescription',
     type: 'preset',
     ruleIds: ['limit-video-60'],
     order: 1,
@@ -28,7 +28,7 @@ export const PRESET_MODES: Mode[] = [
   {
     id: MODE_IDS.FOCUS,
     name: 'modeFocus',
-    description: 'Block all distracting sites completely.',
+    description: 'modeFocusDescription',
     type: 'preset',
     ruleIds: ['block-social', 'block-video-entertainment', 'block-news'],
     order: 2,
@@ -39,7 +39,7 @@ export const PRESET_MODES: Mode[] = [
 export const PRESET_RULES: Rule[] = [
   {
     id: 'block-social',
-    name: 'Social Media',
+    name: 'ruleBlockSocial',
     enabled: true,
     matchType: 'domain',
     pattern: 'x.com',
@@ -48,7 +48,7 @@ export const PRESET_RULES: Rule[] = [
   },
   {
     id: 'block-video-entertainment',
-    name: 'Video Entertainment',
+    name: 'ruleBlockVideoEntertainment',
     enabled: true,
     matchType: 'domain',
     pattern: 'youtube.com',
@@ -57,7 +57,7 @@ export const PRESET_RULES: Rule[] = [
   },
   {
     id: 'block-news',
-    name: 'News Sites',
+    name: 'ruleBlockNews',
     enabled: true,
     matchType: 'glob',
     pattern: '*://*.reddit.com/*',
@@ -65,7 +65,7 @@ export const PRESET_RULES: Rule[] = [
   },
   {
     id: 'limit-video-60',
-    name: 'Video Daily Limit',
+    name: 'ruleLimitVideo60',
     enabled: true,
     matchType: 'domain',
     pattern: 'youtube.com',

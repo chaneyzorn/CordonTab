@@ -209,5 +209,26 @@
   },
   "trackBackgroundWindowsDescription": {
     "message": "Continue timing the active tab in non-focused windows. When off, only the focused window is tracked."
+  },
+  "modeWorkDescription": {
+    "message": "Block social and entertainment sites during work hours."
+  },
+  "modeLeisureDescription": {
+    "message": "Relaxed mode with only daily time limits."
+  },
+  "modeFocusDescription": {
+    "message": "Block all distracting sites completely."
+  },
+  "ruleBlockSocial": {
+    "message": "Social Media"
+  },
+  "ruleBlockVideoEntertainment": {
+    "message": "Video Entertainment"
+  },
+  "ruleBlockNews": {
+    "message": "News Sites"
+  },
+  "ruleLimitVideo60": {
+    "message": "Video Daily Limit"
   }
 }

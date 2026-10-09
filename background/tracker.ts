@@ -38,16 +38,41 @@ async function debug(record: Omit<import('../db/types').DebugEvent, 'id'>): Prom
 export async function initializeDatabase(): Promise<void> {
   const settings = await getSettings();
 
-  // First install: create presets
+  // Sync preset rules: update names of existing presets, add missing ones
   const existingRules = await getAllRules();
-  if (existingRules.length === 0) {
-    await db.rules.bulkAdd(PRESET_RULES);
+  const existingRuleMap = new Map(existingRules.map((r) => [r.id, r]));
+  const presetRuleMap = new Map(PRESET_RULES.map((r) => [r.id, r]));
+
+  for (const rule of existingRules) {
+    const preset = presetRuleMap.get(rule.id);
+    if (preset && preset.name !== rule.name) {
+      await db.rules.update(rule.id, { name: preset.name });
+    }
   }
 
+  const missingRules = PRESET_RULES.filter((r) => !existingRuleMap.has(r.id));
+  if (missingRules.length > 0) {
+    await db.rules.bulkAdd(missingRules);
+  }
+
+  // Sync preset modes: update names/descriptions of existing presets, add missing ones
   const existingModes = await getAllModes();
-  if (existingModes.length === 0) {
-    await db.modes.bulkAdd(PRESET_MODES);
-    await updateSettings({ activeModeId: PRESET_MODES[0].id });
+  const existingModeMap = new Map(existingModes.map((m) => [m.id, m]));
+  const presetModeMap = new Map(PRESET_MODES.map((m) => [m.id, m]));
+
+  for (const mode of existingModes) {
+    const preset = presetModeMap.get(mode.id);
+    if (preset && (preset.name !== mode.name || preset.description !== mode.description)) {
+      await db.modes.update(mode.id, { name: preset.name, description: preset.description });
+    }
+  }
+
+  const missingModes = PRESET_MODES.filter((m) => !existingModeMap.has(m.id));
+  if (missingModes.length > 0) {
+    await db.modes.bulkAdd(missingModes);
+    if (!settings.activeModeId) {
+      await updateSettings({ activeModeId: PRESET_MODES[0].id });
+    }
   } else if (!settings.activeModeId) {
     const active = existingModes.find((m) => m.isActive) || existingModes[0];
     await updateSettings({ activeModeId: active.id });
