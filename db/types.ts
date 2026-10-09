@@ -45,8 +45,19 @@ export interface Mode {
   description?: string;
   type: 'preset' | 'custom';
   ruleIds: string[];
+  schedule?: TimeWindow[];
   order: number;
   isActive: boolean;
+}
+
+export interface Override {
+  id: string;
+  domain: string;
+  modeId: string;
+  createdAt: number;
+  expiresAt: number;
+  durationSeconds: number;
+  url?: string;
 }
 
 export interface DomainStat {

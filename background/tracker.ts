@@ -15,12 +15,18 @@ import {
   saveRule,
   getDebugEvents,
   clearDebugEvents,
+  hasActiveOverride,
+  createOverride,
+  cleanupExpiredOverrides,
+  deleteOverridesForDomain,
+  getActiveOverride,
 } from '../db';
-import { state, isOverridden, setOverride } from './state';
+import { state } from './state';
 import type { ActiveSession } from './state';
+import type { Rule } from '../db/types';
 import { getDomain, getDomainLabel, isChromeInternalUrl, isValidHttpUrl } from '../utils/domain';
 import { dateString, formatDuration } from '../utils/time';
-import { findBlockingRule } from '../utils/matcher';
+import { findBlockingRule, matchesPattern } from '../utils/matcher';
 import { PRESET_MODES, PRESET_RULES } from '../utils/constants';
 import { sendTabMessage } from '../utils/messaging';
 import type { BlockMessage, AllowMessage } from '../utils/messaging';
@@ -37,6 +43,9 @@ async function debug(record: Omit<import('../db/types').DebugEvent, 'id'>): Prom
 
 export async function initializeDatabase(): Promise<void> {
   const settings = await getSettings();
+
+  // Clean up expired overrides on startup
+  await cleanupExpiredOverrides();
 
   // Sync preset rules: update names of existing presets, add missing ones
   const existingRules = await getAllRules();
@@ -388,22 +397,22 @@ async function evaluateAndNotify(
   tabId: number,
   url: string | undefined,
   domain: string | undefined
-): Promise<void> {
+): Promise<Rule | undefined> {
   if (!domain || !url || isChromeInternalUrl(url)) {
     await sendAllow(tabId);
-    return;
-  }
-
-  if (isOverridden(domain)) {
-    await sendAllow(tabId);
-    return;
+    return undefined;
   }
 
   const settings = await getSettings();
   const mode = await getModeById(settings.activeModeId);
   if (!mode) {
     await sendAllow(tabId);
-    return;
+    return undefined;
+  }
+
+  if (await hasActiveOverride(domain, mode.id)) {
+    await sendAllow(tabId);
+    return undefined;
   }
 
   const rules = await getAllRules();
@@ -432,8 +441,10 @@ async function evaluateAndNotify(
       domain,
       details: `rule "${blockingRule.name}" used ${formatDuration(usedSeconds)} / ${blockingRule.dailyLimitSeconds ? formatDuration(blockingRule.dailyLimitSeconds) : 'no limit'}`,
     });
+    return blockingRule;
   } else {
     await sendAllow(tabId);
+    return undefined;
   }
 }
 
@@ -509,11 +520,14 @@ export async function getCurrentStatus() {
   const focusedSession = state.focusedWindowId ? state.activeSessions.get(state.focusedWindowId) : undefined;
   const focusedStat = focusedSession ? await getStat(today, focusedSession.domain) : undefined;
 
+  const currentSite = await getCurrentSiteStatus(activeMode);
+
   return {
     activeMode,
     activeDomain: focusedSession?.domain,
     activeTabId: focusedSession?.tabId,
-    blockedDomain: undefined as string | undefined,
+    blockedDomain: currentSite?.isBlocked ? currentSite.domain : undefined,
+    currentSite,
     todayStats,
     debugEnabled: settings.debugEnabled,
     trackBackgroundWindows: settings.trackBackgroundWindows,
@@ -527,6 +541,38 @@ export async function getCurrentStatus() {
         }
       : undefined,
     activeSessions: sessions,
+  };
+}
+
+async function getCurrentSiteStatus(activeMode: import('../db/types').Mode | undefined) {
+  const focusedWindow = state.focusedWindowId;
+  if (!focusedWindow) return undefined;
+
+  const tabs = await chrome.tabs.query({ active: true, windowId: focusedWindow });
+  const tab = tabs[0];
+  if (!tab?.id || !tab.url) return undefined;
+
+  const domain = getDomain(tab.url);
+  if (!domain || isChromeInternalUrl(tab.url)) return undefined;
+
+  const hasOverride = activeMode ? await hasActiveOverride(domain, activeMode.id) : false;
+
+  let blockingRule: import('../db/types').Rule | undefined;
+  if (activeMode && !hasOverride) {
+    const rules = await getAllRules();
+    const activeRules = rules.filter((r) => activeMode.ruleIds.includes(r.id) && r.enabled);
+    const stat = await getStat(dateString(Date.now()), domain);
+    const usedSeconds = stat?.totalSeconds || 0;
+    blockingRule = findBlockingRule(activeRules, tab.url, domain, usedSeconds);
+  }
+
+  return {
+    domain,
+    url: tab.url,
+    tabId: tab.id,
+    isBlocked: !!blockingRule,
+    blockingRule,
+    hasOverride,
   };
 }
 
@@ -610,6 +656,9 @@ export async function switchMode(modeId: string): Promise<void> {
   await setActiveMode(modeId);
   await updateSettings({ activeModeId: modeId });
 
+  // Clean up expired overrides when switching modes
+  await cleanupExpiredOverrides();
+
   // Re-evaluate all active sessions
   for (const session of state.activeSessions.values()) {
     await evaluateAndNotify(session.tabId, session.url, getDomain(session.url));
@@ -649,6 +698,10 @@ export async function handleIdleStateChanged(newState: chrome.idle.IdleState): P
 }
 
 export async function applyOverride(tabId: number, minutes: number): Promise<void> {
+  const settings = await getSettings();
+  const mode = await getModeById(settings.activeModeId);
+  if (!mode) return;
+
   let session: ActiveSession | undefined;
   for (const s of state.activeSessions.values()) {
     if (s.tabId === tabId) {
@@ -657,35 +710,156 @@ export async function applyOverride(tabId: number, minutes: number): Promise<voi
     }
   }
 
-  if (!session) {
+  let domain: string | undefined;
+  let url: string | undefined;
+
+  if (session) {
+    domain = getDomain(session.url);
+    url = session.url;
+  } else {
     try {
       const tab = await chrome.tabs.get(tabId);
-      const domain = getDomain(tab.url);
-      if (domain) setOverride(domain, minutes);
+      domain = getDomain(tab.url);
+      url = tab.url;
     } catch {
       // ignore
     }
-    return;
   }
 
-  const domain = getDomain(session.url);
   if (domain) {
-    setOverride(domain, minutes);
+    await createOverride(domain, mode.id, minutes * 60, url);
     await logEvent({
       type: 'allowOverride',
       timestamp: Date.now(),
       tabId,
-      url: session.url,
+      url,
       domain,
     });
     await debug({
       type: 'allowOverride',
       timestamp: Date.now(),
       tabId,
-      url: session.url,
+      url,
       domain,
       details: `+${minutes} minutes`,
     });
     await sendAllow(tabId);
+  }
+}
+
+export async function quickBlockDomain(domain: string): Promise<void> {
+  const settings = await getSettings();
+  const mode = await getModeById(settings.activeModeId);
+  if (!mode || !domain) return;
+
+  // Check if there's already a matching rule for this domain in the current mode
+  const rules = await getAllRules();
+  const existingRule = rules.find(
+    (r) =>
+      r.enabled &&
+      r.action === 'block' &&
+      r.matchType === 'domain' &&
+      r.pattern.toLowerCase() === domain.toLowerCase() &&
+      mode.ruleIds.includes(r.id)
+  );
+
+  if (existingRule) {
+    // Already blocked in current mode
+    return;
+  }
+
+  // Create new rule and add to current mode
+  const ruleId = crypto.randomUUID();
+  await saveRule({
+    id: ruleId,
+    name: `Block ${domain}`,
+    enabled: true,
+    matchType: 'domain',
+    pattern: domain,
+    action: 'block',
+  });
+
+  mode.ruleIds.push(ruleId);
+  await saveMode(mode);
+
+  await debug({
+    type: 'debugToggled',
+    timestamp: Date.now(),
+    domain,
+    details: `quick block added to mode "${mode.name}"`,
+  });
+
+  // Re-evaluate active tabs
+  await reevaluateAllTabs();
+}
+
+export async function quickOverrideDomain(domain: string, seconds: number): Promise<void> {
+  const settings = await getSettings();
+  const mode = await getModeById(settings.activeModeId);
+  if (!mode || !domain) return;
+
+  await createOverride(domain, mode.id, seconds);
+  await debug({
+    type: 'allowOverride',
+    timestamp: Date.now(),
+    domain,
+    details: `quick override ${seconds}s in mode "${mode.name}"`,
+  });
+
+  // Re-evaluate active tabs for this domain
+  await reevaluateDomain(domain);
+}
+
+export async function quickRemoveDomainFromMode(domain: string): Promise<void> {
+  const settings = await getSettings();
+  const mode = await getModeById(settings.activeModeId);
+  if (!mode || !domain) return;
+
+  const rules = await getAllRules();
+  const matchingRuleIds = rules
+    .filter(
+      (r) =>
+        r.enabled &&
+        mode.ruleIds.includes(r.id) &&
+        matchesDomainRule(r.matchType, r.pattern, domain)
+    )
+    .map((r) => r.id);
+
+  if (matchingRuleIds.length === 0) return;
+
+  mode.ruleIds = mode.ruleIds.filter((id) => !matchingRuleIds.includes(id));
+  await saveMode(mode);
+
+  await debug({
+    type: 'debugToggled',
+    timestamp: Date.now(),
+    domain,
+    details: `rules removed from mode "${mode.name}"`,
+  });
+
+  await reevaluateDomain(domain);
+}
+
+function matchesDomainRule(matchType: import('../db/types').MatchType, pattern: string, domain: string): boolean {
+  const sampleUrl = `https://${domain}/`;
+  return matchesPattern(sampleUrl, domain, matchType, pattern);
+}
+
+async function reevaluateAllTabs(): Promise<void> {
+  const tabs = await chrome.tabs.query({});
+  for (const tab of tabs) {
+    if (tab.id && tab.url) {
+      await evaluateAndNotify(tab.id, tab.url, getDomain(tab.url));
+    }
+  }
+}
+
+async function reevaluateDomain(domain: string): Promise<void> {
+  const tabs = await chrome.tabs.query({});
+  for (const tab of tabs) {
+    const tabDomain = getDomain(tab.url);
+    if (tab.id && tabDomain === domain) {
+      await evaluateAndNotify(tab.id, tab.url, tabDomain);
+    }
   }
 }

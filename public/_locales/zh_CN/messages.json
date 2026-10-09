@@ -248,5 +248,53 @@
   },
   "ruleLimitVideo60": {
     "message": "视频每日限额"
+  },
+  "popupTabNow": {
+    "message": "当前"
+  },
+  "popupTabStats": {
+    "message": "统计"
+  },
+  "popupTabDebug": {
+    "message": "调试"
+  },
+  "currentSite": {
+    "message": "当前站点"
+  },
+  "noActiveSite": {
+    "message": "没有活动站点"
+  },
+  "blockThisSite": {
+    "message": "拦截此站点"
+  },
+  "removeFromMode": {
+    "message": "从当前模式移除"
+  },
+  "temporaryAllow": {
+    "message": "临时放行"
+  },
+  "siteAllowed": {
+    "message": "允许访问"
+  },
+  "siteBlocked": {
+    "message": "已被拦截"
+  },
+  "siteOverridden": {
+    "message": "已临时放行"
+  },
+  "minutesShort": {
+    "message": "分"
+  },
+  "usedInModes": {
+    "message": "用于模式"
+  },
+  "notInAnyMode": {
+    "message": "未用于任何模式"
+  },
+  "confirmDeleteRule": {
+    "message": "确定要删除这条规则吗？"
+  },
+  "confirmDeleteMode": {
+    "message": "确定要删除这个模式吗？"
   }
 }

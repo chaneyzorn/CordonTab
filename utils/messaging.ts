@@ -4,6 +4,9 @@ export type MessageType =
   | 'GET_STATUS'
   | 'SWITCH_MODE'
   | 'OVERRIDE'
+  | 'QUICK_BLOCK_DOMAIN'
+  | 'QUICK_OVERRIDE_DOMAIN'
+  | 'QUICK_REMOVE_DOMAIN_FROM_MODE'
   | 'CLOSE_TAB'
   | 'BLOCK'
   | 'ALLOW'
@@ -30,6 +33,22 @@ export interface OverrideMessage extends BaseMessage {
   type: 'OVERRIDE';
   tabId: number;
   minutes: number;
+}
+
+export interface QuickBlockDomainMessage extends BaseMessage {
+  type: 'QUICK_BLOCK_DOMAIN';
+  domain: string;
+}
+
+export interface QuickOverrideDomainMessage extends BaseMessage {
+  type: 'QUICK_OVERRIDE_DOMAIN';
+  domain: string;
+  seconds: number;
+}
+
+export interface QuickRemoveDomainFromModeMessage extends BaseMessage {
+  type: 'QUICK_REMOVE_DOMAIN_FROM_MODE';
+  domain: string;
 }
 
 export interface CloseTabMessage extends BaseMessage {
@@ -76,6 +95,9 @@ export type ExtensionMessage =
   | GetStatusMessage
   | SwitchModeMessage
   | OverrideMessage
+  | QuickBlockDomainMessage
+  | QuickOverrideDomainMessage
+  | QuickRemoveDomainFromModeMessage
   | CloseTabMessage
   | BlockMessage
   | AllowMessage
@@ -85,11 +107,21 @@ export type ExtensionMessage =
   | SetTrackBackgroundWindowsMessage
   | ClearDebugEventsMessage;
 
+export interface CurrentSiteStatus {
+  domain: string;
+  url: string;
+  tabId: number;
+  isBlocked: boolean;
+  blockingRule?: Rule;
+  hasOverride: boolean;
+}
+
 export interface ExtensionStatus {
   activeMode?: Mode;
   activeDomain?: string;
   activeTabId?: number;
   blockedDomain?: string;
+  currentSite?: CurrentSiteStatus;
   todayStats: DomainStat[];
   debugEnabled: boolean;
   trackBackgroundWindows: boolean;

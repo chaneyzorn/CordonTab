@@ -248,5 +248,53 @@
   },
   "ruleLimitVideo60": {
     "message": "Video Daily Limit"
+  },
+  "popupTabNow": {
+    "message": "Now"
+  },
+  "popupTabStats": {
+    "message": "Stats"
+  },
+  "popupTabDebug": {
+    "message": "Debug"
+  },
+  "currentSite": {
+    "message": "Current site"
+  },
+  "noActiveSite": {
+    "message": "No active site"
+  },
+  "blockThisSite": {
+    "message": "Block this site"
+  },
+  "removeFromMode": {
+    "message": "Remove from mode"
+  },
+  "temporaryAllow": {
+    "message": "Temporary allow"
+  },
+  "siteAllowed": {
+    "message": "Allowed"
+  },
+  "siteBlocked": {
+    "message": "Blocked"
+  },
+  "siteOverridden": {
+    "message": "Temporarily allowed"
+  },
+  "minutesShort": {
+    "message": "m"
+  },
+  "usedInModes": {
+    "message": "Used in"
+  },
+  "notInAnyMode": {
+    "message": "Not used in any mode"
+  },
+  "confirmDeleteRule": {
+    "message": "Are you sure you want to delete this rule?"
+  },
+  "confirmDeleteMode": {
+    "message": "Are you sure you want to delete this mode?"
   }
 }

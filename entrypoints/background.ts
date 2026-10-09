@@ -18,6 +18,9 @@ import {
   clearDebugEvents,
   switchMode,
   applyOverride,
+  quickBlockDomain,
+  quickOverrideDomain,
+  quickRemoveDomainFromMode,
 } from '../background/tracker';
 import type {
   ExtensionMessage,
@@ -25,6 +28,9 @@ import type {
   GetStatusMessage,
   SwitchModeMessage,
   OverrideMessage,
+  QuickBlockDomainMessage,
+  QuickOverrideDomainMessage,
+  QuickRemoveDomainFromModeMessage,
   CloseTabMessage,
   GetDebugStateMessage,
   GetDebugEventsMessage,
@@ -87,6 +93,24 @@ export default defineBackground(() => {
           if (tabId) {
             await applyOverride(tabId, minutes);
           }
+          sendResponse({ ok: true });
+          break;
+        }
+        case 'QUICK_BLOCK_DOMAIN': {
+          const { domain } = message as QuickBlockDomainMessage;
+          await quickBlockDomain(domain);
+          sendResponse({ ok: true });
+          break;
+        }
+        case 'QUICK_OVERRIDE_DOMAIN': {
+          const { domain, seconds } = message as QuickOverrideDomainMessage;
+          await quickOverrideDomain(domain, seconds);
+          sendResponse({ ok: true });
+          break;
+        }
+        case 'QUICK_REMOVE_DOMAIN_FROM_MODE': {
+          const { domain } = message as QuickRemoveDomainFromModeMessage;
+          await quickRemoveDomainFromMode(domain);
           sendResponse({ ok: true });
           break;
         }
