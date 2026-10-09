@@ -7,14 +7,14 @@ export interface ActiveSession {
 }
 
 export interface BackgroundState {
-  activeSession: ActiveSession | null;
+  activeSessions: Map<number, ActiveSession>; // windowId -> session
   focusedWindowId: number | null;
   idleState: chrome.idle.IdleState;
   overrides: Map<string, number>; // domain -> until timestamp
 }
 
 export const state: BackgroundState = {
-  activeSession: null,
+  activeSessions: new Map(),
   focusedWindowId: null,
   idleState: 'active',
   overrides: new Map(),

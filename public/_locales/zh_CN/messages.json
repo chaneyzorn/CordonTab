@@ -200,5 +200,11 @@
   },
   "debugToday": {
     "message": "今日："
+  },
+  "trackBackgroundWindowsTitle": {
+    "message": "跟踪非聚焦窗口"
+  },
+  "trackBackgroundWindowsDescription": {
+    "message": "开启后，即使窗口未被聚焦，其当前标签页仍会继续计时；关闭时仅跟踪当前聚焦窗口。"
   }
 }

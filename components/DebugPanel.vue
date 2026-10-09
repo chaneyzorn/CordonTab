@@ -20,9 +20,34 @@
       </div>
     </div>
 
+    <!-- Background tracking switch -->
+    <div class="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-semibold text-gray-900">{{ t('trackBackgroundWindowsTitle') }}</h3>
+          <p class="mt-1 text-xs text-gray-500">{{ t('trackBackgroundWindowsDescription') }}</p>
+        </div>
+        <button
+          class="relative inline-flex h-7 w-12 items-center rounded-full transition-colors duration-200"
+          :class="debug.state.value?.trackBackgroundWindows ? 'bg-brand-400' : 'bg-gray-200'"
+          @click="toggleBackgroundTracking"
+        >
+          <span
+            class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-200"
+            :class="debug.state.value?.trackBackgroundWindows ? 'translate-x-6' : 'translate-x-1'"
+          />
+        </button>
+      </div>
+    </div>
+
     <!-- Current state -->
     <div class="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-      <h3 class="mb-4 text-sm font-semibold text-gray-900">{{ t('debugCurrentState') }}</h3>
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-gray-900">{{ t('debugCurrentState') }}</h3>
+        <span v-if="debug.state.value" class="text-xs text-gray-400">
+          {{ debug.state.value.activeSessionCount }} active session{{ debug.state.value.activeSessionCount === 1 ? '' : 's' }}
+        </span>
+      </div>
       <div v-if="debug.loading.value" class="text-sm text-gray-400">{{ t('loading') }}</div>
       <div v-else-if="!debug.state.value?.activeSession" class="text-sm text-gray-500">
         {{ t('debugNoActiveSession') }}
@@ -106,6 +131,11 @@ function t(key: string): string {
 function toggleDebug() {
   const enabled = !debug.state.value?.debugEnabled;
   debug.setDebugEnabled(enabled);
+}
+
+function toggleBackgroundTracking() {
+  const enabled = !debug.state.value?.trackBackgroundWindows;
+  debug.setTrackBackgroundWindows(enabled);
 }
 
 function formatTime(timestamp: number): string {

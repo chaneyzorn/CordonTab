@@ -10,6 +10,7 @@ export type MessageType =
   | 'GET_DEBUG_STATE'
   | 'GET_DEBUG_EVENTS'
   | 'SET_DEBUG_ENABLED'
+  | 'SET_TRACK_BACKGROUND_WINDOWS'
   | 'CLEAR_DEBUG_EVENTS';
 
 export interface BaseMessage {
@@ -62,6 +63,11 @@ export interface SetDebugEnabledMessage extends BaseMessage {
   enabled: boolean;
 }
 
+export interface SetTrackBackgroundWindowsMessage extends BaseMessage {
+  type: 'SET_TRACK_BACKGROUND_WINDOWS';
+  enabled: boolean;
+}
+
 export interface ClearDebugEventsMessage extends BaseMessage {
   type: 'CLEAR_DEBUG_EVENTS';
 }
@@ -76,6 +82,7 @@ export type ExtensionMessage =
   | GetDebugStateMessage
   | GetDebugEventsMessage
   | SetDebugEnabledMessage
+  | SetTrackBackgroundWindowsMessage
   | ClearDebugEventsMessage;
 
 export interface ExtensionStatus {

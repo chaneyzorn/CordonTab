@@ -8,6 +8,7 @@ const DEFAULT_SETTINGS: Settings = {
   overrideMinutes: 15,
   lastCleanupAt: 0,
   debugEnabled: false,
+  trackBackgroundWindows: false,
 };
 
 export async function getSettings(): Promise<Settings> {

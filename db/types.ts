@@ -66,6 +66,7 @@ export interface Settings {
   overrideMinutes: number;
   lastCleanupAt: number;
   debugEnabled: boolean;
+  trackBackgroundWindows: boolean;
 }
 
 export type DebugEventType =

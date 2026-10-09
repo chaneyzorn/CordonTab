@@ -200,5 +200,11 @@
   },
   "debugToday": {
     "message": "Today:"
+  },
+  "trackBackgroundWindowsTitle": {
+    "message": "Track background windows"
+  },
+  "trackBackgroundWindowsDescription": {
+    "message": "Continue timing the active tab in non-focused windows. When off, only the focused window is tracked."
   }
 }

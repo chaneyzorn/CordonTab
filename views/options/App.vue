@@ -183,6 +183,25 @@
       <!-- Settings -->
       <section v-if="activeTab === 'settings'" class="animate-fade-in">
         <h2 class="mb-6 text-lg font-semibold text-gray-900">{{ t('sectionSettings') }}</h2>
+        <div class="mb-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-semibold text-gray-900">{{ t('trackBackgroundWindowsTitle') }}</h3>
+              <p class="mt-1 text-xs text-gray-500">{{ t('trackBackgroundWindowsDescription') }}</p>
+            </div>
+            <button
+              class="relative inline-flex h-7 w-12 items-center rounded-full transition-colors duration-200"
+              :class="settings.trackBackgroundWindows.value ? 'bg-brand-400' : 'bg-gray-200'"
+              :disabled="settings.loading.value"
+              @click="settings.setTrackBackgroundWindows(!settings.trackBackgroundWindows.value)"
+            >
+              <span
+                class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-200"
+                :class="settings.trackBackgroundWindows.value ? 'translate-x-6' : 'translate-x-1'"
+              />
+            </button>
+          </div>
+        </div>
         <div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
           <p class="mb-5 text-sm leading-relaxed text-gray-600">{{ t('settingsDescription') }}</p>
           <div class="flex gap-3">
@@ -225,6 +244,7 @@ import { ref, computed } from 'vue';
 import { useRules } from '../../composables/useRules';
 import { useModes } from '../../composables/useModes';
 import { useStats } from '../../composables/useStats';
+import { useSettings } from '../../composables/useSettings';
 import RuleForm from '../../components/RuleForm.vue';
 import ModeForm from '../../components/ModeForm.vue';
 import StatsPanel from '../../components/StatsPanel.vue';
@@ -236,6 +256,7 @@ import { db } from '../../db/dexie';
 const rules = useRules();
 const modes = useModes();
 const stats = useStats();
+const settings = useSettings();
 
 const activeTab = ref('stats');
 const editingRule = ref<Rule | undefined>(undefined);

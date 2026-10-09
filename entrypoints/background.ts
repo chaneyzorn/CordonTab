@@ -12,6 +12,7 @@ import {
   getDebugState,
   getDebugEventLogs,
   setDebugEnabled,
+  setTrackBackgroundWindows,
   clearDebugEvents,
   switchMode,
   applyOverride,
@@ -26,6 +27,7 @@ import type {
   GetDebugStateMessage,
   GetDebugEventsMessage,
   SetDebugEnabledMessage,
+  SetTrackBackgroundWindowsMessage,
   ClearDebugEventsMessage,
 } from '../utils/messaging';
 
@@ -102,6 +104,12 @@ export default defineBackground(() => {
         case 'SET_DEBUG_ENABLED': {
           const { enabled } = message as SetDebugEnabledMessage;
           await setDebugEnabled(enabled);
+          sendResponse({ ok: true });
+          break;
+        }
+        case 'SET_TRACK_BACKGROUND_WINDOWS': {
+          const { enabled } = message as SetTrackBackgroundWindowsMessage;
+          await setTrackBackgroundWindows(enabled);
           sendResponse({ ok: true });
           break;
         }

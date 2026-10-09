@@ -25,10 +25,8 @@ import { PRESET_MODES, PRESET_RULES } from '../utils/constants';
 import { sendTabMessage } from '../utils/messaging';
 import type { BlockMessage, AllowMessage } from '../utils/messaging';
 
-const OPEN_COUNT_DEBOUNCE_MS = 30 * 60 * 1000; // 30 minutes
 const AGGREGATION_INTERVAL_MINUTES = 1;
 
-let lastOpenAt: Map<string, number> = new Map();
 let lastAlarmName: string | null = null;
 
 async function debug(record: Omit<import('../db/types').DebugEvent, 'id'>): Promise<void> {
@@ -74,12 +72,105 @@ async function finalizeSession(session: ActiveSession, until: number): Promise<v
   addSeconds(date, session.domain, seconds, until).catch(console.error);
 }
 
+async function getFocusedActiveTab(): Promise<chrome.tabs.Tab | undefined> {
+  if (!state.focusedWindowId) return undefined;
+  const tabs = await chrome.tabs.query({ active: true, windowId: state.focusedWindowId });
+  return tabs[0];
+}
+
+async function getActiveTabsInAllWindows(): Promise<chrome.tabs.Tab[]> {
+  const windows = await chrome.windows.getAll({ populate: false });
+  const tabs: chrome.tabs.Tab[] = [];
+  for (const window of windows) {
+    if (window.id === undefined || window.type !== 'normal') continue;
+    const activeTabs = await chrome.tabs.query({ active: true, windowId: window.id });
+    if (activeTabs[0]) tabs.push(activeTabs[0]);
+  }
+  return tabs;
+}
+
+async function startSession(tab: chrome.tabs.Tab, now: number): Promise<void> {
+  if (!tab.id || !tab.windowId) return;
+
+  const windowId = tab.windowId;
+  await stopSessionForWindow(windowId, now);
+
+  const domain = getDomainLabel(tab.url) || '';
+  const realDomain = getDomain(tab.url);
+
+  const session: ActiveSession = {
+    tabId: tab.id,
+    windowId,
+    url: tab.url || '',
+    domain,
+    startedAt: now,
+  };
+  state.activeSessions.set(windowId, session);
+
+  await debug({
+    type: 'sessionStarted',
+    timestamp: now,
+    tabId: tab.id,
+    windowId,
+    url: tab.url,
+    domain,
+    title: tab.title,
+    details: domain ? `tracking ${domain}` : 'no trackable domain',
+  });
+
+  if (realDomain && isValidHttpUrl(tab.url)) {
+    incrementOpenCount(dateString(now), realDomain, now).catch(console.error);
+  }
+
+  logEvent({
+    type: 'tabActivated',
+    timestamp: now,
+    tabId: tab.id,
+    windowId,
+    url: tab.url,
+    domain,
+    title: tab.title,
+  }).catch(console.error);
+
+  evaluateAndNotify(tab.id, tab.url, realDomain);
+}
+
+async function stopSessionForWindow(windowId: number, now: number): Promise<void> {
+  const session = state.activeSessions.get(windowId);
+  if (!session) return;
+  await finalizeSession(session, now);
+  state.activeSessions.delete(windowId);
+}
+
+async function syncSessionForWindow(windowId: number, now: number): Promise<void> {
+  const session = state.activeSessions.get(windowId);
+  if (!session) return;
+  await finalizeSession(session, now);
+  session.startedAt = now;
+  await debug({
+    type: 'recordFlushed',
+    timestamp: now,
+    tabId: session.tabId,
+    windowId: session.windowId,
+    url: session.url,
+    domain: session.domain,
+    details: 'alarm sync, session resumed',
+  });
+}
+
+async function shouldTrackWindow(windowId: number, trackBackground: boolean): Promise<boolean> {
+  if (trackBackground) return true;
+  return windowId === state.focusedWindowId;
+}
+
 export async function handleTabActivated(activeInfo: chrome.tabs.TabActiveInfo): Promise<void> {
   const { tabId, windowId } = activeInfo;
   const now = Date.now();
+  const settings = await getSettings();
 
-  if (state.activeSession) {
-    await await finalizeSession(state.activeSession, now);
+  if (!(await shouldTrackWindow(windowId, settings.trackBackgroundWindows))) {
+    await stopSessionForWindow(windowId, now);
+    return;
   }
 
   try {
@@ -93,9 +184,9 @@ export async function handleTabActivated(activeInfo: chrome.tabs.TabActiveInfo):
       domain: getDomainLabel(tab.url) || '',
       title: tab.title,
     });
-    await startSession(tabId, windowId, tab.url, tab.title);
+    await startSession(tab, now);
   } catch {
-    state.activeSession = null;
+    await stopSessionForWindow(windowId, now);
   }
 }
 
@@ -104,36 +195,44 @@ export async function handleTabUpdated(
   changeInfo: chrome.tabs.TabChangeInfo,
   tab: chrome.tabs.Tab
 ): Promise<void> {
-  if (!tab.active) return;
+  if (!tab.active || !tab.windowId) return;
+  const windowId = tab.windowId;
+  const settings = await getSettings();
+
+  if (!(await shouldTrackWindow(windowId, settings.trackBackgroundWindows))) return;
+
   const now = Date.now();
+  const session = state.activeSessions.get(windowId);
 
   if (changeInfo.url) {
     await debug({
       type: 'tabUpdated',
       timestamp: now,
       tabId,
-      windowId: tab.windowId,
+      windowId,
       url: tab.url,
       domain: getDomainLabel(tab.url) || '',
       title: tab.title,
-      details: state.activeSession?.tabId === tabId ? 'active tab url changed' : 'active tab updated',
+      details: session?.tabId === tabId ? 'active tab url changed' : 'active tab updated',
     });
-    if (state.activeSession && state.activeSession.tabId === tabId) {
-      await finalizeSession(state.activeSession, now);
-      await startSession(tabId, tab.windowId ?? state.activeSession.windowId, tab.url, tab.title);
+    if (session && session.tabId === tabId) {
+      await stopSessionForWindow(windowId, now);
+      await startSession(tab, now);
     }
-  } else if (changeInfo.status === 'complete' && tab.active) {
+  } else if (changeInfo.status === 'complete') {
     await debug({
       type: 'tabUpdated',
       timestamp: now,
       tabId,
-      windowId: tab.windowId,
+      windowId,
       url: tab.url,
       domain: getDomainLabel(tab.url) || '',
       title: tab.title,
       details: 'active tab load complete',
     });
-    await ensureSession(tab);
+    if (!session || session.tabId !== tabId) {
+      await startSession(tab, now);
+    }
   }
 }
 
@@ -150,115 +249,58 @@ export async function handleWindowFocusChanged(windowId: number): Promise<void> 
   });
 
   if (windowId === chrome.windows.WINDOW_ID_NONE) {
-    if (state.activeSession) {
-      await finalizeSession(state.activeSession, now);
-      state.activeSession = null;
+    for (const [winId] of state.activeSessions) {
+      await stopSessionForWindow(winId, now);
     }
     return;
   }
 
-  try {
-    const tabs = await chrome.tabs.query({ active: true, windowId });
-    const activeTab = tabs[0];
-    if (activeTab?.id) {
-      if (state.activeSession) {
-        await finalizeSession(state.activeSession, now);
+  const settings = await getSettings();
+
+  if (!settings.trackBackgroundWindows) {
+    for (const [winId] of state.activeSessions) {
+      if (winId !== windowId) {
+        await stopSessionForWindow(winId, now);
       }
-      await startSession(activeTab.id, activeTab.windowId, activeTab.url, activeTab.title);
-    } else {
-      await debug({
-        type: 'windowFocused',
-        timestamp: Date.now(),
-        windowId,
-        details: 'no active tab found after window focus change',
-      });
     }
-  } catch (err) {
-    await debug({
-      type: 'windowFocused',
-      timestamp: Date.now(),
-      windowId,
-      details: `query active tab failed: ${err}`,
-    });
+    if (!state.activeSessions.has(windowId)) {
+      const tabs = await chrome.tabs.query({ active: true, windowId });
+      if (tabs[0]) await startSession(tabs[0], now);
+    }
+  } else {
+    if (!state.activeSessions.has(windowId)) {
+      const tabs = await chrome.tabs.query({ active: true, windowId });
+      if (tabs[0]) await startSession(tabs[0], now);
+    }
   }
 }
 
 export async function handleTabRemoved(tabId: number, removeInfo?: chrome.tabs.TabRemoveInfo): Promise<void> {
   const now = Date.now();
-  if (state.activeSession && state.activeSession.tabId === tabId) {
-    await finalizeSession(state.activeSession, now);
-    state.activeSession = null;
+  const windowId = removeInfo?.windowId;
+
+  if (windowId) {
+    const session = state.activeSessions.get(windowId);
+    if (session && session.tabId === tabId) {
+      await stopSessionForWindow(windowId, now);
+    }
+  } else {
+    for (const [winId, session] of state.activeSessions) {
+      if (session.tabId === tabId) {
+        await stopSessionForWindow(winId, now);
+        break;
+      }
+    }
   }
+
   await debug({
     type: 'tabRemoved',
     timestamp: now,
     tabId,
-    windowId: removeInfo?.windowId,
-    details: state.activeSession?.tabId === tabId ? 'active tab removed' : 'background tab removed',
+    windowId,
+    details: 'tab removed',
   });
   await logEvent({ type: 'tabRemoved', timestamp: now, tabId });
-}
-
-async function ensureSession(tab: chrome.tabs.Tab): Promise<void> {
-  if (!tab.id || !tab.url) return;
-  if (state.activeSession && state.activeSession.tabId === tab.id) return;
-
-  if (state.activeSession) {
-    await finalizeSession(state.activeSession, Date.now());
-  }
-  await startSession(tab.id, tab.windowId, tab.url, tab.title);
-}
-
-async function startSession(
-  tabId: number | undefined,
-  windowId: number | undefined,
-  url: string | undefined,
-  title: string | undefined
-): Promise<void> {
-  if (!tabId || !windowId) return;
-
-  const domain = getDomainLabel(url) || '';
-  const realDomain = getDomain(url);
-  const now = Date.now();
-
-  state.activeSession = {
-    tabId,
-    windowId,
-    url: url || '',
-    domain,
-    startedAt: now,
-  };
-
-  await debug({
-    type: 'sessionStarted',
-    timestamp: now,
-    tabId,
-    windowId,
-    url,
-    domain,
-    title,
-    details: domain ? `tracking ${domain}` : 'no trackable domain',
-  });
-
-  if (realDomain && isValidHttpUrl(url)) {
-    const last = lastOpenAt.get(realDomain);
-    if (!last || now - last > OPEN_COUNT_DEBOUNCE_MS) {
-      lastOpenAt.set(realDomain, now);
-      incrementOpenCount(dateString(now), realDomain, now).catch(console.error);
-    }
-  }
-
-  logEvent({
-    type: 'tabActivated',
-    timestamp: now,
-    tabId,
-    windowId,
-    url,
-    domain,
-    title,
-  }).catch(console.error);
-
-  evaluateAndNotify(tabId, url, realDomain);
 }
 
 async function evaluateAndNotify(
@@ -324,18 +366,21 @@ async function sendAllow(tabId: number): Promise<void> {
 export async function handleAlarm(alarm: chrome.alarms.Alarm): Promise<void> {
   if (alarm.name === 'cordon-sync') {
     const now = Date.now();
-    if (state.activeSession) {
-      await finalizeSession(state.activeSession, now);
-      state.activeSession.startedAt = now;
-      await debug({
-        type: 'recordFlushed',
-        timestamp: now,
-        tabId: state.activeSession.tabId,
-        windowId: state.activeSession.windowId,
-        url: state.activeSession.url,
-        domain: state.activeSession.domain,
-        details: 'alarm sync, session resumed',
-      });
+    for (const [winId] of state.activeSessions) {
+      await syncSessionForWindow(winId, now);
+    }
+
+    const settings = await getSettings();
+    if (settings.trackBackgroundWindows) {
+      const tabs = await getActiveTabsInAllWindows();
+      for (const tab of tabs) {
+        if (tab.windowId && !state.activeSessions.has(tab.windowId)) {
+          await startSession(tab, now);
+        }
+      }
+    } else if (state.focusedWindowId && !state.activeSessions.has(state.focusedWindowId)) {
+      const tab = await getFocusedActiveTab();
+      if (tab) await startSession(tab, now);
     }
   } else if (alarm.name === 'cordon-cleanup') {
     const cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000; // 90 days
@@ -364,7 +409,7 @@ export async function getCurrentStatus() {
   const today = dateString(Date.now());
   const { getTopDomains, getStat } = await import('../db/stats');
   const todayStats = await getTopDomains(today, 10);
-  const session = state.activeSession;
+  const session = state.focusedWindowId ? state.activeSessions.get(state.focusedWindowId) : undefined;
   const currentStat = session ? await getStat(today, session.domain) : undefined;
 
   return {
@@ -374,6 +419,7 @@ export async function getCurrentStatus() {
     blockedDomain: undefined as string | undefined,
     todayStats,
     debugEnabled: settings.debugEnabled,
+    trackBackgroundWindows: settings.trackBackgroundWindows,
     activeSession: session
       ? {
           url: session.url,
@@ -390,11 +436,12 @@ export async function getDebugState() {
   const settings = await getSettings();
   const today = dateString(Date.now());
   const { getStat } = await import('../db/stats');
-  const session = state.activeSession;
+  const session = state.focusedWindowId ? state.activeSessions.get(state.focusedWindowId) : undefined;
   const currentStat = session ? await getStat(today, session.domain) : undefined;
 
   return {
     debugEnabled: settings.debugEnabled,
+    trackBackgroundWindows: settings.trackBackgroundWindows,
     activeSession: session
       ? {
           tabId: session.tabId,
@@ -406,6 +453,7 @@ export async function getDebugState() {
           todaySeconds: currentStat?.totalSeconds || 0,
         }
       : null,
+    activeSessionCount: state.activeSessions.size,
     idleState: state.idleState,
     focusedWindowId: state.focusedWindowId,
   };
@@ -428,6 +476,30 @@ export async function setDebugEnabled(enabled: boolean): Promise<void> {
 
 export { clearDebugEvents };
 
+export async function setTrackBackgroundWindows(enabled: boolean): Promise<void> {
+  await updateSettings({ trackBackgroundWindows: enabled });
+  const now = Date.now();
+  if (!enabled) {
+    for (const [winId] of state.activeSessions) {
+      if (winId !== state.focusedWindowId) {
+        await stopSessionForWindow(winId, now);
+      }
+    }
+  } else {
+    const tabs = await getActiveTabsInAllWindows();
+    for (const tab of tabs) {
+      if (tab.windowId && !state.activeSessions.has(tab.windowId)) {
+        await startSession(tab, now);
+      }
+    }
+  }
+  await debug({
+    type: 'debugToggled',
+    timestamp: Date.now(),
+    details: enabled ? 'background tracking enabled' : 'background tracking disabled',
+  });
+}
+
 export async function switchMode(modeId: string): Promise<void> {
   const { setActiveMode, getModeById } = await import('../db/modes');
   const mode = await getModeById(modeId);
@@ -436,10 +508,9 @@ export async function switchMode(modeId: string): Promise<void> {
   await setActiveMode(modeId);
   await updateSettings({ activeModeId: modeId });
 
-  // Re-evaluate active tab
-  if (state.activeSession) {
-    const { tabId, url, domain } = state.activeSession;
-    await evaluateAndNotify(tabId, url, domain);
+  // Re-evaluate all active sessions
+  for (const session of state.activeSessions.values()) {
+    await evaluateAndNotify(session.tabId, session.url, getDomain(session.url));
   }
 }
 
@@ -455,24 +526,36 @@ export async function handleIdleStateChanged(newState: chrome.idle.IdleState): P
   });
 
   if (newState !== 'active') {
-    if (state.activeSession) {
-      await finalizeSession(state.activeSession, now);
-      state.activeSession = null;
+    for (const [winId] of state.activeSessions) {
+      await stopSessionForWindow(winId, now);
+    }
+    return;
+  }
+
+  const settings = await getSettings();
+  if (settings.trackBackgroundWindows) {
+    const tabs = await getActiveTabsInAllWindows();
+    for (const tab of tabs) {
+      if (tab.windowId && !state.activeSessions.has(tab.windowId)) {
+        await startSession(tab, now);
+      }
     }
   } else if (state.focusedWindowId) {
-    try {
-      const [activeTab] = await chrome.tabs.query({ active: true, windowId: state.focusedWindowId });
-      if (activeTab) {
-        await startSession(activeTab.id, activeTab.windowId, activeTab.url, activeTab.title);
-      }
-    } catch {
-      // ignore
-    }
+    const tab = await getFocusedActiveTab();
+    if (tab) await startSession(tab, now);
   }
 }
 
 export async function applyOverride(tabId: number, minutes: number): Promise<void> {
-  if (!state.activeSession || state.activeSession.tabId !== tabId) {
+  let session: ActiveSession | undefined;
+  for (const s of state.activeSessions.values()) {
+    if (s.tabId === tabId) {
+      session = s;
+      break;
+    }
+  }
+
+  if (!session) {
     try {
       const tab = await chrome.tabs.get(tabId);
       const domain = getDomain(tab.url);
@@ -483,21 +566,21 @@ export async function applyOverride(tabId: number, minutes: number): Promise<voi
     return;
   }
 
-  const { domain } = state.activeSession;
+  const domain = getDomain(session.url);
   if (domain) {
     setOverride(domain, minutes);
     await logEvent({
       type: 'allowOverride',
       timestamp: Date.now(),
       tabId,
-      url: state.activeSession.url,
+      url: session.url,
       domain,
     });
     await debug({
       type: 'allowOverride',
       timestamp: Date.now(),
       tabId,
-      url: state.activeSession.url,
+      url: session.url,
       domain,
       details: `+${minutes} minutes`,
     });

@@ -4,6 +4,7 @@ import type { DebugEvent } from '../db/types';
 
 export interface DebugState {
   debugEnabled: boolean;
+  trackBackgroundWindows: boolean;
   activeSession: {
     tabId: number;
     windowId: number;
@@ -13,6 +14,7 @@ export interface DebugState {
     elapsedSeconds: number;
     todaySeconds: number;
   } | null;
+  activeSessionCount: number;
   idleState: string;
   focusedWindowId: number | null;
 }
@@ -45,6 +47,11 @@ export function useDebug() {
     await refresh();
   }
 
+  async function setTrackBackgroundWindows(enabled: boolean) {
+    await sendMessage({ type: 'SET_TRACK_BACKGROUND_WINDOWS', enabled });
+    await refresh();
+  }
+
   async function clearEvents() {
     await sendMessage({ type: 'CLEAR_DEBUG_EVENTS' });
     await refresh();
@@ -66,6 +73,7 @@ export function useDebug() {
     error,
     refresh,
     setDebugEnabled,
+    setTrackBackgroundWindows,
     clearEvents,
   };
 }
