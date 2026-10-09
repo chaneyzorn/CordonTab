@@ -84,8 +84,68 @@
   "ruleLimit": {
     "message": "Daily limit (min)"
   },
+  "ruleNoLimit": {
+    "message": "No limit"
+  },
   "ruleSchedule": {
     "message": "Schedule"
+  },
+  "ruleEnabled": {
+    "message": "Enabled"
+  },
+  "ruleScheduleHint": {
+    "message": "Leave empty to apply all day."
+  },
+  "patternHintDomain": {
+    "message": "Enter a domain, e.g. youtube.com"
+  },
+  "patternHintGlob": {
+    "message": "Use wildcards, e.g. *://*.example.com/*"
+  },
+  "patternHintRegex": {
+    "message": "Enter a regular expression, e.g. .*\\.example\\.com"
+  },
+  "scheduleFrom": {
+    "message": "from"
+  },
+  "scheduleTo": {
+    "message": "to"
+  },
+  "daySunShort": {
+    "message": "S"
+  },
+  "dayMonShort": {
+    "message": "M"
+  },
+  "dayTueShort": {
+    "message": "T"
+  },
+  "dayWedShort": {
+    "message": "W"
+  },
+  "dayThuShort": {
+    "message": "T"
+  },
+  "dayFriShort": {
+    "message": "F"
+  },
+  "daySatShort": {
+    "message": "S"
+  },
+  "actionBlock": {
+    "message": "Block"
+  },
+  "actionWarn": {
+    "message": "Warn"
+  },
+  "matchDomain": {
+    "message": "Domain"
+  },
+  "matchGlob": {
+    "message": "Glob"
+  },
+  "matchRegex": {
+    "message": "Regex"
   },
   "save": {
     "message": "Save"

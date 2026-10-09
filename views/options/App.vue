@@ -60,11 +60,11 @@
         </div>
 
         <RuleForm
-          v-if="editingRule"
-          :rule="editingRule"
-          class="mb-6"
+          v-if="isAddingRule"
+          inline
+          class="mb-3"
           @save="saveRule"
-          @cancel="editingRule = undefined"
+          @cancel="cancelRuleEdit"
         />
 
         <div v-if="rules.loading.value" class="py-10 text-center text-sm text-gray-400">{{ t('loading') }}</div>
@@ -72,53 +72,62 @@
           <div
             v-for="rule in rules.rules.value"
             :key="rule.id"
-            class="group rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-all duration-200 hover:border-brand-100 hover:shadow-md"
+            :class="editingRule?.id === rule.id ? '' : 'group rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-all duration-200 hover:border-brand-100 hover:shadow-md'"
           >
-            <div class="mb-3 flex items-start justify-between gap-4">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <div
-                    class="h-2 w-2 rounded-full"
-                    :class="rule.enabled ? 'bg-brand-400' : 'bg-gray-300'"
-                  />
-                  <div class="font-medium text-gray-900">{{ displayName(rule.name) }}</div>
+            <RuleForm
+              v-if="editingRule?.id === rule.id"
+              inline
+              :rule="rule"
+              @save="saveRule"
+              @cancel="cancelRuleEdit"
+            />
+            <template v-else>
+              <div class="mb-3 flex items-start justify-between gap-4">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <div
+                      class="h-2 w-2 rounded-full"
+                      :class="rule.enabled ? 'bg-brand-400' : 'bg-gray-300'"
+                    />
+                    <div class="font-medium text-gray-900">{{ displayName(rule.name) }}</div>
+                  </div>
+                  <div class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-gray-500">
+                    <span class="rounded-md border border-gray-200 bg-white px-1.5 py-0.5">{{ rule.matchType }}</span>
+                    <span class="truncate max-w-[260px]">{{ rule.pattern }}</span>
+                    <span v-if="rule.dailyLimitSeconds" class="rounded-md border border-amber-200 bg-white px-1.5 py-0.5 text-amber-800">
+                      {{ formatDuration(rule.dailyLimitSeconds) }}
+                    </span>
+                  </div>
                 </div>
-                <div class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-gray-500">
-                  <span class="rounded-md border border-gray-200 bg-white px-1.5 py-0.5">{{ rule.matchType }}</span>
-                  <span class="truncate max-w-[260px]">{{ rule.pattern }}</span>
-                  <span v-if="rule.dailyLimitSeconds" class="rounded-md border border-amber-200 bg-white px-1.5 py-0.5 text-amber-800">
-                    {{ formatDuration(rule.dailyLimitSeconds) }}
-                  </span>
+                <div class="flex shrink-0 items-center gap-2">
+                  <button
+                    class="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
+                    @click="startEditRule(rule)"
+                  >
+                    {{ t('edit') }}
+                  </button>
+                  <button
+                    class="rounded-full border border-red-200 bg-white px-3 py-1.5 text-sm font-medium text-red-600 shadow-sm transition-all duration-200 hover:bg-red-50 hover:shadow"
+                    @click="confirmDeleteRule(rule.id)"
+                  >
+                    {{ t('delete') }}
+                  </button>
                 </div>
               </div>
-              <div class="flex shrink-0 items-center gap-2">
-                <button
-                  class="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
-                  @click="editingRule = rule"
+              <div v-if="getRuleModes(rule.id).length" class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] uppercase tracking-wider text-gray-400">{{ t('usedInModes') }}:</span>
+                <span
+                  v-for="mode in getRuleModes(rule.id)"
+                  :key="mode.id"
+                  class="rounded-full border border-brand-200 bg-white px-2 py-0.5 text-[10px] font-medium text-brand-800"
                 >
-                  {{ t('edit') }}
-                </button>
-                <button
-                  class="rounded-full border border-red-200 bg-white px-3 py-1.5 text-sm font-medium text-red-600 shadow-sm transition-all duration-200 hover:bg-red-50 hover:shadow"
-                  @click="confirmDeleteRule(rule.id)"
-                >
-                  {{ t('delete') }}
-                </button>
+                  {{ displayName(mode.name) }}
+                </span>
               </div>
-            </div>
-            <div v-if="getRuleModes(rule.id).length" class="flex flex-wrap items-center gap-1.5">
-              <span class="text-[10px] uppercase tracking-wider text-gray-400">{{ t('usedInModes') }}:</span>
-              <span
-                v-for="mode in getRuleModes(rule.id)"
-                :key="mode.id"
-                class="rounded-full border border-brand-200 bg-white px-2 py-0.5 text-[10px] font-medium text-brand-800"
-              >
-                {{ displayName(mode.name) }}
-              </span>
-            </div>
-            <div v-else class="text-[10px] text-gray-400">
-              {{ t('notInAnyMode') }}
-            </div>
+              <div v-else class="text-[10px] text-gray-400">
+                {{ t('notInAnyMode') }}
+              </div>
+            </template>
           </div>
         </div>
       </section>
@@ -292,6 +301,7 @@ function getInitialTabFromHash(): string {
   return validTabs.includes(hash) ? hash : 'stats';
 }
 const editingRule = ref<Rule | undefined>(undefined);
+const isAddingRule = ref(false);
 const editingMode = ref<Mode | undefined>(undefined);
 
 const tabs = computed(() => [
@@ -308,21 +318,23 @@ function t(key: string): string {
 
 function startAddRule() {
   editingRule.value = undefined;
-  setTimeout(() => {
-    editingRule.value = {
-      id: crypto.randomUUID(),
-      name: '',
-      enabled: true,
-      matchType: 'domain',
-      pattern: '',
-      action: 'block',
-    };
-  }, 0);
+  isAddingRule.value = true;
+}
+
+function startEditRule(rule: Rule) {
+  isAddingRule.value = false;
+  editingRule.value = rule;
+}
+
+function cancelRuleEdit() {
+  editingRule.value = undefined;
+  isAddingRule.value = false;
 }
 
 function saveRule(rule: Rule) {
   rules.save(rule).then(() => {
     editingRule.value = undefined;
+    isAddingRule.value = false;
   });
 }
 

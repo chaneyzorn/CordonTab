@@ -84,8 +84,68 @@
   "ruleLimit": {
     "message": "每日限额（分钟）"
   },
+  "ruleNoLimit": {
+    "message": "无限制"
+  },
   "ruleSchedule": {
     "message": "生效时间"
+  },
+  "ruleEnabled": {
+    "message": "启用"
+  },
+  "ruleScheduleHint": {
+    "message": "留空则全天生效。"
+  },
+  "patternHintDomain": {
+    "message": "只需填写域名，如 youtube.com"
+  },
+  "patternHintGlob": {
+    "message": "使用通配符，如 *://*.example.com/*"
+  },
+  "patternHintRegex": {
+    "message": "填写正则表达式，如 .*\\.example\\.com"
+  },
+  "scheduleFrom": {
+    "message": "从"
+  },
+  "scheduleTo": {
+    "message": "至"
+  },
+  "daySunShort": {
+    "message": "日"
+  },
+  "dayMonShort": {
+    "message": "一"
+  },
+  "dayTueShort": {
+    "message": "二"
+  },
+  "dayWedShort": {
+    "message": "三"
+  },
+  "dayThuShort": {
+    "message": "四"
+  },
+  "dayFriShort": {
+    "message": "五"
+  },
+  "daySatShort": {
+    "message": "六"
+  },
+  "actionBlock": {
+    "message": "拦截"
+  },
+  "actionWarn": {
+    "message": "警告"
+  },
+  "matchDomain": {
+    "message": "域名"
+  },
+  "matchGlob": {
+    "message": "通配"
+  },
+  "matchRegex": {
+    "message": "正则"
   },
   "save": {
     "message": "保存"
