@@ -71,13 +71,25 @@
     "message": "Pattern"
   },
   "ruleLimit": {
-    "message": "Daily limit (min)"
+    "message": "Daily limit"
   },
   "ruleLimitHint": {
     "message": "Counted against total daily usage of matching sites."
   },
   "ruleNoLimit": {
     "message": "No limit"
+  },
+  "ruleLimitShort": {
+    "message": "Limit"
+  },
+  "limitAlwaysBlock": {
+    "message": "Always block"
+  },
+  "limitTimedAllow": {
+    "message": "Set limit"
+  },
+  "limitAlwaysHint": {
+    "message": "Matching sites are blocked whenever this rule is active, with no usage allowance."
   },
   "ruleSchedule": {
     "message": "Schedule"

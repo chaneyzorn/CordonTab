@@ -71,13 +71,25 @@
     "message": "匹配规则"
   },
   "ruleLimit": {
-    "message": "每日限额（分钟）"
+    "message": "每日限额"
   },
   "ruleLimitHint": {
     "message": "按匹配站点的全天累计时长计算。"
   },
   "ruleNoLimit": {
     "message": "无限制"
+  },
+  "ruleLimitShort": {
+    "message": "限额"
+  },
+  "limitAlwaysBlock": {
+    "message": "始终拦截"
+  },
+  "limitTimedAllow": {
+    "message": "设置限额"
+  },
+  "limitAlwaysHint": {
+    "message": "在生效时间内始终拦截匹配站点，不给予使用时长。"
   },
   "ruleSchedule": {
     "message": "生效时间"

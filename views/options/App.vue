@@ -103,10 +103,11 @@
                     <span>{{ t('ruleAction') }}: {{ rule.action === 'block' ? t('actionBlock') : t('actionWarn') }}</span>
                     <span class="h-1 w-1 rounded-full bg-gray-300" />
                     <span>{{ t('matchType') }}: {{ matchTypeLabel(rule.matchType) }}</span>
-                    <template v-if="rule.dailyLimitSeconds">
-                      <span class="h-1 w-1 rounded-full bg-gray-300" />
-                      <span class="font-medium text-amber-700">{{ formatDuration(rule.dailyLimitSeconds) }}</span>
-                    </template>
+                    <span class="h-1 w-1 rounded-full bg-gray-300" />
+                    <span>
+                      {{ t('ruleLimitShort') }}:
+                      <span :class="rule.dailyLimitSeconds ? 'font-medium text-amber-700' : ''">{{ rule.dailyLimitSeconds ? formatDuration(rule.dailyLimitSeconds) : t('limitAlwaysBlock') }}</span>
+                    </span>
                   </div>
                 </div>
                 <div class="flex shrink-0 items-center gap-2">

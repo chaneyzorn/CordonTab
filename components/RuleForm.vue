@@ -19,33 +19,44 @@
     </div>
 
     <!-- Limit -->
-    <div class="field-row items-center">
+    <div class="field-row items-start">
       <label class="field-label">{{ t('ruleLimit') }}</label>
-      <div class="field-control">
-        <div class="flex items-center gap-3">
-          <div class="flex-1">
-            <div class="mb-1 flex items-center justify-between">
-              <span class="text-xs text-gray-400">0 – 180 {{ t('minutesShort') }}</span>
-              <span class="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">{{ limitLabel }}</span>
-            </div>
-            <input
-              v-model.number="limitMinutes"
-              type="range"
-              min="0"
-              max="180"
-              step="5"
-              class="range-brand h-2 w-full cursor-pointer rounded-full bg-gray-100"
-            />
-            <div class="mt-1 flex justify-between text-[10px] font-medium text-gray-400">
-              <span>0</span>
-              <span>30</span>
-              <span>60</span>
-              <span>90</span>
-              <span>120</span>
-              <span>180</span>
-            </div>
+      <div class="field-control space-y-2">
+        <div class="flex items-center justify-between rounded-full border border-gray-200 bg-gray-100 px-1 py-1">
+          <button
+            v-for="opt in limitModeOptions"
+            :key="opt.value"
+            type="button"
+            class="flex-1 rounded-full px-2.5 py-1.5 text-xs font-medium transition-all duration-200"
+            :class="limitMode === opt.value ? 'border border-brand-200 bg-white text-brand-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+            @click="limitMode = opt.value"
+          >
+            {{ t(opt.label) }}
+          </button>
+        </div>
+        <div v-if="limitMode === 'limited'">
+          <div class="mb-1 flex items-center justify-between">
+            <span class="text-xs text-gray-400">5 – 180 {{ t('minutesShort') }}</span>
+            <span class="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">{{ limitLabel }}</span>
+          </div>
+          <input
+            v-model.number="limitMinutes"
+            type="range"
+            min="5"
+            max="180"
+            step="5"
+            class="range-brand h-2 w-full cursor-pointer rounded-full bg-gray-100"
+          />
+          <div class="mt-1 flex justify-between text-[10px] font-medium text-gray-400">
+            <span>5</span>
+            <span>30</span>
+            <span>60</span>
+            <span>90</span>
+            <span>120</span>
+            <span>180</span>
           </div>
         </div>
+        <p v-else class="text-xs text-gray-400">{{ t('limitAlwaysHint') }}</p>
       </div>
     </div>
 
@@ -235,16 +246,30 @@ const form = ref<Rule>({
   schedule: props.rule?.schedule ? [...props.rule.schedule] : [],
 });
 
-const limitMinutes = computed({
-  get: () => (form.value.dailyLimitSeconds ? Math.round(form.value.dailyLimitSeconds / 60) : 0),
-  set: (v: number) => {
-    form.value.dailyLimitSeconds = v > 0 ? v * 60 : undefined;
+const limitModeOptions = [
+  { value: 'always', label: 'limitAlwaysBlock' },
+  { value: 'limited', label: 'limitTimedAllow' },
+] as const;
+
+const limitMode = computed<'always' | 'limited'>({
+  get: () => (form.value.dailyLimitSeconds ? 'limited' : 'always'),
+  set: (v) => {
+    if (v === 'always') {
+      form.value.dailyLimitSeconds = undefined;
+    } else if (!form.value.dailyLimitSeconds) {
+      form.value.dailyLimitSeconds = 30 * 60;
+    }
   },
 });
 
-const limitLabel = computed(() =>
-  limitMinutes.value > 0 ? `${limitMinutes.value}${t('minutesShort')}` : t('ruleNoLimit'),
-);
+const limitMinutes = computed({
+  get: () => (form.value.dailyLimitSeconds ? Math.round(form.value.dailyLimitSeconds / 60) : 30),
+  set: (v: number) => {
+    form.value.dailyLimitSeconds = v * 60;
+  },
+});
+
+const limitLabel = computed(() => `${limitMinutes.value}${t('minutesShort')}`);
 
 const patternHint = computed(() => {
   const map: Record<string, string> = {
