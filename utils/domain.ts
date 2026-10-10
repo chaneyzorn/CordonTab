@@ -28,8 +28,14 @@ function isPrivateIpOrLocalhost(hostname: string): boolean {
 export function getDomain(url?: string): string | undefined {
   if (!url) return undefined;
   try {
-    if (!url.startsWith('http://') && !url.startsWith('https://')) return undefined;
-    const { hostname, port } = new URL(url);
+    // Unwrap blob: and filesystem: URLs to their inner origin
+    // (e.g. blob:http://127.0.0.1:3000/uuid -> http://127.0.0.1:3000/uuid)
+    let target = url;
+    while (target.startsWith('blob:') || target.startsWith('filesystem:')) {
+      target = target.slice(target.indexOf(':') + 1);
+    }
+    if (!target.startsWith('http://') && !target.startsWith('https://')) return undefined;
+    const { hostname, port } = new URL(target);
     const normalized = normalizeDomain(hostname) || undefined;
     if (!normalized) return undefined;
 

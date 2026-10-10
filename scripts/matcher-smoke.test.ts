@@ -65,4 +65,19 @@ assert(getDomainLabel('http://127.0.0.1:3000/') === '127.0.0.1:3000', 'label for
 assert(getDomainDisplayI18nKey('http://127.0.0.1:3000/') === undefined, 'local service uses raw domain display');
 assert(getDomainDisplayI18nKey('chrome://newtab/') === 'pageChromeNewtab', 'internal page gets display key');
 
+// blob:/filesystem: URLs resolve to their inner origin
+assert(
+  getDomain('blob:http://127.0.0.1:18097/cb3870de-6981-451d-96fb-d0ed0db02fed') === '127.0.0.1:18097',
+  'blob URL resolves to inner origin with port'
+);
+assert(
+  getDomain('blob:https://www.youtube.com/9c5b51f2-3f7d-4b9a-9c1e-3e2f1a0b1c2d') === 'youtube.com',
+  'blob URL resolves to inner origin domain'
+);
+assert(
+  getDomain('filesystem:https://example.com/temporary/file.txt') === 'example.com',
+  'filesystem URL resolves to inner origin'
+);
+assert(getDomain('blob:chrome://newtab/x') === undefined, 'blob of internal page has no domain');
+
 console.log('Matcher smoke tests passed');

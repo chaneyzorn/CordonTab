@@ -22,11 +22,12 @@ import {
   deleteOverridesForDomain,
   getActiveOverride,
   deleteOverride,
+  deleteEmptyDomainStats,
 } from '../db';
 import { state } from './state';
 import type { ActiveSession } from './state';
 import type { Rule } from '../db/types';
-import { getDomain, getDomainLabel, isChromeInternalUrl, isValidHttpUrl } from '../utils/domain';
+import { getDomain, getDomainLabel, isChromeInternalUrl } from '../utils/domain';
 import { dateString, formatDuration } from '../utils/time';
 import { findBlockingRule, matchesPattern } from '../utils/matcher';
 import { PRESET_MODES, PRESET_RULES } from '../utils/constants';
@@ -48,6 +49,9 @@ export async function initializeDatabase(): Promise<void> {
 
   // Clean up expired overrides on startup
   await cleanupExpiredOverrides();
+
+  // Remove legacy stats recorded with an empty domain
+  await deleteEmptyDomainStats();
 
   // Sync preset rules: update names of existing presets, add missing ones
   const existingRules = await getAllRules();
@@ -136,6 +140,7 @@ export async function flushAllSessions(reason: string): Promise<void> {
 
 async function finalizeSession(session: ActiveSession, until: number): Promise<void> {
   if (!session || until <= session.startedAt) return;
+  if (!session.domain) return;
   const seconds = Math.floor((until - session.startedAt) / 1000);
   if (seconds <= 0) return;
 
@@ -198,18 +203,18 @@ async function startSession(tab: chrome.tabs.Tab, now: number): Promise<void> {
     details: domain ? `tracking ${domain}` : 'no trackable domain',
   });
 
-  if (realDomain && isValidHttpUrl(tab.url)) {
+  if (domain) {
     const lastCounted = state.countedTabs.get(tab.id);
-    if (lastCounted !== realDomain) {
-      state.countedTabs.set(tab.id, realDomain);
-      incrementOpenCount(dateString(now), realDomain, now).catch(console.error);
+    if (lastCounted !== domain) {
+      state.countedTabs.set(tab.id, domain);
+      incrementOpenCount(dateString(now), domain, now).catch(console.error);
       await debug({
         type: 'recordFlushed',
         timestamp: now,
         tabId: tab.id,
         windowId,
         url: tab.url,
-        domain: realDomain,
+        domain,
         details: `open count incremented${lastCounted ? ` (was ${lastCounted})` : ''}`,
       });
     }
@@ -619,8 +624,9 @@ async function getCurrentSiteStatus(activeMode: import('../db/types').Mode | und
   const tab = tabs[0];
   if (!tab?.id || !tab.url) return undefined;
 
-  // Always label internal / special URLs so the popup can show them
-  if (isChromeInternalUrl(tab.url) || !isValidHttpUrl(tab.url)) {
+  // Always label internal / special URLs so the popup can show them.
+  // getDomain() unwraps blob:/filesystem: URLs, so those resolve to their origin.
+  if (isChromeInternalUrl(tab.url) || !getDomain(tab.url)) {
     return {
       domain: getDomainLabel(tab.url) || 'other',
       url: tab.url,

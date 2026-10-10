@@ -72,6 +72,10 @@ export async function getTopDomains(
     .then((list) => list.reverse().slice(0, limit));
 }
 
+export async function deleteEmptyDomainStats(): Promise<number> {
+  return await db.stats.where('domain').equals('').delete();
+}
+
 export async function getStatsForDateRange(
   startDate: string,
   endDate: string
