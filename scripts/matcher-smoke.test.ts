@@ -28,9 +28,8 @@ const scheduleRule: Rule = {
   action: 'block',
   schedule: [{ days: [1, 2, 3, 4, 5], start: '00:00', end: '23:59' }],
 };
-const now = new Date();
-now.setHours(12, 0, 0, 0);
-const result = evaluateRule(scheduleRule, 'https://youtube.com', 'youtube.com', 0, now);
+const scheduledAt = new Date('2026-10-07T12:00:00'); // Wednesday
+const result = evaluateRule(scheduleRule, 'https://youtube.com', 'youtube.com', 0, scheduledAt);
 assert(result.matched && result.reason === 'schedule', 'schedule block');
 
 // Rule with limit
@@ -47,7 +46,7 @@ assert(!evaluateRule(limitRule, 'https://youtube.com', 'youtube.com', 100).match
 assert(evaluateRule(limitRule, 'https://youtube.com', 'youtube.com', 3600).matched, 'at limit');
 
 // findBlockingRule
-const found = findBlockingRule([scheduleRule], 'https://youtube.com', 'youtube.com', 0, now);
+const found = findBlockingRule([scheduleRule], 'https://youtube.com', 'youtube.com', 0, scheduledAt);
 assert(found?.id === 'r1', 'find blocking rule');
 
 // Localhost / private IP port handling
