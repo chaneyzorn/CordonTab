@@ -85,6 +85,9 @@
   "ruleEnabled": {
     "message": "Enabled"
   },
+  "ruleDisabled": {
+    "message": "Disabled"
+  },
   "ruleScheduleHint": {
     "message": "Leave empty to apply all day."
   },
@@ -186,6 +189,15 @@
   },
   "matchType": {
     "message": "Match type"
+  },
+  "ruleAction": {
+    "message": "Action"
+  },
+  "actionBlock": {
+    "message": "Block"
+  },
+  "actionWarn": {
+    "message": "Warn"
   },
   "addSchedule": {
     "message": "Add window"

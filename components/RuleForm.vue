@@ -1,45 +1,30 @@
 <template>
   <form
-    class="space-y-5 rounded-2xl border p-6 transition-all"
-    :class="inline ? 'border-gray-200 bg-gray-50/50' : 'border-gray-100 bg-white shadow-sm'"
+    class="rounded-2xl border transition-all"
+    :class="inline ? 'space-y-4 border-gray-200 bg-gray-50/50 p-5' : 'space-y-5 border-gray-100 bg-white p-6 shadow-sm'"
     @submit.prevent="submit"
   >
-    <!-- Name + Enabled -->
+    <!-- Name -->
     <div class="field-row items-center">
       <label class="field-label">{{ t('ruleName') }}</label>
-      <div class="field-control flex flex-col gap-3 md:flex-row md:items-center">
+      <div class="field-control">
         <input
           v-model="form.name"
           type="text"
           required
-          class="flex-1 rounded-xl border border-gray-200 bg-gray-50/50 px-4 py-2.5 text-sm text-gray-900 outline-none transition-all duration-200 placeholder:text-gray-400 focus:border-brand-300 focus:bg-white focus:ring-4 focus:ring-brand-500/10"
+          class="input-base w-full"
           :placeholder="t('ruleName')"
         />
-        <div class="flex shrink-0 items-center gap-2">
-          <span class="text-sm font-medium text-gray-700">{{ t('ruleEnabled') }}</span>
-          <button
-            type="button"
-            class="relative inline-flex h-7 w-12 items-center rounded-full transition-colors duration-200"
-            :class="form.enabled ? 'bg-brand-400' : 'bg-gray-200'"
-            @click="form.enabled = !form.enabled"
-          >
-            <span
-              class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-200"
-              :class="form.enabled ? 'translate-x-6' : 'translate-x-1'"
-            />
-          </button>
-        </div>
       </div>
     </div>
 
-    <!-- Limit & Match -->
-    <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-      <!-- Limit -->
-      <div class="field-col">
-        <label class="field-label">{{ t('ruleLimit') }}</label>
-        <div class="field-control">
-          <div class="pt-0.5">
-            <div class="mb-1.5 flex items-center justify-between">
+    <!-- Limit -->
+    <div class="field-row items-center">
+      <label class="field-label">{{ t('ruleLimit') }}</label>
+      <div class="field-control">
+        <div class="flex items-center gap-3">
+          <div class="flex-1">
+            <div class="mb-1 flex items-center justify-between">
               <span class="text-xs text-gray-400">0 – 180 {{ t('minutesShort') }}</span>
               <span class="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">{{ limitLabel }}</span>
             </div>
@@ -59,43 +44,42 @@
               <span>120</span>
               <span>180</span>
             </div>
-            <p class="mt-1.5 text-xs text-gray-400">{{ t('ruleLimitHint') }}</p>
           </div>
         </div>
       </div>
+    </div>
 
-      <!-- Match type -->
-      <div class="field-col">
-        <label class="field-label">{{ t('matchType') }}</label>
-        <div class="field-control">
-          <div class="flex items-center justify-between rounded-full border border-gray-200 bg-gray-100 px-1 py-1">
-            <button
-              v-for="opt in matchTypeOptions"
-              :key="opt.value"
-              type="button"
-              class="flex-1 rounded-full px-3 py-2 text-sm font-medium transition-all duration-200"
-              :class="form.matchType === opt.value ? 'border border-brand-200 bg-white text-brand-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
-              @click="form.matchType = opt.value"
-            >
-              {{ t(opt.label) }}
-            </button>
-          </div>
+    <!-- Match type -->
+    <div class="field-row items-center">
+      <label class="field-label">{{ t('matchType') }}</label>
+      <div class="field-control">
+        <div class="flex items-center justify-between rounded-full border border-gray-200 bg-gray-100 px-1 py-1">
+          <button
+            v-for="opt in matchTypeOptions"
+            :key="opt.value"
+            type="button"
+            class="flex-1 rounded-full px-2.5 py-1.5 text-xs font-medium transition-all duration-200"
+            :class="form.matchType === opt.value ? 'border border-brand-200 bg-white text-brand-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+            @click="form.matchType = opt.value"
+          >
+            {{ t(opt.label) }}
+          </button>
         </div>
       </div>
+    </div>
 
-      <!-- Pattern -->
-      <div class="field-col">
-        <label class="field-label">{{ t('rulePattern') }}</label>
-        <div class="field-control">
-          <input
-            v-model="form.pattern"
-            type="text"
-            required
-            class="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-4 py-2.5 text-sm text-gray-900 outline-none transition-all duration-200 placeholder:text-gray-400 focus:border-brand-300 focus:bg-white focus:ring-4 focus:ring-brand-500/10"
-            :placeholder="form.matchType === 'domain' ? 'youtube.com' : '*://*.example.com/*'"
-          />
-          <p class="mt-1.5 text-xs text-gray-500">{{ patternHint }}</p>
-        </div>
+    <!-- Pattern -->
+    <div class="field-row items-start">
+      <label class="field-label">{{ t('rulePattern') }}</label>
+      <div class="field-control">
+        <input
+          v-model="form.pattern"
+          type="text"
+          required
+          class="input-base w-full"
+          :placeholder="form.matchType === 'domain' ? 'youtube.com' : '*://*.example.com/*'"
+        />
+        <p class="mt-1 text-xs text-gray-400">{{ patternHint }}</p>
       </div>
     </div>
 
@@ -114,32 +98,63 @@
               v-for="day in 7"
               :key="day - 1"
               type="button"
-              class="h-8 w-8 rounded-lg text-xs font-medium transition-colors"
-              :class="window.days.includes(day - 1) ? 'bg-brand-400 text-white shadow-sm shadow-brand-400/20' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'"
+              class="h-7 w-7 rounded-full text-[10px] font-medium transition-all duration-200"
+              :class="window.days.includes(day - 1) ? 'border border-brand-400 bg-brand-400 text-white shadow-sm shadow-brand-400/20' : 'border border-gray-200 bg-white text-gray-500 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700'"
               @click="toggleDay(window, day - 1)"
             >
               {{ dayLabel(day - 1) }}
             </button>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs text-gray-400">{{ t('scheduleFrom') }}</span>
-            <input
-              v-model="window.start"
-              type="time"
-              class="rounded-lg border border-gray-200 bg-gray-50/50 px-2 py-1.5 text-sm outline-none transition-all focus:border-brand-300 focus:bg-white focus:ring-2 focus:ring-brand-500/10"
-            />
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs text-gray-400">{{ t('scheduleTo') }}</span>
-            <input
-              v-model="window.end"
-              type="time"
-              class="rounded-lg border border-gray-200 bg-gray-50/50 px-2 py-1.5 text-sm outline-none transition-all focus:border-brand-300 focus:bg-white focus:ring-2 focus:ring-brand-500/10"
-            />
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-2.5 py-1.5 transition-all focus-within:border-brand-300 focus-within:ring-2 focus-within:ring-brand-500/10">
+              <svg class="h-3.5 w-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
+              </svg>
+              <span class="text-[10px] font-medium text-gray-400">{{ t('scheduleFrom') }}</span>
+              <select
+                :value="getHour(window.start)"
+                class="time-select"
+                @change="onTimePartChange(window, 'start', 'hour', $event)"
+              >
+                <option v-for="h in hours" :key="h" :value="h">{{ h }}</option>
+              </select>
+              <span class="text-gray-300">:</span>
+              <select
+                :value="getMinute(window.start)"
+                class="time-select"
+                @change="onTimePartChange(window, 'start', 'minute', $event)"
+              >
+                <option v-for="m in minutes" :key="m" :value="m">{{ m }}</option>
+              </select>
+            </div>
+            <span class="text-gray-300">→</span>
+            <div class="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-2.5 py-1.5 transition-all focus-within:border-brand-300 focus-within:ring-2 focus-within:ring-brand-500/10">
+              <svg class="h-3.5 w-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
+              </svg>
+              <span class="text-[10px] font-medium text-gray-400">{{ t('scheduleTo') }}</span>
+              <select
+                :value="getHour(window.end)"
+                class="time-select"
+                @change="onTimePartChange(window, 'end', 'hour', $event)"
+              >
+                <option v-for="h in hours" :key="h" :value="h">{{ h }}</option>
+              </select>
+              <span class="text-gray-300">:</span>
+              <select
+                :value="getMinute(window.end)"
+                class="time-select"
+                @change="onTimePartChange(window, 'end', 'minute', $event)"
+              >
+                <option v-for="m in minutes" :key="m" :value="m">{{ m }}</option>
+              </select>
+            </div>
           </div>
           <button
             type="button"
-            class="ml-auto rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-500"
+            class="ml-auto rounded-lg p-1 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-500"
             @click="removeWindow(idx)"
           >
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -149,10 +164,10 @@
         </div>
         <button
           type="button"
-          class="inline-flex items-center gap-1 text-sm font-medium text-brand-600 transition-colors hover:text-brand-700"
+          class="inline-flex items-center gap-1 text-xs font-medium text-brand-600 transition-colors hover:text-brand-700"
           @click="addWindow"
         >
-          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
           {{ t('addSchedule') }}
@@ -161,20 +176,36 @@
     </div>
 
     <!-- Actions -->
-    <div class="flex justify-end gap-3 border-t border-gray-100 pt-4">
-      <button
-        type="button"
-        class="rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
-        @click="$emit('cancel')"
-      >
-        {{ t('cancel') }}
-      </button>
-      <button
-        type="submit"
-        class="rounded-full bg-brand-400 px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-brand-400/20 transition-all duration-200 hover:bg-brand-500 hover:shadow-md hover:shadow-brand-500/25"
-      >
-        {{ t('save') }}
-      </button>
+    <div class="flex items-center justify-between gap-3 border-t border-gray-100 pt-3">
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-medium text-gray-600">{{ t('ruleEnabled') }}</span>
+        <button
+          type="button"
+          class="relative inline-flex h-7 w-12 items-center rounded-full transition-colors duration-200"
+          :class="form.enabled ? 'bg-brand-400' : 'bg-gray-200'"
+          @click="form.enabled = !form.enabled"
+        >
+          <span
+            class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-200"
+            :class="form.enabled ? 'translate-x-6' : 'translate-x-1'"
+          />
+        </button>
+      </div>
+      <div class="flex gap-2">
+        <button
+          type="button"
+          class="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
+          @click="$emit('cancel')"
+        >
+          {{ t('cancel') }}
+        </button>
+        <button
+          type="submit"
+          class="rounded-full bg-brand-400 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-brand-400/20 transition-all duration-200 hover:bg-brand-500 hover:shadow-md hover:shadow-brand-500/25"
+        >
+          {{ t('save') }}
+        </button>
+      </div>
     </div>
   </form>
 </template>
@@ -232,6 +263,9 @@ const matchTypeOptions = [
 
 const dayKeys = ['daySunShort', 'dayMonShort', 'dayTueShort', 'dayWedShort', 'dayThuShort', 'dayFriShort', 'daySatShort'];
 
+const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
+const minutes = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
+
 function t(key: string): string {
   return chrome.i18n.getMessage(key);
 }
@@ -244,6 +278,21 @@ function toggleDay(window: TimeWindow, day: number) {
   const idx = window.days.indexOf(day);
   if (idx >= 0) window.days.splice(idx, 1);
   else window.days.push(day);
+}
+
+function getHour(time: string): string {
+  return time?.split(':')[0] || '09';
+}
+
+function getMinute(time: string): string {
+  return time?.split(':')[1] || '00';
+}
+
+function onTimePartChange(window: TimeWindow, key: 'start' | 'end', part: 'hour' | 'minute', event: Event) {
+  const value = (event.target as HTMLSelectElement).value;
+  window[key] = part === 'hour'
+    ? `${value}:${getMinute(window[key])}`
+    : `${getHour(window[key])}:${value}`;
 }
 
 function addWindow() {
@@ -264,34 +313,23 @@ function submit() {
 .field-row {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.375rem;
 }
 @media (min-width: 640px) {
   .field-row {
     flex-direction: row;
-    gap: 1rem;
-  }
-}
-.field-col {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-@media (min-width: 768px) {
-  .field-col {
-    flex-direction: row;
-    gap: 1rem;
-    align-items: center;
+    gap: 0.75rem;
   }
 }
 .field-label {
-  width: 5rem;
+  width: 4.5rem;
   flex-shrink: 0;
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   font-weight: 500;
-  color: #374151;
+  color: #4b5563;
   text-align: left;
   line-height: 1.25rem;
+  padding-top: 0.125rem;
 }
 @media (min-width: 640px) {
   .field-label {
@@ -301,6 +339,36 @@ function submit() {
 .field-control {
   flex: 1 1 0%;
   min-width: 0;
+}
+.input-base {
+  border-radius: 0.75rem;
+  border: 1px solid #e5e7eb;
+  background-color: #fff;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: #111827;
+  outline: none;
+  transition: all 0.2s;
+}
+.input-base::placeholder {
+  color: #9ca3af;
+}
+.input-base:focus {
+  border-color: #8ec9a2;
+  background-color: #fff;
+  box-shadow: 0 0 0 2px rgba(103, 178, 121, 0.1);
+}
+.time-select {
+  border: 0;
+  background-color: transparent;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #111827;
+  outline: none;
+  cursor: pointer;
+  padding: 0.125rem 0.25rem;
+  -webkit-appearance: none;
+  appearance: none;
 }
 .range-brand {
   -webkit-appearance: none;

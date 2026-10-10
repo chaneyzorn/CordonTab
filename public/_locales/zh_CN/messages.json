@@ -85,6 +85,9 @@
   "ruleEnabled": {
     "message": "启用"
   },
+  "ruleDisabled": {
+    "message": "停用"
+  },
   "ruleScheduleHint": {
     "message": "留空则全天生效。"
   },
@@ -186,6 +189,15 @@
   },
   "matchType": {
     "message": "匹配类型"
+  },
+  "ruleAction": {
+    "message": "动作"
+  },
+  "actionBlock": {
+    "message": "拦截"
+  },
+  "actionWarn": {
+    "message": "提醒"
   },
   "addSchedule": {
     "message": "添加时间段"
