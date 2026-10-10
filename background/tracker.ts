@@ -531,6 +531,27 @@ export function setupAlarms(): void {
   });
 }
 
+async function buildSessionList(today: string) {
+  const { getStat } = await import('../db/stats');
+  const now = Date.now();
+  const sessions = [];
+  for (const session of state.activeSessions.values()) {
+    const currentStat = await getStat(today, session.domain);
+    sessions.push({
+      tabId: session.tabId,
+      windowId: session.windowId,
+      url: session.url,
+      domain: session.domain,
+      startedAt: session.startedAt,
+      elapsedSeconds: Math.floor((now - session.startedAt) / 1000),
+      todaySeconds: currentStat?.totalSeconds || 0,
+      isFocused: session.windowId === state.focusedWindowId,
+    });
+  }
+  sessions.sort((a, b) => a.windowId - b.windowId);
+  return sessions;
+}
+
 export async function getCurrentStatus() {
   const settings = await getSettings();
   const activeMode = await getModeById(settings.activeModeId);
@@ -538,20 +559,7 @@ export async function getCurrentStatus() {
   const { getTopDomains, getStat } = await import('../db/stats');
   const todayStats = await getTopDomains(today, 10);
 
-  const sessions = [];
-  for (const session of state.activeSessions.values()) {
-    const currentStat = await getStat(today, session.domain);
-    sessions.push({
-      windowId: session.windowId,
-      tabId: session.tabId,
-      url: session.url,
-      domain: session.domain,
-      startedAt: session.startedAt,
-      elapsedSeconds: Math.floor((Date.now() - session.startedAt) / 1000),
-      todaySeconds: currentStat?.totalSeconds || 0,
-      isFocused: session.windowId === state.focusedWindowId,
-    });
-  }
+  const sessions = await buildSessionList(today);
 
   const focusedSession = state.focusedWindowId ? state.activeSessions.get(state.focusedWindowId) : undefined;
   const focusedStat = focusedSession ? await getStat(today, focusedSession.domain) : undefined;
@@ -675,22 +683,8 @@ async function getCurrentSiteStatus(activeMode: import('../db/types').Mode | und
 export async function getDebugState() {
   const settings = await getSettings();
   const today = dateString(Date.now());
-  const { getStat } = await import('../db/stats');
 
-  const sessions = [];
-  for (const session of state.activeSessions.values()) {
-    const currentStat = await getStat(today, session.domain);
-    sessions.push({
-      tabId: session.tabId,
-      windowId: session.windowId,
-      url: session.url,
-      domain: session.domain,
-      startedAt: session.startedAt,
-      elapsedSeconds: Math.floor((Date.now() - session.startedAt) / 1000),
-      todaySeconds: currentStat?.totalSeconds || 0,
-      isFocused: session.windowId === state.focusedWindowId,
-    });
-  }
+  const sessions = await buildSessionList(today);
 
   return {
     debugEnabled: settings.debugEnabled,
