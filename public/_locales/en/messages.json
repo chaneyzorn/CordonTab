@@ -252,6 +252,15 @@
   "debugEventLog": {
     "message": "Event log"
   },
+  "debugLogLimit": {
+    "message": "Rows"
+  },
+  "debugPause": {
+    "message": "Pause"
+  },
+  "debugResume": {
+    "message": "Resume"
+  },
   "debugNoEvents": {
     "message": "No debug events yet."
   },

@@ -165,8 +165,8 @@ export default defineBackground(() => {
           break;
         }
         case 'GET_DEBUG_EVENTS': {
-          const { limit } = message as GetDebugEventsMessage;
-          const events = await getDebugEventLogs(limit);
+          const { limit, afterId } = message as GetDebugEventsMessage;
+          const events = await getDebugEventLogs(limit, afterId);
           sendResponse(events);
           break;
         }

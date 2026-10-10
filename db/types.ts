@@ -78,6 +78,7 @@ export interface Settings {
   lastCleanupAt: number;
   debugEnabled: boolean;
   trackBackgroundWindows: boolean;
+  debugEventsGeneration: number;
 }
 
 export type DebugEventType =

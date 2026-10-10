@@ -1,7 +1,8 @@
 import { db } from './dexie';
+import { updateSettings } from './settings';
 import type { DebugEvent, DebugEventType } from './types';
 
-const DEBUG_EVENT_LIMIT = 500;
+const DEBUG_EVENT_LIMIT = 5000;
 
 export async function logDebugEvent(record: Omit<DebugEvent, 'id'>): Promise<number | undefined> {
   const settings = await db.settings.get('global');
@@ -20,8 +21,13 @@ export async function getDebugEvents(limit = 100): Promise<DebugEvent[]> {
   return await db.debugEvents.orderBy('timestamp').reverse().limit(limit).toArray();
 }
 
+export async function getDebugEventsAfterId(afterId: number, limit: number): Promise<DebugEvent[]> {
+  return await db.debugEvents.where('id').above(afterId).limit(limit).toArray();
+}
+
 export async function clearDebugEvents(): Promise<void> {
   await db.debugEvents.clear();
+  await updateSettings({ debugEventsGeneration: Date.now() });
 }
 
 export async function getDebugEventCounts(): Promise<Record<DebugEventType | 'total', number>> {

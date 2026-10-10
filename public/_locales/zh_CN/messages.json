@@ -252,6 +252,15 @@
   "debugEventLog": {
     "message": "事件日志"
   },
+  "debugLogLimit": {
+    "message": "条数"
+  },
+  "debugPause": {
+    "message": "暂停"
+  },
+  "debugResume": {
+    "message": "继续"
+  },
   "debugNoEvents": {
     "message": "还没有调试事件。"
   },

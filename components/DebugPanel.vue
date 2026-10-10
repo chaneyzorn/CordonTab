@@ -118,16 +118,48 @@
     <div class="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
       <div class="mb-4 flex items-center justify-between">
         <h3 class="text-sm font-semibold text-gray-900">{{ t('debugEventLog') }}</h3>
-        <button
-          class="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-red-200 hover:bg-red-50 hover:text-red-600 hover:shadow"
-          @click="debug.clearEvents"
-        >
-          {{ t('clearDebugEvents') }}
-        </button>
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs text-gray-400">{{ t('debugLogLimit') }}</span>
+            <div class="flex items-center rounded-full border border-gray-200 bg-gray-100 px-0.5 py-0.5">
+              <button
+                v-for="option in limitOptions"
+                :key="option"
+                class="rounded-full px-2 py-1 text-xs font-medium transition-all duration-200"
+                :class="debug.eventLimit.value === option ? 'border border-brand-200 bg-white text-brand-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+                @click="debug.setEventLimit(option)"
+              >
+                {{ option }}
+              </button>
+            </div>
+          </div>
+          <button
+            class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium shadow-sm transition-all duration-200"
+            :class="debug.paused.value
+              ? 'border-amber-200 bg-amber-50 text-amber-700 hover:border-amber-300'
+              : 'border-gray-200 bg-white text-gray-600 hover:border-amber-200 hover:bg-amber-50 hover:text-amber-700'"
+            @click="debug.togglePause"
+          >
+            <svg v-if="!debug.paused.value" class="h-3 w-3" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" />
+            </svg>
+            <svg v-else class="h-3 w-3" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            {{ debug.paused.value ? t('debugResume') : t('debugPause') }}
+          </button>
+          <button
+            class="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-red-200 hover:bg-red-50 hover:text-red-600 hover:shadow"
+            @click="debug.clearEvents"
+          >
+            {{ t('clearDebugEvents') }}
+          </button>
+        </div>
       </div>
       <div
         ref="logRef"
         class="h-80 overflow-auto rounded-xl border border-gray-100 bg-gray-50 p-3 font-mono text-xs"
+        @scroll="onLogScroll"
       >
         <div v-if="debug.events.value.length === 0" class="py-8 text-center text-gray-400">
           {{ t('debugNoEvents') }}
@@ -151,12 +183,20 @@
 
 <script setup lang="ts">
 import { ref, watch, nextTick } from 'vue';
-import { useDebug } from '../composables/useDebug';
+import { useDebug, DEBUG_EVENT_LIMIT_OPTIONS } from '../composables/useDebug';
 import { formatDuration } from '../utils/time';
 import type { DebugEventType } from '../db/types';
 
 const debug = useDebug();
+const limitOptions = DEBUG_EVENT_LIMIT_OPTIONS;
 const logRef = ref<HTMLElement | null>(null);
+const followTail = ref(true);
+
+function onLogScroll() {
+  const el = logRef.value;
+  if (!el) return;
+  followTail.value = el.scrollTop + el.clientHeight >= el.scrollHeight - 8;
+}
 
 function t(key: string): string {
   return chrome.i18n.getMessage(key);
@@ -196,6 +236,7 @@ function eventTypeClass(type: DebugEventType): string {
 watch(
   () => debug.events.value.length,
   () => {
+    if (!followTail.value || debug.paused.value) return;
     nextTick(() => {
       if (logRef.value) {
         logRef.value.scrollTop = logRef.value.scrollHeight;

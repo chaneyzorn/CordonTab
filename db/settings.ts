@@ -9,6 +9,7 @@ const DEFAULT_SETTINGS: Settings = {
   lastCleanupAt: 0,
   debugEnabled: false,
   trackBackgroundWindows: false,
+  debugEventsGeneration: 0,
 };
 
 export async function getSettings(): Promise<Settings> {

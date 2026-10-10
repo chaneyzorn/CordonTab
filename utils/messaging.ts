@@ -86,6 +86,7 @@ export interface GetDebugStateMessage extends BaseMessage {
 export interface GetDebugEventsMessage extends BaseMessage {
   type: 'GET_DEBUG_EVENTS';
   limit?: number;
+  afterId?: number;
 }
 
 export interface SetDebugEnabledMessage extends BaseMessage {

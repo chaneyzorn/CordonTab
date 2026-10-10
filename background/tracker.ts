@@ -14,6 +14,7 @@ import {
   saveMode,
   saveRule,
   getDebugEvents,
+  getDebugEventsAfterId,
   clearDebugEvents,
   hasActiveOverride,
   createOverride,
@@ -680,6 +681,7 @@ export async function getDebugState() {
   return {
     debugEnabled: settings.debugEnabled,
     trackBackgroundWindows: settings.trackBackgroundWindows,
+    debugEventsGeneration: settings.debugEventsGeneration,
     activeSession: sessions[0] ?? null,
     activeSessions: sessions,
     activeSessionCount: sessions.length,
@@ -688,7 +690,10 @@ export async function getDebugState() {
   };
 }
 
-export async function getDebugEventLogs(limit = 100) {
+export async function getDebugEventLogs(limit = 100, afterId?: number) {
+  if (afterId !== undefined && afterId > 0) {
+    return await getDebugEventsAfterId(afterId, limit);
+  }
   return await getDebugEvents(limit);
 }
 
