@@ -21,6 +21,10 @@ export class CordonTabDatabase extends Dexie {
       stats: '[date+domain], date, domain',
       settings: 'id',
     });
+    // Drop the isActive index: active mode is tracked by settings.activeModeId only
+    this.version(4).stores({
+      modes: 'id, name, type, order',
+    });
   }
 }
 

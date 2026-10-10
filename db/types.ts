@@ -20,7 +20,8 @@ export interface EventRecord {
 }
 
 export type MatchType = 'domain' | 'glob' | 'regex';
-export type RuleAction = 'block' | 'warn';
+// Only block is implemented; reserved for future actions such as redirect.
+export type RuleAction = 'block';
 
 export interface TimeWindow {
   days: number[]; // 0 = Sunday, 6 = Saturday
@@ -47,7 +48,6 @@ export interface Mode {
   ruleIds: string[];
   schedule?: TimeWindow[];
   order: number;
-  isActive: boolean;
 }
 
 export interface Override {

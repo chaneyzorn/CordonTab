@@ -18,16 +18,6 @@ export async function deleteMode(id: string): Promise<void> {
   await db.modes.delete(id);
 }
 
-export async function getActiveMode(): Promise<Mode | undefined> {
-  return await db.modes.where('isActive').equals(1).first();
-}
-
-export async function setActiveMode(id: string): Promise<void> {
-  await db.modes.toCollection().modify((mode) => {
-    mode.isActive = mode.id === id;
-  });
-}
-
 export async function resetPresets(presets: Mode[]): Promise<void> {
   await db.modes.bulkPut(presets);
 }

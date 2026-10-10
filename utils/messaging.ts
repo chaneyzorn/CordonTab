@@ -73,6 +73,8 @@ export interface BlockMessage extends BaseMessage {
   domain: string;
   usedSeconds: number;
   limitSeconds?: number;
+  modeName: string;
+  reason: 'limit' | 'schedule' | 'always';
 }
 
 export interface AllowMessage extends BaseMessage {

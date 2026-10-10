@@ -13,25 +13,17 @@
   "optionsTitle": {
     "message": "CordonTab 设置"
   },
-  "blockTitle": {
-    "message": "已到达使用限额"
+  "blockTitleLimit": {
+    "message": "今日限额已用完"
   },
-  "blockMessage": {
-    "message": "$DOMAIN$ 今日已使用 $USED$ / $LIMIT$。",
-    "placeholders": {
-      "domain": { "content": "$1", "example": "youtube.com" },
-      "used": { "content": "$2", "example": "1h 30m" },
-      "limit": { "content": "$3", "example": "2h" }
-    }
+  "blockTitleSchedule": {
+    "message": "当前时段受限"
+  },
+  "blockTitleAlways": {
+    "message": "该站点已被拦截"
   },
   "blockCloseTab": {
     "message": "关闭标签页"
-  },
-  "blockOverride": {
-    "message": "再允许 $MINUTES$ 分钟",
-    "placeholders": {
-      "minutes": { "content": "$1", "example": "15" }
-    }
   },
   "modeWork": {
     "message": "工作模式"
@@ -78,11 +70,11 @@
   "rulePattern": {
     "message": "匹配规则"
   },
-  "ruleAction": {
-    "message": "动作"
-  },
   "ruleLimit": {
     "message": "每日限额（分钟）"
+  },
+  "ruleLimitHint": {
+    "message": "按匹配站点的全天累计时长计算。"
   },
   "ruleNoLimit": {
     "message": "无限制"
@@ -131,12 +123,6 @@
   },
   "daySatShort": {
     "message": "六"
-  },
-  "actionBlock": {
-    "message": "拦截"
-  },
-  "actionWarn": {
-    "message": "警告"
   },
   "matchDomain": {
     "message": "域名"

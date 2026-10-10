@@ -7,7 +7,6 @@ import {
   getStat,
   getAllRules,
   getModeById,
-  getActiveMode,
   getSettings,
   updateSettings,
   getAllModes,
@@ -29,7 +28,7 @@ import type { ActiveSession } from './state';
 import type { Rule } from '../db/types';
 import { getDomain, getDomainLabel, isChromeInternalUrl } from '../utils/domain';
 import { dateString, formatDuration } from '../utils/time';
-import { findBlockingRule, matchesPattern } from '../utils/matcher';
+import { findBlockingRule, findBlockingResult, matchesPattern } from '../utils/matcher';
 import { PRESET_MODES, PRESET_RULES } from '../utils/constants';
 import { sendTabMessage } from '../utils/messaging';
 import type { BlockMessage, AllowMessage } from '../utils/messaging';
@@ -85,12 +84,13 @@ export async function initializeDatabase(): Promise<void> {
   const missingModes = PRESET_MODES.filter((m) => !existingModeMap.has(m.id));
   if (missingModes.length > 0) {
     await db.modes.bulkAdd(missingModes);
-    if (!settings.activeModeId) {
-      await updateSettings({ activeModeId: PRESET_MODES[0].id });
-    }
-  } else if (!settings.activeModeId) {
-    const active = existingModes.find((m) => m.isActive) || existingModes[0];
-    await updateSettings({ activeModeId: active.id });
+  }
+
+  // settings.activeModeId is the single source of truth for the active mode;
+  // make sure it points to a mode that actually exists.
+  const allModes = await getAllModes();
+  if (!allModes.some((m) => m.id === settings.activeModeId)) {
+    await updateSettings({ activeModeId: allModes[0]?.id ?? '' });
   }
 }
 
@@ -406,6 +406,7 @@ export async function handleTabRemoved(tabId: number, removeInfo?: chrome.tabs.T
   }
 
   state.countedTabs.delete(tabId);
+  state.blockedTabs.delete(tabId);
 
   await debug({
     type: 'tabRemoved',
@@ -444,27 +445,33 @@ export async function evaluateAndNotify(
   const stat = await getStat(dateString(Date.now()), domain);
   const usedSeconds = stat?.totalSeconds || 0;
 
-  const blockingRule = findBlockingRule(activeRules, url, domain, usedSeconds);
-  if (blockingRule) {
+  const blockingResult = findBlockingResult(activeRules, url, domain, usedSeconds);
+  const blockingRule = blockingResult?.rule;
+  if (blockingRule && blockingResult) {
     const message: BlockMessage = {
       type: 'BLOCK',
       rule: blockingRule,
       domain,
       usedSeconds,
       limitSeconds: blockingRule.dailyLimitSeconds,
+      modeName: mode.name,
+      reason: blockingResult.reason ?? 'schedule',
     };
     sendTabMessage(tabId, message).catch(() => {
       // Tab may not have content script yet
     });
-    await logEvent({ type: 'block', timestamp: Date.now(), tabId, url, domain });
-    await debug({
-      type: 'block',
-      timestamp: Date.now(),
-      tabId,
-      url,
-      domain,
-      details: `rule "${blockingRule.name}" used ${formatDuration(usedSeconds)} / ${blockingRule.dailyLimitSeconds ? formatDuration(blockingRule.dailyLimitSeconds) : 'no limit'}`,
-    });
+    if (state.blockedTabs.get(tabId) !== blockingRule.id) {
+      state.blockedTabs.set(tabId, blockingRule.id);
+      await logEvent({ type: 'block', timestamp: Date.now(), tabId, url, domain });
+      await debug({
+        type: 'block',
+        timestamp: Date.now(),
+        tabId,
+        url,
+        domain,
+        details: `rule "${blockingRule.name}" used ${formatDuration(usedSeconds)} / ${blockingRule.dailyLimitSeconds ? formatDuration(blockingRule.dailyLimitSeconds) : 'no limit'}`,
+      });
+    }
     return blockingRule;
   } else {
     await sendAllow(tabId);
@@ -473,6 +480,7 @@ export async function evaluateAndNotify(
 }
 
 async function sendAllow(tabId: number): Promise<void> {
+  state.blockedTabs.delete(tabId);
   const message: AllowMessage = { type: 'ALLOW' };
   sendTabMessage(tabId, message).catch(() => {
     // ignore
@@ -743,11 +751,10 @@ export async function setTrackBackgroundWindows(enabled: boolean): Promise<void>
 }
 
 export async function switchMode(modeId: string): Promise<void> {
-  const { setActiveMode, getModeById } = await import('../db/modes');
+  const { getModeById } = await import('../db/modes');
   const mode = await getModeById(modeId);
   if (!mode) return;
 
-  await setActiveMode(modeId);
   await updateSettings({ activeModeId: modeId });
 
   // Clean up expired overrides when switching modes

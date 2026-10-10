@@ -32,27 +32,8 @@
       </div>
     </div>
 
-    <!-- Action & Limit -->
+    <!-- Limit & Match -->
     <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-      <!-- Action -->
-      <div class="field-col">
-        <label class="field-label">{{ t('ruleAction') }}</label>
-        <div class="field-control">
-          <div class="flex items-center justify-between rounded-full border border-gray-200 bg-gray-100 px-1 py-1">
-            <button
-              v-for="opt in actionOptions"
-              :key="opt.value"
-              type="button"
-              class="flex-1 rounded-full px-3 py-2 text-sm font-medium transition-all duration-200"
-              :class="form.action === opt.value ? 'border border-brand-200 bg-white text-brand-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
-              @click="form.action = opt.value"
-            >
-              {{ t(opt.label) }}
-            </button>
-          </div>
-        </div>
-      </div>
-
       <!-- Limit -->
       <div class="field-col">
         <label class="field-label">{{ t('ruleLimit') }}</label>
@@ -78,6 +59,7 @@
               <span>120</span>
               <span>180</span>
             </div>
+            <p class="mt-1.5 text-xs text-gray-400">{{ t('ruleLimitHint') }}</p>
           </div>
         </div>
       </div>
@@ -241,11 +223,6 @@ const patternHint = computed(() => {
   };
   return t(map[form.value.matchType] || 'patternHintDomain');
 });
-
-const actionOptions = [
-  { value: 'block', label: 'actionBlock' },
-  { value: 'warn', label: 'actionWarn' },
-] as const;
 
 const matchTypeOptions = [
   { value: 'domain', label: 'matchDomain' },

@@ -5,18 +5,18 @@
     <div
       class="w-full max-w-sm rounded-2xl border border-gray-100 bg-white p-8 shadow-2xl"
     >
-      <div
-        class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-100 text-brand-600"
-      >
-        <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
+      <div v-if="modeName" class="mb-4 flex justify-center">
+        <span class="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 py-2 pl-2.5 pr-4 text-xl font-semibold text-brand-700">
+          <span class="flex h-6 w-6 items-center justify-center rounded-full bg-white text-brand-600 shadow-sm">
+            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </span>
+          {{ displayModeName }}
+        </span>
       </div>
 
-      <h2 class="mb-2 text-2xl font-semibold text-gray-900">{{ t('blockTitle') }}</h2>
-      <p class="mb-6 text-sm leading-relaxed text-gray-500">
-        {{ blockMessage }}
-      </p>
+      <h2 class="mb-6 text-2xl font-semibold text-gray-900">{{ blockTitle }}</h2>
 
       <div class="mb-6 space-y-3 rounded-2xl border border-gray-100 bg-gray-50 p-4 text-left text-sm">
         <div class="flex items-center gap-3">
@@ -93,6 +93,8 @@ const props = defineProps<{
   domain: string;
   usedSeconds: number;
   limitSeconds?: number;
+  modeName: string;
+  reason: 'limit' | 'schedule' | 'always';
   overrideOptions: number[];
 }>();
 
@@ -105,7 +107,18 @@ function t(key: string): string {
   return chrome.i18n.getMessage(key);
 }
 
-const blockMessage = computed(() => {
-  return chrome.i18n.getMessage('blockMessage', [props.domain, formatDuration(props.usedSeconds), formatDuration(props.limitSeconds || 0)]);
+// Preset mode names are i18n keys; custom mode names are user text.
+const displayModeName = computed(() => {
+  return chrome.i18n.getMessage(props.modeName) || props.modeName;
+});
+
+const blockTitle = computed(() => {
+  const key =
+    props.reason === 'limit'
+      ? 'blockTitleLimit'
+      : props.reason === 'schedule'
+        ? 'blockTitleSchedule'
+        : 'blockTitleAlways';
+  return t(key);
 });
 </script>

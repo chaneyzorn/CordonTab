@@ -39,7 +39,7 @@ export function matchesPattern(
 
 export interface MatchResult {
   matched: boolean;
-  reason?: 'schedule' | 'limit';
+  reason?: 'schedule' | 'limit' | 'always';
   rule?: Rule;
 }
 
@@ -58,12 +58,28 @@ export function evaluateRule(
     return { matched: true, reason: 'limit', rule };
   }
 
-  // If rule has only schedule without limit, it blocks during the window
+  // Rules without a limit block whenever they are active: inside their schedule
+  // window, or all day when no window is configured.
   if (!rule.dailyLimitSeconds || rule.dailyLimitSeconds <= 0) {
-    return { matched: true, reason: 'schedule', rule };
+    const hasWindow = !!rule.schedule && rule.schedule.length > 0;
+    return { matched: true, reason: hasWindow ? 'schedule' : 'always', rule };
   }
 
   return { matched: false };
+}
+
+export function findBlockingResult(
+  rules: Rule[],
+  url: string,
+  domain: string | undefined,
+  usedSecondsToday: number,
+  now: Date = new Date()
+): MatchResult | undefined {
+  for (const rule of rules) {
+    const result = evaluateRule(rule, url, domain, usedSecondsToday, now);
+    if (result.matched) return result;
+  }
+  return undefined;
 }
 
 export function findBlockingRule(
@@ -73,9 +89,5 @@ export function findBlockingRule(
   usedSecondsToday: number,
   now: Date = new Date()
 ): Rule | undefined {
-  for (const rule of rules) {
-    const result = evaluateRule(rule, url, domain, usedSecondsToday, now);
-    if (result.matched) return result.rule;
-  }
-  return undefined;
+  return findBlockingResult(rules, url, domain, usedSecondsToday, now)?.rule;
 }

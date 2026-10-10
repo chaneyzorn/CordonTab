@@ -1,10 +1,21 @@
 import { defineContentScript } from 'wxt/sandbox';
-import { createApp } from 'vue';
+import { createApp, h, reactive } from 'vue';
 import BlockOverlay from '../../components/BlockOverlay.vue';
 import styles from './styles.css?inline';
+import type { Rule } from '../../db/types';
 import type { BlockMessage, AllowMessage } from '../../utils/messaging';
 
 const HOST_ID = 'cordontab-overlay-host';
+
+interface OverlayState {
+  visible: boolean;
+  rule: Rule | null;
+  domain: string;
+  usedSeconds: number;
+  limitSeconds?: number;
+  modeName: string;
+  reason: 'limit' | 'schedule' | 'always';
+}
 
 export default defineContentScript({
   matches: ['<all_urls>'],
@@ -18,51 +29,75 @@ export default defineContentScript({
     }
     (window as any).__CORDONTAB_CONTENT_SCRIPT = true;
 
+    const overlayState = reactive<OverlayState>({
+      visible: false,
+      rule: null,
+      domain: '',
+      usedSeconds: 0,
+      limitSeconds: undefined,
+      modeName: '',
+      reason: 'schedule',
+    });
+
     let app: ReturnType<typeof createApp> | null = null;
     let host: HTMLElement | null = null;
-    let shadowRoot: ShadowRoot | null = null;
-    let container: HTMLElement | null = null;
 
-    function ensureHost(): HTMLElement {
-      if (host) return host;
+    function ensureApp(): void {
+      if (app) return;
       document.getElementById(HOST_ID)?.remove();
       host = document.createElement('div');
       host.id = HOST_ID;
       document.body.appendChild(host);
 
-      shadowRoot = host.attachShadow({ mode: 'closed' });
+      const shadowRoot = host.attachShadow({ mode: 'closed' });
       const style = document.createElement('style');
       style.textContent = styles;
       shadowRoot.appendChild(style);
 
-      container = document.createElement('div');
+      const container = document.createElement('div');
       shadowRoot.appendChild(container);
-      return host;
+
+      // Mount once; BLOCK messages only mutate reactive state so the overlay
+      // DOM is never destroyed and re-created (which reset hover/focus state).
+      app = createApp({
+        render() {
+          if (!overlayState.visible || !overlayState.rule) return null;
+          return h(BlockOverlay, {
+            rule: overlayState.rule,
+            domain: overlayState.domain,
+            usedSeconds: overlayState.usedSeconds,
+            limitSeconds: overlayState.limitSeconds,
+            modeName: overlayState.modeName,
+            reason: overlayState.reason,
+            overrideOptions: [5, 15, 30, 60],
+            onClose: () => {
+              chrome.runtime.sendMessage({ type: 'CLOSE_TAB' });
+            },
+            onOverride: (minutes: number) => {
+              chrome.runtime.sendMessage({ type: 'OVERRIDE', minutes });
+            },
+          });
+        },
+      });
+      app.mount(container);
     }
 
     function renderOverlay(message: BlockMessage) {
-      ensureHost();
-      if (app) {
-        app.unmount();
-      }
-
-      app = createApp(BlockOverlay, {
-        rule: message.rule,
-        domain: message.domain,
-        usedSeconds: message.usedSeconds,
-        limitSeconds: message.limitSeconds,
-        overrideOptions: [5, 15, 30, 60],
-        onClose: () => {
-          chrome.runtime.sendMessage({ type: 'CLOSE_TAB' });
-        },
-        onOverride: (minutes: number) => {
-          chrome.runtime.sendMessage({ type: 'OVERRIDE', minutes });
-        },
-      });
-      app.mount(container!);
+      ensureApp();
+      overlayState.rule = message.rule;
+      overlayState.domain = message.domain;
+      overlayState.usedSeconds = message.usedSeconds;
+      overlayState.limitSeconds = message.limitSeconds;
+      overlayState.modeName = message.modeName;
+      overlayState.reason = message.reason;
+      overlayState.visible = true;
     }
 
     function removeOverlay() {
+      overlayState.visible = false;
+    }
+
+    function destroyOverlay() {
       if (app) {
         app.unmount();
         app = null;
@@ -70,8 +105,6 @@ export default defineContentScript({
       if (host) {
         host.remove();
         host = null;
-        shadowRoot = null;
-        container = null;
       }
     }
 
@@ -91,6 +124,6 @@ export default defineContentScript({
     });
 
     // Cleanup on content script unload
-    ctx.onInvalidated(removeOverlay);
+    ctx.onInvalidated(destroyOverlay);
   },
 });

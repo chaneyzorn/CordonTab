@@ -84,7 +84,6 @@ const form = ref<Mode>({
   type: 'custom',
   ruleIds: props.mode?.ruleIds ? [...props.mode.ruleIds] : [],
   order: props.mode?.order ?? 100,
-  isActive: props.mode?.isActive ?? false,
 });
 
 function t(key: string): string {

@@ -348,7 +348,6 @@ function startAddMode() {
       type: 'custom',
       ruleIds: [],
       order: 100,
-      isActive: false,
     };
   }, 0);
 }

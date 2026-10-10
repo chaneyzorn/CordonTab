@@ -14,7 +14,6 @@ export const PRESET_MODES: Mode[] = [
     type: 'preset',
     ruleIds: ['block-social', 'block-video-entertainment'],
     order: 0,
-    isActive: true,
   },
   {
     id: MODE_IDS.LEISURE,
@@ -23,7 +22,6 @@ export const PRESET_MODES: Mode[] = [
     type: 'preset',
     ruleIds: ['limit-video-60'],
     order: 1,
-    isActive: false,
   },
   {
     id: MODE_IDS.FOCUS,
@@ -32,7 +30,6 @@ export const PRESET_MODES: Mode[] = [
     type: 'preset',
     ruleIds: ['block-social', 'block-video-entertainment', 'block-news'],
     order: 2,
-    isActive: false,
   },
 ];
 

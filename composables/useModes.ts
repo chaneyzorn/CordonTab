@@ -1,7 +1,7 @@
 import { ref, onMounted, onUnmounted } from 'vue';
 import { liveQuery } from 'dexie';
 import type { Mode } from '../db/types';
-import { saveMode, deleteMode, setActiveMode } from '../db/modes';
+import { saveMode, deleteMode } from '../db/modes';
 import { sendMessage } from '../utils/messaging';
 import type { ExtensionStatus } from '../utils/messaging';
 import { db } from '../db/dexie';
@@ -15,16 +15,17 @@ export function useModes() {
   async function load() {
     loading.value = true;
     subscription?.unsubscribe();
+    // settings.activeModeId is the single source of truth for the active mode
     subscription = liveQuery(async () => {
-      const [modesList, active] = await Promise.all([
+      const [modesList, settings] = await Promise.all([
         db.modes.orderBy('order').toArray(),
-        db.modes.where('isActive').equals(1).first(),
+        db.settings.get('global'),
       ]);
-      return { modes: modesList, active };
+      return { modes: modesList, activeId: settings?.activeModeId };
     }).subscribe({
       next: (data) => {
         modes.value = data.modes;
-        activeMode.value = data.active;
+        activeMode.value = data.modes.find((m) => m.id === data.activeId);
         loading.value = false;
       },
       error: (err) => {
@@ -43,7 +44,6 @@ export function useModes() {
   }
 
   async function activate(id: string) {
-    await setActiveMode(id);
     await sendMessage<ExtensionStatus>({ type: 'SWITCH_MODE', modeId: id });
   }
 
