@@ -14,6 +14,10 @@
       <path d="M30 64 L44 64" fill="none" stroke="#f59e0b" stroke-width="10" stroke-linecap="round" />
     </svg>
     <span class="font-medium tracking-wide" :class="textClass">{{ t('extName') }}</span>
+    <template v-if="slogan">
+      <span class="text-gray-300">·</span>
+      <span :class="sloganClass">{{ t('extSlogan') }}</span>
+    </template>
   </span>
 </template>
 
@@ -22,10 +26,14 @@ withDefaults(
   defineProps<{
     iconClass?: string;
     textClass?: string;
+    slogan?: boolean;
+    sloganClass?: string;
   }>(),
   {
     iconClass: 'h-3.5 w-3.5',
     textClass: 'text-[10px] text-gray-400',
+    slogan: false,
+    sloganClass: 'text-[10px] text-gray-300',
   },
 );
 

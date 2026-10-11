@@ -40,7 +40,7 @@
       <RuleInfoCard :domain="domain" :rule-name="ruleName" :used-seconds="usedSeconds" :limit-seconds="limitSeconds" />
 
       <div class="mt-5 flex justify-center">
-        <BrandMark />
+        <BrandMark slogan />
       </div>
     </div>
   </div>

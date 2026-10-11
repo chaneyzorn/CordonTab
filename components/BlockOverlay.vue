@@ -48,7 +48,7 @@
       </div>
 
       <div class="mt-5 flex justify-center">
-        <BrandMark />
+        <BrandMark slogan />
       </div>
     </div>
   </div>
