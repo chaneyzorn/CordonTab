@@ -28,6 +28,30 @@ import { PRESET_MODES, PRESET_RULES } from '../utils/constants';
 import { evaluateAndNotify } from './interception';
 
 const AGGREGATION_INTERVAL_MINUTES = 1;
+const IDLE_DETECTION_SECONDS = 60;
+const SESSIONS_STORAGE_KEY = 'activeSessions';
+
+// activeSessions lives in the service worker's memory, which Chrome reclaims
+// after ~30s idle. Mirror every mutation to chrome.storage.session so a worker
+// restart can resume sessions with their original startedAt instead of losing
+// the unflushed tail. storage.session survives worker restarts but is cleared
+// when the browser exits, which matches the session semantics exactly.
+async function persistSessions(): Promise<void> {
+  await chrome.storage.session.set({
+    [SESSIONS_STORAGE_KEY]: Array.from(state.activeSessions.values()),
+  });
+}
+
+async function restoreSessions(): Promise<void> {
+  const data = await chrome.storage.session.get(SESSIONS_STORAGE_KEY);
+  const list = data[SESSIONS_STORAGE_KEY] as ActiveSession[] | undefined;
+  if (!list) return;
+  for (const session of list) {
+    if (session && typeof session.windowId === 'number' && typeof session.startedAt === 'number') {
+      state.activeSessions.set(session.windowId, session);
+    }
+  }
+}
 
 export async function initializeDatabase(): Promise<void> {
   const settings = await getSettings();
@@ -89,6 +113,18 @@ export async function startupTracking(): Promise<void> {
     details: 'extension startup',
   });
 
+  // Resume sessions persisted before a service worker restart. Without this,
+  // the time between the worker's death and its next wake would be lost.
+  await restoreSessions().catch(console.error);
+
+  // The in-memory idle state resets to 'active' on every worker start; ask the
+  // browser for the real state so we don't time a locked or idle machine.
+  try {
+    state.idleState = await chrome.idle.queryState(IDLE_DETECTION_SECONDS);
+  } catch {
+    // Keep the default 'active' if the query fails.
+  }
+
   // Restore focused window so tab activation events can be evaluated right away
   // after an extension reload, even before a windows.onFocusChanged event fires.
   const focusedWindow = await chrome.windows.getLastFocused({ populate: false });
@@ -96,16 +132,65 @@ export async function startupTracking(): Promise<void> {
     state.focusedWindowId = focusedWindow.id;
   }
 
+  // Idle machine: close out the restored sessions and track nothing until the
+  // idle state changes back to active.
+  if (state.idleState !== 'active') {
+    for (const [winId] of state.activeSessions) {
+      await stopSessionForWindow(winId, now);
+    }
+    await reevaluateActiveTabs();
+    return;
+  }
+
+  // A restored session resumes (keeping its original startedAt) only when the
+  // tab it describes is still the active tab of its window with the same URL;
+  // anything stale is finalized and replaced with reality.
+  const resumeOrReplace = async (tab: chrome.tabs.Tab): Promise<void> => {
+    if (!tab.windowId) return;
+    const session = state.activeSessions.get(tab.windowId);
+    if (session && session.tabId === tab.id && session.url === (tab.url || '')) {
+      await debug({
+        type: 'sessionStarted',
+        timestamp: now,
+        tabId: tab.id,
+        windowId: tab.windowId,
+        url: tab.url,
+        domain: session.domain,
+        details: `resumed after worker restart at ${Math.floor((now - session.startedAt) / 1000)}s`,
+      });
+      return;
+    }
+    await startSession(tab, now);
+  };
+
   if (settings.trackBackgroundWindows) {
     const tabs = await getActiveTabsInAllWindows();
+    const seenWindowIds = new Set<number>();
     for (const tab of tabs) {
-      if (tab.windowId && !state.activeSessions.has(tab.windowId)) {
-        await startSession(tab, now);
+      if (!tab.windowId) continue;
+      seenWindowIds.add(tab.windowId);
+      await resumeOrReplace(tab);
+    }
+    // Windows that disappeared while the worker was dead.
+    for (const winId of Array.from(state.activeSessions.keys())) {
+      if (!seenWindowIds.has(winId)) {
+        await stopSessionForWindow(winId, now);
       }
     }
-  } else if (state.focusedWindowId) {
-    const tabs = await chrome.tabs.query({ active: true, windowId: state.focusedWindowId });
-    if (tabs[0]) await startSession(tabs[0], now);
+  } else {
+    for (const winId of Array.from(state.activeSessions.keys())) {
+      if (winId !== state.focusedWindowId) {
+        await stopSessionForWindow(winId, now);
+      }
+    }
+    if (state.focusedWindowId) {
+      const tabs = await chrome.tabs.query({ active: true, windowId: state.focusedWindowId });
+      if (tabs[0]) {
+        await resumeOrReplace(tabs[0]);
+      } else {
+        await stopSessionForWindow(state.focusedWindowId, now);
+      }
+    }
   }
 
   await reevaluateActiveTabs();
@@ -176,6 +261,7 @@ async function startSession(tab: chrome.tabs.Tab, now: number): Promise<void> {
     startedAt: now,
   };
   state.activeSessions.set(windowId, session);
+  await persistSessions();
 
   await debug({
     type: 'sessionStarted',
@@ -223,13 +309,19 @@ async function stopSessionForWindow(windowId: number, now: number): Promise<void
   if (!session) return;
   await finalizeSession(session, now);
   state.activeSessions.delete(windowId);
+  await persistSessions();
 }
 
 async function syncSessionForWindow(windowId: number, now: number): Promise<void> {
   const session = state.activeSessions.get(windowId);
   if (!session) return;
+  const seconds = Math.floor((now - session.startedAt) / 1000);
+  if (seconds <= 0) return;
   await finalizeSession(session, now);
-  session.startedAt = now;
+  // Keep the sub-second remainder instead of resetting to now, otherwise each
+  // minutely sync silently drops up to a second of tracked time.
+  session.startedAt += seconds * 1000;
+  await persistSessions();
   await debug({
     type: 'recordFlushed',
     timestamp: now,
