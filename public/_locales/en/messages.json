@@ -1,11 +1,15 @@
 {
   "extName": {
-    "message": "CordonTab - Screen Time & Blocker",
+    "message": "CordonTab",
     "description": "Extension name"
   },
   "extDescription": {
     "message": "Track time spent per tab and domain locally, block distracting sites by rules and modes.",
     "description": "Extension description"
+  },
+  "extSlogan": {
+    "message": "Screen Time & Blocker",
+    "description": "Product slogan"
   },
   "popupTitle": {
     "message": "Today"

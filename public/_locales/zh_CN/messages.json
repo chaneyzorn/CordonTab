@@ -1,11 +1,15 @@
 {
   "extName": {
-    "message": "CordonTab - 屏幕用时与拦截",
+    "message": "CordonTab",
     "description": "扩展名称"
   },
   "extDescription": {
     "message": "本地统计标签页与域名使用时长，按规则和模式拦截分心网站。",
     "description": "扩展描述"
+  },
+  "extSlogan": {
+    "message": "屏幕用时与拦截",
+    "description": "产品标语"
   },
   "popupTitle": {
     "message": "今日概况"
