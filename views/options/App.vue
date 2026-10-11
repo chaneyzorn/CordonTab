@@ -168,56 +168,58 @@
         />
 
         <div v-if="modes.loading.value" class="py-10 text-center text-sm text-gray-400">{{ t('loading') }}</div>
-        <div v-else class="grid gap-4 md:grid-cols-2">
+        <div v-else class="grid gap-3">
           <div
             v-for="mode in modes.modes.value"
             :key="mode.id"
-            class="relative rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition-all duration-200"
-            :class="modes.activeMode.value?.id === mode.id ? 'border-brand-200 bg-brand-50/30 ring-1 ring-brand-100' : 'hover:border-brand-100 hover:shadow-md'"
+            class="rounded-2xl border bg-white p-5 shadow-sm transition-all duration-200"
+            :class="modes.activeMode.value?.id === mode.id ? 'border-brand-200 bg-brand-50/30 ring-1 ring-brand-100' : 'border-gray-100 hover:border-brand-100 hover:shadow-md'"
           >
-            <div class="mb-3 flex items-start justify-between">
-              <div class="min-w-0">
-                <div class="font-medium text-gray-900">{{ displayName(mode.name) }}</div>
-                <div class="mt-0.5 truncate text-sm text-gray-500">{{ displayName(mode.description || '') }}</div>
+            <div class="flex items-start justify-between gap-4">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <div class="truncate text-sm font-semibold text-gray-900">{{ displayName(mode.name) }}</div>
+                  <span
+                    v-if="modes.activeMode.value?.id === mode.id"
+                    class="shrink-0 rounded-full border border-brand-200 bg-white px-2 py-0.5 text-xs font-medium text-brand-800"
+                  >
+                    {{ t('active') }}
+                  </span>
+                </div>
+                <div v-if="mode.description" class="mt-0.5 truncate text-xs text-gray-500">{{ displayName(mode.description) }}</div>
+                <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                  <span
+                    v-for="rule in getModeRules(mode.ruleIds)"
+                    :key="rule.id"
+                    class="rounded-full border border-gray-200 bg-white px-2 py-0.5 text-[10px] font-medium text-gray-600"
+                  >
+                    {{ displayName(rule.name) }}
+                  </span>
+                  <span v-if="!mode.ruleIds.length" class="text-xs text-gray-400">{{ t('noRules') }}</span>
+                </div>
               </div>
-              <span
-                v-if="modes.activeMode.value?.id === mode.id"
-                class="shrink-0 rounded-full border border-brand-200 bg-white px-2.5 py-1 text-xs font-medium text-brand-800"
-              >
-                {{ t('active') }}
-              </span>
-            </div>
-            <div class="mb-3 flex flex-wrap items-center gap-1.5">
-              <span
-                v-for="rule in getModeRules(mode.ruleIds)"
-                :key="rule.id"
-                class="rounded-full border border-gray-200 bg-white px-2 py-0.5 text-[10px] font-medium text-gray-600"
-              >
-                {{ displayName(rule.name) }}
-              </span>
-              <span v-if="!mode.ruleIds.length" class="text-[10px] text-gray-400">{{ t('noRules') }}</span>
-            </div>
-            <div class="flex gap-2">
-              <button
-                v-if="modes.activeMode.value?.id !== mode.id"
-                class="rounded-full bg-brand-400 px-3 py-1.5 text-sm font-medium text-white shadow-sm shadow-brand-400/20 transition-all hover:bg-brand-500 hover:shadow-md"
-                @click="modes.activate(mode.id)"
-              >
-                {{ t('activate') }}
-              </button>
-              <button
-                class="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
-                @click="editingMode = mode"
-              >
-                {{ t('edit') }}
-              </button>
-              <button
-                v-if="mode.type === 'custom'"
-                class="rounded-full border border-red-200 bg-white px-3 py-1.5 text-sm font-medium text-red-600 shadow-sm transition-all duration-200 hover:bg-red-50 hover:shadow"
-                @click="confirmDeleteMode(mode.id)"
-              >
-                {{ t('delete') }}
-              </button>
+              <div class="flex shrink-0 items-center gap-2">
+                <button
+                  v-if="modes.activeMode.value?.id !== mode.id"
+                  class="rounded-full bg-brand-400 px-3 py-1.5 text-xs font-medium text-white shadow-sm shadow-brand-400/20 transition-all hover:bg-brand-500 hover:shadow-md"
+                  @click="modes.activate(mode.id)"
+                >
+                  {{ t('activate') }}
+                </button>
+                <button
+                  class="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
+                  @click="editingMode = mode"
+                >
+                  {{ t('edit') }}
+                </button>
+                <button
+                  v-if="mode.type === 'custom'"
+                  class="rounded-full border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-600 shadow-sm transition-all duration-200 hover:bg-red-50 hover:shadow"
+                  @click="confirmDeleteMode(mode.id)"
+                >
+                  {{ t('delete') }}
+                </button>
+              </div>
             </div>
           </div>
         </div>
