@@ -23,6 +23,8 @@ import {
   quickRemoveDomainFromMode,
   cancelOverride,
   evaluateAndNotify,
+  handleBeforeNavigate,
+  grantDelayPass,
 } from '../background/tracker';
 import { getDomain } from '../utils/domain';
 import type {
@@ -37,6 +39,7 @@ import type {
   CancelOverrideMessage,
   CloseTabMessage,
   EvaluateTabMessage,
+  DelayPassedMessage,
   GetDebugStateMessage,
   GetDebugEventsMessage,
   SetDebugEnabledMessage,
@@ -69,6 +72,11 @@ export default defineBackground(() => {
 
   chrome.tabs.onActivated.addListener((activeInfo) => {
     handleTabActivated(activeInfo).catch(console.error);
+  });
+
+  chrome.webNavigation.onBeforeNavigate.addListener((details) => {
+    if (details.frameId !== 0 || details.tabId < 0) return;
+    handleBeforeNavigate(details.tabId, details.url).catch(console.error);
   });
 
   chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
@@ -155,6 +163,15 @@ export default defineBackground(() => {
           const url = sender.tab?.url;
           if (tabId && url) {
             await evaluateAndNotify(tabId, url, getDomain(url));
+          }
+          sendResponse({ ok: true });
+          break;
+        }
+        case 'DELAY_PASSED': {
+          const tabId = sender.tab?.id;
+          const { url } = message as DelayPassedMessage;
+          if (tabId && url) {
+            grantDelayPass(tabId, url);
           }
           sendResponse({ ok: true });
           break;

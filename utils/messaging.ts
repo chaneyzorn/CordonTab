@@ -10,6 +10,7 @@ export type MessageType =
   | 'CANCEL_OVERRIDE'
   | 'CLOSE_TAB'
   | 'EVALUATE_TAB'
+  | 'DELAY_PASSED'
   | 'BLOCK'
   | 'ALLOW'
   | 'GET_DEBUG_STATE'
@@ -33,7 +34,7 @@ export interface SwitchModeMessage extends BaseMessage {
 
 export interface OverrideMessage extends BaseMessage {
   type: 'OVERRIDE';
-  tabId: number;
+  tabId?: number;
   minutes: number;
 }
 
@@ -60,11 +61,16 @@ export interface CancelOverrideMessage extends BaseMessage {
 
 export interface CloseTabMessage extends BaseMessage {
   type: 'CLOSE_TAB';
-  tabId: number;
+  tabId?: number;
 }
 
 export interface EvaluateTabMessage extends BaseMessage {
   type: 'EVALUATE_TAB';
+}
+
+export interface DelayPassedMessage extends BaseMessage {
+  type: 'DELAY_PASSED';
+  url: string;
 }
 
 export interface BlockMessage extends BaseMessage {
@@ -75,6 +81,8 @@ export interface BlockMessage extends BaseMessage {
   limitSeconds?: number;
   modeName: string;
   reason: 'limit' | 'schedule' | 'always';
+  delaySeconds?: number;
+  allowOverride?: boolean;
 }
 
 export interface AllowMessage extends BaseMessage {
@@ -115,6 +123,7 @@ export type ExtensionMessage =
   | CancelOverrideMessage
   | CloseTabMessage
   | EvaluateTabMessage
+  | DelayPassedMessage
   | BlockMessage
   | AllowMessage
   | GetDebugStateMessage

@@ -25,7 +25,7 @@ const scheduleRule: Rule = {
   enabled: true,
   matchType: 'domain',
   pattern: 'youtube.com',
-  action: 'block',
+  action: 'overlay',
   schedule: [{ days: [1, 2, 3, 4, 5], start: '00:00', end: '23:59' }],
 };
 const scheduledAt = new Date('2026-10-07T12:00:00'); // Wednesday
@@ -39,7 +39,7 @@ const limitRule: Rule = {
   enabled: true,
   matchType: 'domain',
   pattern: 'youtube.com',
-  action: 'block',
+  action: 'overlay',
   dailyLimitSeconds: 3600,
 };
 assert(!evaluateRule(limitRule, 'https://youtube.com', 'youtube.com', 100).matched, 'under limit');

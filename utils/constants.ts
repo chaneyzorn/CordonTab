@@ -40,7 +40,7 @@ export const PRESET_RULES: Rule[] = [
     enabled: true,
     matchType: 'domain',
     pattern: 'x.com',
-    action: 'block',
+    action: 'overlay',
     schedule: [{ days: [1, 2, 3, 4, 5], start: '09:00', end: '18:00' }],
   },
   {
@@ -49,7 +49,7 @@ export const PRESET_RULES: Rule[] = [
     enabled: true,
     matchType: 'domain',
     pattern: 'youtube.com',
-    action: 'block',
+    action: 'overlay',
     schedule: [{ days: [1, 2, 3, 4, 5], start: '09:00', end: '18:00' }],
   },
   {
@@ -58,7 +58,7 @@ export const PRESET_RULES: Rule[] = [
     enabled: true,
     matchType: 'glob',
     pattern: '*://*.reddit.com/*',
-    action: 'block',
+    action: 'overlay',
   },
   {
     id: 'limit-video-60',
@@ -66,7 +66,7 @@ export const PRESET_RULES: Rule[] = [
     enabled: true,
     matchType: 'domain',
     pattern: 'youtube.com',
-    action: 'block',
+    action: 'overlay',
     dailyLimitSeconds: 60 * 60,
   },
 ];

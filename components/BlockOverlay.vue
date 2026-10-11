@@ -5,18 +5,22 @@
     <div
       class="w-full max-w-sm rounded-2xl border border-gray-100 bg-white p-8 shadow-2xl"
     >
-      <div v-if="modeName" class="mb-4 flex justify-center">
-        <span class="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 py-2 pl-2.5 pr-4 text-xl font-semibold text-brand-700">
-          <span class="flex h-6 w-6 items-center justify-center rounded-full bg-white text-brand-600 shadow-sm">
-            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </span>
+      <div class="mb-4 flex justify-center">
+        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-500">
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6M14 9v6" />
+          </svg>
+        </div>
+      </div>
+
+      <h2 class="mb-3 text-xl font-semibold text-gray-900">{{ blockTitle }}</h2>
+
+      <div v-if="modeName" class="mb-5 flex justify-center">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">
           {{ displayModeName }}
         </span>
       </div>
-
-      <h2 class="mb-6 text-2xl font-semibold text-gray-900">{{ blockTitle }}</h2>
 
       <div class="mb-6 space-y-3 rounded-2xl border border-gray-100 bg-gray-50 p-4 text-left text-sm">
         <div class="flex items-center gap-3">
@@ -28,6 +32,19 @@
           <div class="min-w-0 flex-1">
             <div class="text-[10px] text-gray-400">{{ t('labelDomain') }}</div>
             <div class="truncate font-medium text-gray-800">{{ domain }}</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-brand-500 shadow-sm">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z" />
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-[10px] text-gray-400">{{ t('labelRule') }}</div>
+            <div class="truncate font-medium text-gray-800">{{ displayRuleName }}</div>
           </div>
         </div>
 
@@ -65,7 +82,7 @@
           {{ t('blockCloseTab') }}
         </button>
 
-        <div class="space-y-2">
+        <div v-if="allowOverride" class="space-y-2">
           <div class="text-xs font-medium text-gray-500">{{ t('temporaryAllow') }}</div>
           <div class="grid grid-cols-4 gap-2">
             <button
@@ -79,6 +96,10 @@
           </div>
         </div>
       </div>
+
+      <div class="mt-5 flex justify-end">
+        <BrandMark />
+      </div>
     </div>
   </div>
 </template>
@@ -86,17 +107,22 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { formatDuration } from '../utils/time';
+import BrandMark from './BrandMark.vue';
 import type { Rule } from '../db/types';
 
-const props = defineProps<{
-  rule: Rule;
-  domain: string;
-  usedSeconds: number;
-  limitSeconds?: number;
-  modeName: string;
-  reason: 'limit' | 'schedule' | 'always';
-  overrideOptions: number[];
-}>();
+const props = withDefaults(
+  defineProps<{
+    rule: Rule;
+    domain: string;
+    usedSeconds: number;
+    limitSeconds?: number;
+    modeName: string;
+    reason: 'limit' | 'schedule' | 'always';
+    overrideOptions: number[];
+    allowOverride?: boolean;
+  }>(),
+  { allowOverride: true },
+);
 
 defineEmits<{
   close: [];
@@ -110,6 +136,10 @@ function t(key: string): string {
 // Preset mode names are i18n keys; custom mode names are user text.
 const displayModeName = computed(() => {
   return chrome.i18n.getMessage(props.modeName) || props.modeName;
+});
+
+const displayRuleName = computed(() => {
+  return chrome.i18n.getMessage(props.rule.name) || props.rule.name;
 });
 
 const blockTitle = computed(() => {

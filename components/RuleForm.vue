@@ -94,6 +94,68 @@
       </div>
     </div>
 
+    <!-- Action -->
+    <div class="field-row items-start">
+      <label class="field-label">{{ t('ruleAction') }}</label>
+      <div class="field-control space-y-2">
+        <div class="flex items-center justify-between rounded-full border border-gray-200 bg-gray-100 px-1 py-1">
+          <button
+            v-for="opt in actionOptions"
+            :key="opt.value"
+            type="button"
+            class="flex-1 rounded-full px-2 py-1.5 text-xs font-medium transition-all duration-200"
+            :class="form.action === opt.value ? 'border border-brand-200 bg-white text-brand-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+            @click="form.action = opt.value"
+          >
+            {{ t(opt.label) }}
+          </button>
+        </div>
+
+        <div v-if="form.action === 'delay'" class="rounded-xl border border-gray-200 bg-white p-3">
+          <div class="mb-1 flex items-center justify-between">
+            <span class="text-xs text-gray-400">5 – 60 {{ t('secondsShort') }}</span>
+            <span class="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">{{ form.delaySeconds }}{{ t('secondsShort') }}</span>
+          </div>
+          <input
+            v-model.number="form.delaySeconds"
+            type="range"
+            min="5"
+            max="60"
+            step="5"
+            class="range-brand h-2 w-full cursor-pointer rounded-full bg-gray-100"
+          />
+        </div>
+
+        <div v-else-if="form.action === 'redirect'">
+          <input
+            v-model="form.redirectUrl"
+            type="url"
+            class="input-base w-full"
+            placeholder="https://example.com"
+          />
+          <p class="mt-1 text-xs text-gray-400">{{ t('redirectUrlHint') }}</p>
+        </div>
+
+        <label
+          v-else-if="form.action === 'overlay' || form.action === 'block'"
+          class="flex cursor-pointer items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2"
+        >
+          <span class="text-xs font-medium text-gray-600">{{ t('ruleAllowOverride') }}</span>
+          <button
+            type="button"
+            class="relative inline-flex h-6 w-10 items-center rounded-full transition-colors duration-200"
+            :class="form.allowOverride ? 'bg-brand-400' : 'bg-gray-200'"
+            @click.prevent="form.allowOverride = !form.allowOverride"
+          >
+            <span
+              class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform duration-200"
+              :class="form.allowOverride ? 'translate-x-5' : 'translate-x-1'"
+            />
+          </button>
+        </label>
+      </div>
+    </div>
+
     <!-- Schedule -->
     <div class="field-row items-start">
       <label class="field-label">{{ t('ruleSchedule') }}</label>
@@ -246,9 +308,12 @@ const form = ref<Rule>({
   enabled: props.rule?.enabled ?? true,
   matchType: props.rule?.matchType || 'domain',
   pattern: props.rule?.pattern || '',
-  action: props.rule?.action || 'block',
+  action: props.rule?.action || 'overlay',
   dailyLimitSeconds: props.rule?.dailyLimitSeconds,
   schedule: props.rule?.schedule ? [...props.rule.schedule] : [],
+  redirectUrl: props.rule?.redirectUrl,
+  delaySeconds: props.rule?.delaySeconds ?? 10,
+  allowOverride: props.rule?.allowOverride ?? true,
 });
 
 const limitModeOptions = [
@@ -289,6 +354,14 @@ const matchTypeOptions = [
   { value: 'domain', label: 'matchDomain' },
   { value: 'glob', label: 'matchGlob' },
   { value: 'regex', label: 'matchRegex' },
+] as const;
+
+const actionOptions = [
+  { value: 'warn', label: 'actionWarn' },
+  { value: 'delay', label: 'actionDelay' },
+  { value: 'overlay', label: 'actionOverlay' },
+  { value: 'block', label: 'actionBlock' },
+  { value: 'redirect', label: 'actionRedirect' },
 ] as const;
 
 const dayKeys = ['daySunShort', 'dayMonShort', 'dayTueShort', 'dayWedShort', 'dayThuShort', 'dayFriShort', 'daySatShort'];
@@ -339,6 +412,10 @@ function submit() {
   if (originalName && rule.name === displayName(originalName)) {
     rule.name = originalName;
   }
+  // Drop fields that only apply to other actions.
+  if (rule.action !== 'redirect') delete rule.redirectUrl;
+  if (rule.action !== 'delay') delete rule.delaySeconds;
+  if (rule.action !== 'overlay' && rule.action !== 'block') delete rule.allowOverride;
   emit('save', rule);
 }
 </script>

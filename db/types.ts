@@ -20,8 +20,9 @@ export interface EventRecord {
 }
 
 export type MatchType = 'domain' | 'glob' | 'regex';
-// Only block is implemented; reserved for future actions such as redirect.
-export type RuleAction = 'block';
+// warn: passive banner; delay: countdown gate; overlay: blurred overlay;
+// block: hard redirect to the built-in blocked page; redirect: custom target.
+export type RuleAction = 'warn' | 'delay' | 'overlay' | 'block' | 'redirect';
 
 export interface TimeWindow {
   days: number[]; // 0 = Sunday, 6 = Saturday
@@ -38,6 +39,9 @@ export interface Rule {
   action: RuleAction;
   dailyLimitSeconds?: number;
   schedule?: TimeWindow[];
+  redirectUrl?: string; // redirect action; falls back to the blocked page
+  delaySeconds?: number; // delay action countdown, defaults to 10
+  allowOverride?: boolean; // overlay/block: show temporary-allow options, default true
 }
 
 export interface Mode {
@@ -80,6 +84,7 @@ export interface Settings {
   trackBackgroundWindows: boolean;
   debugEventsGeneration: number;
   presetsSeeded?: boolean;
+  actionsMigrated?: boolean;
 }
 
 export type DebugEventType =

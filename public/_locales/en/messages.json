@@ -211,6 +211,36 @@
   "actionWarn": {
     "message": "Warn"
   },
+  "actionDelay": {
+    "message": "Delay"
+  },
+  "actionOverlay": {
+    "message": "Overlay"
+  },
+  "actionRedirect": {
+    "message": "Redirect"
+  },
+  "secondsShort": {
+    "message": "s"
+  },
+  "redirectUrlHint": {
+    "message": "Leave empty to use the built-in blocked page."
+  },
+  "ruleAllowOverride": {
+    "message": "Allow temporary override"
+  },
+  "delayGateHint": {
+    "message": "Take a breath. The page opens when the countdown ends."
+  },
+  "delayGateTitle": {
+    "message": "Entering soon"
+  },
+  "blockedByMode": {
+    "message": "Active mode: "
+  },
+  "labelRule": {
+    "message": "Rule"
+  },
   "addSchedule": {
     "message": "Add window"
   },

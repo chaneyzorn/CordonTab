@@ -211,6 +211,36 @@
   "actionWarn": {
     "message": "提醒"
   },
+  "actionDelay": {
+    "message": "延迟"
+  },
+  "actionOverlay": {
+    "message": "蒙层"
+  },
+  "actionRedirect": {
+    "message": "跳转"
+  },
+  "secondsShort": {
+    "message": "秒"
+  },
+  "redirectUrlHint": {
+    "message": "留空则跳转到内置拦截页。"
+  },
+  "ruleAllowOverride": {
+    "message": "允许临时放行"
+  },
+  "delayGateHint": {
+    "message": "深呼吸，倒计时结束后自动进入。"
+  },
+  "delayGateTitle": {
+    "message": "即将进入"
+  },
+  "blockedByMode": {
+    "message": "生效模式："
+  },
+  "labelRule": {
+    "message": "规则"
+  },
   "addSchedule": {
     "message": "添加时间段"
   },

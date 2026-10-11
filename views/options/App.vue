@@ -100,7 +100,7 @@
                   <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
                     <code class="max-w-[280px] truncate rounded-md border border-gray-200 bg-gray-50 px-1.5 py-0.5 font-mono text-[11px] text-gray-700">{{ rule.pattern }}</code>
                     <span class="h-1 w-1 rounded-full bg-gray-300" />
-                    <span>{{ t('ruleAction') }}: {{ rule.action === 'block' ? t('actionBlock') : t('actionWarn') }}</span>
+                    <span>{{ t('ruleAction') }}: {{ actionLabel(rule.action) }}</span>
                     <span class="h-1 w-1 rounded-full bg-gray-300" />
                     <span>{{ t('matchType') }}: {{ matchTypeLabel(rule.matchType) }}</span>
                     <span class="h-1 w-1 rounded-full bg-gray-300" />
@@ -335,6 +335,17 @@ function matchTypeLabel(type: string): string {
     regex: 'matchRegex',
   };
   return t(map[type] || 'matchDomain');
+}
+
+function actionLabel(action: string): string {
+  const map: Record<string, string> = {
+    warn: 'actionWarn',
+    delay: 'actionDelay',
+    overlay: 'actionOverlay',
+    block: 'actionBlock',
+    redirect: 'actionRedirect',
+  };
+  return t(map[action] || 'actionOverlay');
 }
 
 function startAddRule() {

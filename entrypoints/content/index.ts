@@ -1,46 +1,84 @@
 import { defineContentScript } from 'wxt/sandbox';
 import { createApp, h, reactive } from 'vue';
 import BlockOverlay from '../../components/BlockOverlay.vue';
+import WarnBanner from '../../components/WarnBanner.vue';
 import styles from './styles.css?inline';
 import type { Rule } from '../../db/types';
 import type { BlockMessage, AllowMessage } from '../../utils/messaging';
 
 const HOST_ID = 'cordontab-overlay-host';
+const PREHIDE_ID = 'cordontab-prehide';
+const WARN_DISMISS_MS = 6000;
+// Safety net: never leave the page hidden if the background is slow or asleep.
+const PREHIDE_TIMEOUT_MS = 1200;
 
-interface OverlayState {
-  visible: boolean;
+interface InterceptionState {
+  action: 'overlay' | 'warn' | null;
   rule: Rule | null;
   domain: string;
   usedSeconds: number;
   limitSeconds?: number;
   modeName: string;
   reason: 'limit' | 'schedule' | 'always';
+  allowOverride: boolean;
 }
 
 export default defineContentScript({
   matches: ['<all_urls>'],
-  runAt: 'document_idle',
+  runAt: 'document_start',
   main(ctx) {
     // Prevent duplicate listeners when the content script is re-injected after
-    // an extension reload. Clean up any stale overlay host from a previous run.
+    // an extension reload. Clean up stale artifacts from the previous run.
     if ((window as any).__CORDONTAB_CONTENT_SCRIPT) {
       document.getElementById(HOST_ID)?.remove();
+      document.getElementById(PREHIDE_ID)?.remove();
       return;
     }
     (window as any).__CORDONTAB_CONTENT_SCRIPT = true;
 
-    const overlayState = reactive<OverlayState>({
-      visible: false,
+    // Hide the page until the background decides whether this navigation is
+    // intercepted, so blocked content never flashes on screen. Only applies to
+    // fresh loads; re-injection into an already-rendered page must not hide it.
+    let prehideStyle: HTMLStyleElement | null = null;
+    if (document.readyState === 'loading') {
+      prehideStyle = document.createElement('style');
+      prehideStyle.id = PREHIDE_ID;
+      prehideStyle.textContent = 'html { visibility: hidden !important; }';
+      (document.head || document.documentElement).appendChild(prehideStyle);
+    }
+
+    let prehideReleased = false;
+    function releasePrehide(): void {
+      prehideReleased = true;
+      prehideStyle?.remove();
+      prehideStyle = null;
+    }
+    const prehideTimer = setTimeout(releasePrehide, PREHIDE_TIMEOUT_MS);
+
+    const interception = reactive<InterceptionState>({
+      action: null,
       rule: null,
       domain: '',
       usedSeconds: 0,
       limitSeconds: undefined,
       modeName: '',
       reason: 'schedule',
+      allowOverride: true,
     });
+
+    // warn fires once per rule per page load; repeated BLOCK messages from
+    // periodic re-evaluation must not re-trigger it.
+    const shownWarnRuleIds = new Set<string>();
+    let warnDismissTimer: ReturnType<typeof setTimeout> | undefined;
 
     let app: ReturnType<typeof createApp> | null = null;
     let host: HTMLElement | null = null;
+
+    // At document_start there is no <body> yet; defer mounting until it exists.
+    function withBody(cb: () => void): void {
+      if (document.body) cb();
+      else document.addEventListener('DOMContentLoaded', cb, { once: true });
+    }
 
     function ensureApp(): void {
       if (app) return;
@@ -57,47 +95,123 @@ export default defineContentScript({
       const container = document.createElement('div');
       shadowRoot.appendChild(container);
 
-      // Mount once; BLOCK messages only mutate reactive state so the overlay
+      // Mount once; BLOCK messages only mutate reactive state so the UI
       // DOM is never destroyed and re-created (which reset hover/focus state).
       app = createApp({
         render() {
-          if (!overlayState.visible || !overlayState.rule) return null;
-          return h(BlockOverlay, {
-            rule: overlayState.rule,
-            domain: overlayState.domain,
-            usedSeconds: overlayState.usedSeconds,
-            limitSeconds: overlayState.limitSeconds,
-            modeName: overlayState.modeName,
-            reason: overlayState.reason,
-            overrideOptions: [5, 15, 30, 60],
-            onClose: () => {
-              chrome.runtime.sendMessage({ type: 'CLOSE_TAB' });
-            },
-            onOverride: (minutes: number) => {
-              chrome.runtime.sendMessage({ type: 'OVERRIDE', minutes });
-            },
-          });
+          if (!interception.action || !interception.rule) return null;
+          if (interception.action === 'overlay') {
+            return h(BlockOverlay, {
+              rule: interception.rule,
+              domain: interception.domain,
+              usedSeconds: interception.usedSeconds,
+              limitSeconds: interception.limitSeconds,
+              modeName: interception.modeName,
+              reason: interception.reason,
+              overrideOptions: [5, 15, 30, 60],
+              allowOverride: interception.allowOverride,
+              onClose: () => {
+                chrome.runtime.sendMessage({ type: 'CLOSE_TAB' });
+              },
+              onOverride: (minutes: number) => {
+                chrome.runtime.sendMessage({ type: 'OVERRIDE', minutes });
+              },
+            });
+          }
+          if (interception.action === 'warn') {
+            return h(WarnBanner, {
+              rule: interception.rule,
+              domain: interception.domain,
+              usedSeconds: interception.usedSeconds,
+              limitSeconds: interception.limitSeconds,
+              onDismiss: () => dismissWarn(),
+            });
+          }
+          return null;
         },
       });
       app.mount(container);
     }
 
-    function renderOverlay(message: BlockMessage) {
-      ensureApp();
-      overlayState.rule = message.rule;
-      overlayState.domain = message.domain;
-      overlayState.usedSeconds = message.usedSeconds;
-      overlayState.limitSeconds = message.limitSeconds;
-      overlayState.modeName = message.modeName;
-      overlayState.reason = message.reason;
-      overlayState.visible = true;
+    function fillFromMessage(message: BlockMessage): void {
+      interception.rule = message.rule;
+      interception.domain = message.domain;
+      interception.usedSeconds = message.usedSeconds;
+      interception.limitSeconds = message.limitSeconds;
+      interception.modeName = message.modeName;
+      interception.reason = message.reason;
+      interception.allowOverride = message.allowOverride !== false;
     }
 
-    function removeOverlay() {
-      overlayState.visible = false;
+    function dismissWarn(): void {
+      if (interception.action === 'warn') interception.action = null;
+      if (warnDismissTimer) {
+        clearTimeout(warnDismissTimer);
+        warnDismissTimer = undefined;
+      }
     }
 
-    function destroyOverlay() {
+    function handleBlock(message: BlockMessage): void {
+      const rule = message.rule;
+      if (!rule) {
+        releasePrehide();
+        return;
+      }
+
+      if (rule.action === 'warn') {
+        releasePrehide();
+        if (shownWarnRuleIds.has(rule.id)) return;
+        shownWarnRuleIds.add(rule.id);
+        fillFromMessage(message);
+        withBody(() => {
+          ensureApp();
+          interception.action = 'warn';
+          warnDismissTimer = setTimeout(dismissWarn, WARN_DISMISS_MS);
+        });
+        return;
+      }
+
+      if (rule.action === 'overlay') {
+        fillFromMessage(message);
+        withBody(() => {
+          ensureApp();
+          interception.action = 'overlay';
+          // Reveal the page only once the blurring overlay is in place.
+          releasePrehide();
+        });
+        return;
+      }
+
+      // block/redirect are enforced at navigation level; nothing to render.
+      releasePrehide();
+    }
+
+    function handleAllow(): void {
+      dismissWarn();
+      interception.action = null;
+      releasePrehide();
+    }
+
+    chrome.runtime.onMessage.addListener((message: BlockMessage | AllowMessage, _sender, sendResponse) => {
+      if (message.type === 'BLOCK') {
+        handleBlock(message);
+      } else if (message.type === 'ALLOW') {
+        handleAllow();
+      }
+      sendResponse({ ok: true });
+      return true;
+    });
+
+    // Ask background to evaluate this tab and send back BLOCK / ALLOW
+    chrome.runtime.sendMessage({ type: 'EVALUATE_TAB' }).catch(() => {
+      releasePrehide();
+    });
+
+    // Cleanup on content script unload
+    ctx.onInvalidated(() => {
+      clearTimeout(prehideTimer);
+      releasePrehide();
+      if (warnDismissTimer) clearTimeout(warnDismissTimer);
       if (app) {
         app.unmount();
         app = null;
@@ -106,24 +220,6 @@ export default defineContentScript({
         host.remove();
         host = null;
       }
-    }
-
-    chrome.runtime.onMessage.addListener((message: BlockMessage | AllowMessage, _sender, sendResponse) => {
-      if (message.type === 'BLOCK') {
-        renderOverlay(message);
-      } else if (message.type === 'ALLOW') {
-        removeOverlay();
-      }
-      sendResponse({ ok: true });
-      return true;
     });
-
-    // Ask background to evaluate this tab and send back BLOCK / ALLOW
-    chrome.runtime.sendMessage({ type: 'EVALUATE_TAB' }).catch(() => {
-      // Background may not be ready yet
-    });
-
-    // Cleanup on content script unload
-    ctx.onInvalidated(destroyOverlay);
   },
 });
