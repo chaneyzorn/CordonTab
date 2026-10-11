@@ -280,6 +280,18 @@
   "debugCurrentState": {
     "message": "当前跟踪状态"
   },
+  "idleStateActive": {
+    "message": "活动中"
+  },
+  "idleStateIdle": {
+    "message": "空闲 · 已暂停计时"
+  },
+  "idleStateLocked": {
+    "message": "已锁定 · 已暂停计时"
+  },
+  "debugSystemStateHint": {
+    "message": "系统状态：无操作超过 60 秒或锁定时自动暂停计时"
+  },
   "debugNoActiveSession": {
     "message": "当前没有正在跟踪的浏览会话。"
   },

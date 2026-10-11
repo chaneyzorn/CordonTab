@@ -33,11 +33,12 @@
           </span>
         </div>
         <div class="flex items-center gap-3 text-xs">
-          <span class="rounded-full border border-gray-200 bg-white px-2 py-1 font-medium text-gray-800">
-            idle:
-            <span :class="debug.state.value?.idleState === 'active' ? 'text-brand-700' : 'text-amber-700'">{{
-              debug.state.value?.idleState
-            }}</span>
+          <span
+            class="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-2 py-1 font-medium text-gray-800"
+            :title="t('debugSystemStateHint')"
+          >
+            <span class="h-1.5 w-1.5 rounded-full" :class="idleStateDotClass" />
+            {{ idleStateText }}
           </span>
           <span class="text-gray-400">
             {{ debug.state.value?.activeSessionCount || 0 }} session{{
@@ -229,7 +230,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, nextTick } from 'vue';
+import { ref, computed, watch, nextTick } from 'vue';
 import { useDebug, DEBUG_EVENT_LIMIT_OPTIONS } from '../composables/useDebug';
 import { formatDuration } from '../utils/time';
 import type { DebugEventType } from '../db/types';
@@ -248,6 +249,15 @@ function onLogScroll() {
 function t(key: string): string {
   return chrome.i18n.getMessage(key);
 }
+
+const idleStateText = computed(() => {
+  const state = debug.state.value?.idleState;
+  if (state === 'active') return t('idleStateActive');
+  if (state === 'locked') return t('idleStateLocked');
+  return t('idleStateIdle');
+});
+
+const idleStateDotClass = computed(() => (debug.state.value?.idleState === 'active' ? 'bg-brand-500' : 'bg-amber-500'));
 
 function toggleDebug() {
   const enabled = !debug.state.value?.debugEnabled;

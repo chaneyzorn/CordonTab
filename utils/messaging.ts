@@ -140,6 +140,7 @@ export interface CurrentSiteStatus {
   hasOverride: boolean;
   overrideExpiresAt?: number;
   isInternal?: boolean;
+  todaySeconds?: number;
 }
 
 export interface ExtensionStatus {

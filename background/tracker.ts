@@ -653,13 +653,16 @@ async function getCurrentSiteStatus(activeMode: import('../db/types').Mode | und
   // Always label internal / special URLs so the popup can show them.
   // getDomain() unwraps blob:/filesystem: URLs, so those resolve to their origin.
   if (isChromeInternalUrl(tab.url) || !getDomain(tab.url)) {
+    const label = getDomainLabel(tab.url) || 'other';
+    const stat = await getStat(dateString(Date.now()), label);
     return {
-      domain: getDomainLabel(tab.url) || 'other',
+      domain: label,
       url: tab.url,
       tabId: tab.id,
       isBlocked: false,
       hasOverride: false,
       isInternal: true,
+      todaySeconds: stat?.totalSeconds || 0,
     };
   }
 
@@ -669,15 +672,16 @@ async function getCurrentSiteStatus(activeMode: import('../db/types').Mode | und
   const override = activeMode ? await getActiveOverride(domain, activeMode.id) : undefined;
   const hasOverride = !!override;
 
+  const stat = await getStat(dateString(Date.now()), domain);
+  const todaySeconds = stat?.totalSeconds || 0;
+
   let blockingRule: import('../db/types').Rule | undefined;
   if (activeMode && !hasOverride) {
     const rules = await getAllRules();
     const activeRules = rules.filter((r) => activeMode.ruleIds.includes(r.id) && r.enabled);
-    const stat = await getStat(dateString(Date.now()), domain);
-    const usedSeconds = stat?.totalSeconds || 0;
     // Same matcher as the enforcement path; warn/delay are not blocking states,
     // so they must not surface as "blocked" in the popup.
-    const result = findBlockingResult(activeRules, tab.url, domain, usedSeconds);
+    const result = findBlockingResult(activeRules, tab.url, domain, todaySeconds);
     if (result?.rule && result.rule.action !== 'warn' && result.rule.action !== 'delay') {
       blockingRule = result.rule;
     }
@@ -692,6 +696,7 @@ async function getCurrentSiteStatus(activeMode: import('../db/types').Mode | und
     hasOverride,
     overrideExpiresAt: override?.expiresAt,
     isInternal: false,
+    todaySeconds,
   };
 }
 

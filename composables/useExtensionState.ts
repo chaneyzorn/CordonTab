@@ -15,6 +15,9 @@ export function useExtensionState() {
   const debugEnabled = ref(false);
   const todayStats = ref<DomainStat[]>([]);
   const error = ref<string | undefined>(undefined);
+  // The loading placeholder is only shown for the very first fetch; later
+  // refreshes swap data in place so the popup doesn't flash or collapse.
+  const initialized = ref(false);
 
   const topDomains = computed(() => {
     return todayStats.value.slice(0, 5);
@@ -22,7 +25,7 @@ export function useExtensionState() {
 
   async function refresh() {
     try {
-      loading.value = true;
+      if (!initialized.value) loading.value = true;
       error.value = undefined;
       const status = await sendMessage<ExtensionStatus>({ type: 'GET_STATUS' });
       activeMode.value = status.activeMode;
@@ -37,6 +40,7 @@ export function useExtensionState() {
       error.value = String(e);
     } finally {
       loading.value = false;
+      initialized.value = true;
     }
   }
 

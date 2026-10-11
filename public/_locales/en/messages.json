@@ -280,6 +280,18 @@
   "debugCurrentState": {
     "message": "Current tracking state"
   },
+  "idleStateActive": {
+    "message": "Active"
+  },
+  "idleStateIdle": {
+    "message": "Idle · tracking paused"
+  },
+  "idleStateLocked": {
+    "message": "Locked · tracking paused"
+  },
+  "debugSystemStateHint": {
+    "message": "System state: tracking pauses after 60s of inactivity or when the screen is locked"
+  },
   "debugNoActiveSession": {
     "message": "No active browsing session."
   },

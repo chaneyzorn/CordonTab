@@ -45,11 +45,11 @@
     </nav>
 
     <main class="bg-gray-50 px-4 pb-4 pt-4">
-      <div v-if="loading" class="py-10 text-center text-sm text-gray-400">
+      <div v-if="loading" class="flex min-h-[280px] items-center justify-center text-sm text-gray-400">
         {{ t('loading') }}
       </div>
 
-      <div v-else-if="error" class="py-4 text-sm text-red-600">
+      <div v-else-if="error" class="flex min-h-[280px] items-center justify-center px-4 text-sm text-red-600">
         {{ error }}
       </div>
 
@@ -75,49 +75,67 @@
 
           <!-- Current site -->
           <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-            <div class="mb-3 flex items-center gap-2">
-              <svg
-                class="h-4 w-4 shrink-0 text-brand-500"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                stroke-width="2"
+            <div class="mb-3 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <svg
+                  class="h-4 w-4 shrink-0 text-brand-500"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"
+                  />
+                </svg>
+                <span class="text-xs font-medium text-gray-500">{{ t('currentSite') }}</span>
+              </div>
+              <span
+                v-if="currentSite"
+                class="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium"
+                :class="siteStatusClass"
               >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"
-                />
-              </svg>
-              <span class="text-xs font-medium text-gray-500">{{ t('currentSite') }}</span>
+                <svg
+                  v-if="currentSite.isBlocked"
+                  class="h-3 w-3"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"
+                  />
+                </svg>
+                {{ siteStatusText }}
+              </span>
             </div>
 
             <div v-if="!currentSite" class="py-2 text-sm text-gray-500">
               {{ t('noActiveSite') }}
             </div>
             <div v-else>
-              <div class="mb-3 flex items-center justify-between">
-                <span class="max-w-[200px] truncate text-sm font-semibold text-gray-900">{{ displayDomain }}</span>
-                <span
-                  class="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium"
-                  :class="siteStatusClass"
-                >
-                  <svg
-                    v-if="currentSite.isBlocked"
-                    class="h-3 w-3"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    stroke-width="2.5"
+              <div class="mb-3 flex items-center justify-between gap-2">
+                <span class="max-w-[180px] truncate text-sm font-semibold text-gray-900">{{ displayDomain }}</span>
+                <div class="flex shrink-0 items-center gap-1.5 text-[10px]">
+                  <span class="text-gray-500">{{ t('debugTodayShort') }}:</span>
+                  <span
+                    class="inline-flex items-center gap-0.5 rounded-full border border-amber-200 bg-white px-1.5 py-0.5 font-mono font-semibold text-amber-800"
                   >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"
-                    />
-                  </svg>
-                  {{ siteStatusText }}
-                </span>
+                    <svg class="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
+                    </svg>
+                    {{ formatDuration(liveTodaySeconds) }}
+                  </span>
+                </div>
               </div>
 
               <!-- Internal / special page -->
@@ -243,7 +261,7 @@
             </button>
           </div>
 
-          <div v-if="statsLoading" class="py-8 text-center text-sm text-gray-400">
+          <div v-if="statsLoading && !rangeStats.length" class="py-8 text-center text-sm text-gray-400">
             {{ t('loading') }}
           </div>
           <div
@@ -252,7 +270,9 @@
           >
             <p class="text-sm text-gray-400">{{ t('noDataYet') }}</p>
           </div>
-          <div v-else class="space-y-2">
+          <!-- Keep the previous range's rows on screen while the new range
+               loads; dimming signals the refresh without collapsing layout. -->
+          <div v-else class="space-y-2 transition-opacity duration-200" :class="statsLoading ? 'opacity-40' : ''">
             <div
               v-for="(stat, idx) in rangeStats.slice(0, 5)"
               :key="stat.domain"
@@ -423,6 +443,8 @@ const {
   loading,
   activeMode,
   activeSessions,
+  activeSession,
+  activeTabId,
   debugEnabled,
   currentSite,
   error,
@@ -495,6 +517,19 @@ const displayDomain = computed(() => {
 const overrideRemaining = computed(() => {
   if (!currentSite.value?.overrideExpiresAt) return 0;
   return Math.max(0, Math.floor((currentSite.value.overrideExpiresAt - now.value) / 1000));
+});
+
+// Today total = flushed stat + the unflushed elapsed time of the live session,
+// so the number ticks every second while the popup is open.
+const liveTodaySeconds = computed(() => {
+  const site = currentSite.value;
+  if (!site) return 0;
+  let total = site.todaySeconds || 0;
+  const session = activeSession.value;
+  if (session && activeTabId.value === site.tabId) {
+    total += elapsedSince(session.startedAt);
+  }
+  return total;
 });
 
 function t(key: string, substitutions?: string[]): string {
