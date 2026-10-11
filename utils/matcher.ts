@@ -112,3 +112,21 @@ export function findBlockingRule(
 ): Rule | undefined {
   return findBlockingResult(rules, url, domain, usedSecondsToday, now)?.rule;
 }
+
+// --- Provenance probe -------------------------------------------------------
+//
+// Every popup interaction decision depends on WHERE the current state comes
+// from: a precise rule (written for a specific site) or a catch-all rule
+// (blocks everything, e.g. the '*' rule of a whitelist-style mode). Deleting
+// a precise rule is a targeted, meaningful action; deleting a catch-all would
+// un-block the whole mode and is never offered.
+//
+// The probe is a canary URL instead of a pattern-shape heuristic: glob syntax
+// like '*://*.reddit.com/*' looks like a wildcard but is precise in meaning.
+// If the rule matches an arbitrary unrelated domain, it is a catch-all.
+const CANARY_URL = 'https://cordontab-canary.invalid/';
+const CANARY_DOMAIN = 'cordontab-canary.invalid';
+
+export function isCatchAllRule(rule: Rule): boolean {
+  return matchesPattern(CANARY_URL, CANARY_DOMAIN, rule.matchType, rule.pattern);
+}

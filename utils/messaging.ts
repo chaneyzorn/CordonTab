@@ -151,7 +151,10 @@ export interface CurrentSiteStatus {
   tabId: number;
   isBlocked: boolean;
   blockingRule?: Rule;
-  allowedByRule?: boolean;
+  // Layer 2/3 status fields (see the model comment at getCurrentSiteStatus):
+  allowedByRule?: boolean; // a permanent exception (allow rule) currently exempts the site
+  allowRuleLoadBearing?: boolean; // the exception is suppressing a real intervention hit
+  blockSourceCatchAll?: boolean; // the underlying blocker is a catch-all rule
   hasOverride: boolean;
   overrideExpiresAt?: number;
   isInternal?: boolean;

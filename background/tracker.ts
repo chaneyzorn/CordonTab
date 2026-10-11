@@ -23,7 +23,7 @@ import { state } from './state';
 import type { ActiveSession } from './state';
 import { getDomain, getDomainLabel, isChromeInternalUrl } from '../utils/domain';
 import { dateString, sessionElapsedSeconds } from '../utils/time';
-import { findBlockingResult, findAllowRule } from '../utils/matcher';
+import { findBlockingResult, findAllowRule, isCatchAllRule } from '../utils/matcher';
 import { PRESET_MODES, PRESET_RULES } from '../utils/constants';
 import { evaluateAndNotify } from './interception';
 
@@ -745,6 +745,30 @@ export async function updateActionIcon(): Promise<void> {
   }
 }
 
+// Computes the popup's current-site status.
+//
+// The status model has three layers (kept in sync with the interaction matrix
+// in entrypoints/popup/App.vue):
+//
+//   Layer 1 — evaluation result for (site, active mode), a pure function:
+//       allow exception hit  -> allowed (exempted)
+//       intervention hit     -> blocked (overlay/block/redirect only;
+//                               warn/delay never surface as "blocked")
+//       no hit               -> allowed (default)
+//
+//   Layer 2 — provenance of the deciding rule: default / precise / catch-all
+//       (via isCatchAllRule's canary probe). Provenance decides which
+//       transitions are meaningful: deleting a precise rule is targeted,
+//       deleting a catch-all is never offered.
+//
+//   Layer 3 — durability, only for exception hits: permanent (allow rule) or
+//       time-boxed (override record with a countdown). A time-boxed exception
+//       is conceptually a temporary allow rule; "cancel" deletes it, "make
+//       permanent" replaces it with an allow rule.
+//
+// loadBearing marks whether a permanent exception is actually doing work:
+// true when an intervention rule would hit the site without it (whitelist
+// modes). A redundant exception behaves like the default-allowed state.
 async function getCurrentSiteStatus(activeMode: import('../db/types').Mode | undefined) {
   const focusedWindow = state.focusedWindowId;
   if (!focusedWindow) return undefined;
@@ -780,19 +804,22 @@ async function getCurrentSiteStatus(activeMode: import('../db/types').Mode | und
 
   let blockingRule: import('../db/types').Rule | undefined;
   let allowedByRule = false;
-  if (activeMode && !hasOverride) {
+  let allowRuleLoadBearing = false;
+  let blockSourceCatchAll: boolean | undefined;
+  if (activeMode) {
     const rules = await getAllRules();
     const activeRules = rules.filter((r) => r.modeId === activeMode.id && r.enabled);
-    // allow rules exempt the site from every intervention rule of the mode.
+    // Same matcher as the enforcement path; warn/delay are not blocking
+    // states, so they must not surface as "blocked" in the popup.
+    const hit = findBlockingResult(activeRules, tab.url, domain, todaySeconds)?.rule;
+    const blocker = hit && hit.action !== 'warn' && hit.action !== 'delay' ? hit : undefined;
     allowedByRule = !!findAllowRule(activeRules, tab.url, domain, todaySeconds);
-    if (!allowedByRule) {
-      // Same matcher as the enforcement path; warn/delay are not blocking states,
-      // so they must not surface as "blocked" in the popup.
-      const result = findBlockingResult(activeRules, tab.url, domain, todaySeconds);
-      if (result?.rule && result.rule.action !== 'warn' && result.rule.action !== 'delay') {
-        blockingRule = result.rule;
-      }
-    }
+    allowRuleLoadBearing = allowedByRule && !!blocker;
+    if (blocker) blockSourceCatchAll = isCatchAllRule(blocker);
+    // An override or allow exception suppresses the blocked state, but the
+    // underlying blocker is still probed above so the popup knows the
+    // provenance (precise vs catch-all) of what would otherwise apply.
+    if (!hasOverride && !allowedByRule) blockingRule = blocker;
   }
 
   return {
@@ -802,6 +829,8 @@ async function getCurrentSiteStatus(activeMode: import('../db/types').Mode | und
     isBlocked: !!blockingRule,
     blockingRule,
     allowedByRule,
+    allowRuleLoadBearing,
+    blockSourceCatchAll,
     hasOverride,
     overrideExpiresAt: override?.expiresAt,
     isInternal: false,

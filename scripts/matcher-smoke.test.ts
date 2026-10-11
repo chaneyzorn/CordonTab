@@ -1,4 +1,4 @@
-import { matchesPattern, evaluateRule, findBlockingRule, findAllowRule } from '../utils/matcher.ts';
+import { matchesPattern, evaluateRule, findBlockingRule, findAllowRule, isCatchAllRule } from '../utils/matcher.ts';
 import { getDomain, getDomainLabel, getDomainDisplayI18nKey } from '../utils/domain.ts';
 import type { Rule } from '../db/types.ts';
 
@@ -91,6 +91,16 @@ assert(
   !findAllowRule([{ ...allowRule, enabled: false }], 'https://youtube.com', 'youtube.com', 0, scheduledAt),
   'disabled allow ignored',
 );
+
+// Provenance probe (canary): precise vs catch-all
+const preciseDomain: Rule = { ...allowRule, id: 'p1', pattern: 'youtube.com' };
+const preciseGlob: Rule = { ...allowRule, id: 'p2', matchType: 'glob', pattern: '*://*.reddit.com/*' };
+const catchAllGlob: Rule = { ...allowRule, id: 'c1', matchType: 'glob', pattern: '*://*/*' };
+const catchAllRegex: Rule = { ...allowRule, id: 'c2', matchType: 'regex', pattern: '.*' };
+assert(!isCatchAllRule(preciseDomain), 'domain rule is precise');
+assert(!isCatchAllRule(preciseGlob), 'single-site glob is precise');
+assert(isCatchAllRule(catchAllGlob), 'star glob is catch-all');
+assert(isCatchAllRule(catchAllRegex), 'dot-star regex is catch-all');
 
 // Localhost / private IP port handling
 assert(getDomain('http://localhost:3000/') === 'localhost:3000', 'localhost with port');

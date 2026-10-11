@@ -386,8 +386,11 @@
   "blockThisSite": {
     "message": "Block this site"
   },
-  "removeFromMode": {
-    "message": "Remove from mode"
+  "deleteThisRule": {
+    "message": "Remove blocking rule"
+  },
+  "removeAllowRuleHint": {
+    "message": "Blocking rules will apply to this site once removed"
   },
   "cancelOverride": {
     "message": "Cancel override"
