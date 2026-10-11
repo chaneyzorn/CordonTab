@@ -93,8 +93,14 @@
               <div class="flex items-center gap-1.5">
                 <span class="text-[10px] uppercase tracking-wider text-gray-500">{{ t('debugSessionElapsed') }}:</span>
                 <span class="font-mono text-sm font-semibold text-gray-900">{{
-                  formatDuration(session.elapsedSeconds)
+                  formatDuration(liveElapsed(session))
                 }}</span>
+                <span
+                  v-if="session.suspendedAt"
+                  class="rounded-full border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[10px] font-medium normal-case tracking-normal text-gray-500"
+                >
+                  {{ t('debugPaused') }}
+                </span>
               </div>
               <div class="flex items-center gap-1.5">
                 <span class="text-[10px] uppercase tracking-wider text-gray-500">{{ t('debugTodayShort') }}:</span>
@@ -108,7 +114,7 @@
                       d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
                     />
                   </svg>
-                  {{ formatDuration(session.todaySeconds) }}
+                  {{ formatDuration(liveTodaySeconds(session)) }}
                 </span>
               </div>
             </div>
@@ -221,7 +227,7 @@
             {{ event.type }}
           </span>
           <span class="break-all text-gray-600">
-            {{ event.domain || event.url || event.details || '' }}
+            {{ [event.domain || event.url, event.details].filter(Boolean).join(' · ') }}
           </span>
         </div>
       </div>
@@ -230,15 +236,37 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, nextTick } from 'vue';
+import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
 import { useDebug, DEBUG_EVENT_LIMIT_OPTIONS } from '../composables/useDebug';
-import { formatDuration } from '../utils/time';
+import type { DebugSession } from '../composables/useDebug';
+import { formatDuration, sessionElapsedSeconds, sessionUnflushedSeconds } from '../utils/time';
 import type { DebugEventType } from '../db/types';
 
 const debug = useDebug();
 const limitOptions = DEBUG_EVENT_LIMIT_OPTIONS;
 const logRef = ref<HTMLElement | null>(null);
 const followTail = ref(true);
+
+// Ticks the "today" chips so they include the live session's unflushed
+// remainder, matching the popup's current-site total.
+const now = ref(Date.now());
+let nowTimer: ReturnType<typeof setInterval> | undefined;
+onMounted(() => {
+  nowTimer = setInterval(() => {
+    now.value = Date.now();
+  }, 1000);
+});
+onUnmounted(() => {
+  if (nowTimer) clearInterval(nowTimer);
+});
+
+function liveTodaySeconds(session: DebugSession): number {
+  return session.todaySeconds + sessionUnflushedSeconds(session, now.value);
+}
+
+function liveElapsed(session: DebugSession): number {
+  return sessionElapsedSeconds(session, now.value);
+}
 
 function onLogScroll() {
   const el = logRef.value;

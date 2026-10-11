@@ -287,6 +287,9 @@
   "idleStateActive": {
     "message": "Active"
   },
+  "debugPaused": {
+    "message": "Paused"
+  },
   "idleStateIdle": {
     "message": "Idle · tracking paused"
   },
@@ -294,7 +297,7 @@
     "message": "Locked · tracking paused"
   },
   "debugSystemStateHint": {
-    "message": "System state: tracking pauses after 60s of inactivity or when the screen is locked"
+    "message": "System state: tracking pauses after 60s of inactivity or when locked (except while media is playing); resuming within 15 minutes bridges the gap"
   },
   "debugNoActiveSession": {
     "message": "No active browsing session."

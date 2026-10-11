@@ -1,5 +1,24 @@
 import type { TimeWindow } from '../db/types';
 
+// Timing shape shared by backend sessions and the status payloads sent to
+// popup/options pages.
+export interface SessionTiming {
+  startedAt: number;
+  flushedAt: number;
+  suspendedAt?: number;
+}
+
+// Continuous viewing time from session start; frozen while suspended.
+export function sessionElapsedSeconds(s: SessionTiming, now: number): number {
+  return Math.max(0, Math.floor(((s.suspendedAt ?? now) - s.startedAt) / 1000));
+}
+
+// Time not yet flushed to the DB; add this to a stored total for a live
+// ticking display without double counting.
+export function sessionUnflushedSeconds(s: SessionTiming, now: number): number {
+  return Math.max(0, Math.floor(((s.suspendedAt ?? now) - s.flushedAt) / 1000));
+}
+
 export function dateString(timestamp?: number): string {
   const d = timestamp ? new Date(timestamp) : new Date();
   const year = d.getFullYear();

@@ -287,6 +287,9 @@
   "idleStateActive": {
     "message": "活动中"
   },
+  "debugPaused": {
+    "message": "已暂停"
+  },
   "idleStateIdle": {
     "message": "空闲 · 已暂停计时"
   },
@@ -294,7 +297,7 @@
     "message": "已锁定 · 已暂停计时"
   },
   "debugSystemStateHint": {
-    "message": "系统状态：无操作超过 60 秒或锁定时自动暂停计时"
+    "message": "系统状态：无操作超过 60 秒或锁定时暂停计时（播放媒体时除外），15 分钟内恢复则连续计时"
   },
   "debugNoActiveSession": {
     "message": "当前没有正在跟踪的浏览会话。"

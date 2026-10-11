@@ -22,13 +22,16 @@ import {
 import { state } from './state';
 import type { ActiveSession } from './state';
 import { getDomain, getDomainLabel, isChromeInternalUrl } from '../utils/domain';
-import { dateString } from '../utils/time';
+import { dateString, sessionElapsedSeconds } from '../utils/time';
 import { findBlockingResult } from '../utils/matcher';
 import { PRESET_MODES, PRESET_RULES } from '../utils/constants';
 import { evaluateAndNotify } from './interception';
 
 const AGGREGATION_INTERVAL_MINUTES = 1;
 const IDLE_DETECTION_SECONDS = 60;
+// Suspensions shorter than this are bridged on resume (the idle gap counts,
+// the session continues); longer ones are cut at the moment of suspension.
+const IDLE_BRIDGE_MS = 15 * 60 * 1000;
 const SESSIONS_STORAGE_KEY = 'activeSessions';
 const COUNTED_TABS_STORAGE_KEY = 'countedTabs';
 
@@ -49,6 +52,8 @@ async function restoreSessions(): Promise<void> {
   if (!list) return;
   for (const session of list) {
     if (session && typeof session.windowId === 'number' && typeof session.startedAt === 'number') {
+      // Sessions persisted before the flushedAt field existed.
+      session.flushedAt ??= session.startedAt;
       state.activeSessions.set(session.windowId, session);
     }
   }
@@ -154,14 +159,23 @@ export async function startupTracking(): Promise<void> {
     state.focusedWindowId = focusedWindow.id;
   }
 
-  // Idle machine: close out the restored sessions and track nothing until the
-  // idle state changes back to active.
+  // Idle machine: keep sessions alive but suspended (audible tabs exempt) so a
+  // short interruption can still be bridged when the machine wakes.
   if (state.idleState !== 'active') {
-    for (const [winId] of state.activeSessions) {
-      await stopSessionForWindow(winId, now);
+    if (await hasAudibleTab()) {
+      await debug({
+        type: 'idle',
+        timestamp: now,
+        details: `startup: ${state.idleState} ignored, audible tab playing`,
+      });
+    } else {
+      for (const session of state.activeSessions.values()) {
+        session.suspendedAt ??= now;
+      }
+      await persistSessions();
+      await reevaluateActiveTabs();
+      return;
     }
-    await reevaluateActiveTabs();
-    return;
   }
 
   // A restored session resumes (keeping its original startedAt) only when the
@@ -231,12 +245,12 @@ export async function flushAllSessions(reason: string): Promise<void> {
 }
 
 async function finalizeSession(session: ActiveSession, until: number): Promise<void> {
-  if (!session || until <= session.startedAt) return;
+  if (!session || until <= session.flushedAt) return;
   if (!session.domain) return;
-  const seconds = Math.floor((until - session.startedAt) / 1000);
+  const seconds = Math.floor((until - session.flushedAt) / 1000);
   if (seconds <= 0) return;
 
-  const date = dateString(session.startedAt);
+  const date = dateString(session.flushedAt);
   await debug({
     type: 'sessionFinalized',
     timestamp: until,
@@ -281,6 +295,7 @@ async function startSession(tab: chrome.tabs.Tab, now: number): Promise<void> {
     url: tab.url || '',
     domain,
     startedAt: now,
+    flushedAt: now,
   };
   state.activeSessions.set(windowId, session);
   await persistSessions();
@@ -327,23 +342,36 @@ async function startSession(tab: chrome.tabs.Tab, now: number): Promise<void> {
   evaluateAndNotify(tab.id, tab.url, realDomain);
 }
 
+// A playing media tab means someone is still consuming content; treat the
+// machine as in use even when there is no keyboard/mouse input.
+async function hasAudibleTab(): Promise<boolean> {
+  try {
+    const tabs = await chrome.tabs.query({ audible: true });
+    return tabs.length > 0;
+  } catch {
+    return false;
+  }
+}
+
 async function stopSessionForWindow(windowId: number, now: number): Promise<void> {
   const session = state.activeSessions.get(windowId);
   if (!session) return;
-  await finalizeSession(session, now);
+  // A suspended session is finalized at the moment it was suspended, so the
+  // idle tail never leaks into the stats.
+  await finalizeSession(session, session.suspendedAt ?? now);
   state.activeSessions.delete(windowId);
   await persistSessions();
 }
 
 async function syncSessionForWindow(windowId: number, now: number): Promise<void> {
   const session = state.activeSessions.get(windowId);
-  if (!session) return;
-  const seconds = Math.floor((now - session.startedAt) / 1000);
+  if (!session || session.suspendedAt) return;
+  const seconds = Math.floor((now - session.flushedAt) / 1000);
   if (seconds <= 0) return;
   await finalizeSession(session, now);
-  // Keep the sub-second remainder instead of resetting to now, otherwise each
-  // minutely sync silently drops up to a second of tracked time.
-  session.startedAt += seconds * 1000;
+  // Advance only the accounting cursor, keeping the sub-second remainder;
+  // startedAt stays put so the displayed session elapsed runs continuously.
+  session.flushedAt += seconds * 1000;
   await persistSessions();
   await debug({
     type: 'recordFlushed',
@@ -352,7 +380,7 @@ async function syncSessionForWindow(windowId: number, now: number): Promise<void
     windowId: session.windowId,
     url: session.url,
     domain: session.domain,
-    details: 'alarm sync, session resumed',
+    details: `alarm sync, flushed ${seconds}s`,
   });
 }
 
@@ -577,7 +605,9 @@ async function buildSessionList(today: string) {
       url: session.url,
       domain: session.domain,
       startedAt: session.startedAt,
-      elapsedSeconds: Math.floor((now - session.startedAt) / 1000),
+      flushedAt: session.flushedAt,
+      suspendedAt: session.suspendedAt,
+      elapsedSeconds: sessionElapsedSeconds(session, now),
       todaySeconds: currentStat?.totalSeconds || 0,
       isFocused: session.windowId === state.focusedWindowId,
     });
@@ -614,7 +644,9 @@ export async function getCurrentStatus() {
           url: focusedSession.url,
           domain: focusedSession.domain,
           startedAt: focusedSession.startedAt,
-          elapsedSeconds: Math.floor((Date.now() - focusedSession.startedAt) / 1000),
+          flushedAt: focusedSession.flushedAt,
+          suspendedAt: focusedSession.suspendedAt,
+          elapsedSeconds: sessionElapsedSeconds(focusedSession, Date.now()),
           todaySeconds: focusedStat?.totalSeconds || 0,
         }
       : undefined,
@@ -813,12 +845,56 @@ export async function handleIdleStateChanged(newState: chrome.idle.IdleState): P
   });
 
   if (newState !== 'active') {
-    for (const [winId] of state.activeSessions) {
-      await stopSessionForWindow(winId, now);
+    if (await hasAudibleTab()) {
+      await debug({
+        type: 'idle',
+        timestamp: now,
+        details: `${newState} ignored, audible tab playing`,
+      });
+    } else {
+      // Suspend instead of finalizing: the session survives a short idle so it
+      // can be bridged on resume.
+      for (const session of state.activeSessions.values()) {
+        session.suspendedAt ??= now;
+      }
+      await persistSessions();
     }
     await reevaluateActiveTabs();
     return;
   }
+
+  // Back to active: bridge short suspensions (idle gap keeps counting), cut
+  // long ones at the moment of suspension.
+  let changed = false;
+  for (const [winId, session] of Array.from(state.activeSessions)) {
+    if (!session.suspendedAt) continue;
+    const suspendedSeconds = Math.floor((now - session.suspendedAt) / 1000);
+    if (now - session.suspendedAt <= IDLE_BRIDGE_MS) {
+      session.suspendedAt = undefined;
+      changed = true;
+      await debug({
+        type: 'sessionStarted',
+        timestamp: now,
+        tabId: session.tabId,
+        windowId: winId,
+        url: session.url,
+        domain: session.domain,
+        details: `suspension bridged (${suspendedSeconds}s idle counted)`,
+      });
+    } else {
+      await stopSessionForWindow(winId, now);
+      await debug({
+        type: 'sessionFinalized',
+        timestamp: now,
+        tabId: session.tabId,
+        windowId: winId,
+        url: session.url,
+        domain: session.domain,
+        details: `suspension cut after ${suspendedSeconds}s idle`,
+      });
+    }
+  }
+  if (changed) await persistSessions();
 
   const settings = await getSettings();
   if (settings.trackBackgroundWindows) {
@@ -830,7 +906,9 @@ export async function handleIdleStateChanged(newState: chrome.idle.IdleState): P
     }
   } else if (state.focusedWindowId) {
     const tab = await getFocusedActiveTab();
-    if (tab) await startSession(tab, now);
+    if (tab && !state.activeSessions.has(state.focusedWindowId)) {
+      await startSession(tab, now);
+    }
   }
 
   await reevaluateActiveTabs();

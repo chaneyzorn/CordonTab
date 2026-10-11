@@ -8,6 +8,8 @@ export interface DebugSession {
   url: string;
   domain: string;
   startedAt: number;
+  flushedAt: number;
+  suspendedAt?: number;
   elapsedSeconds: number;
   todaySeconds: number;
   isFocused: boolean;

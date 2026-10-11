@@ -3,7 +3,14 @@ export interface ActiveSession {
   windowId: number;
   url: string;
   domain: string;
+  // When the user started watching; never moves, so "current session elapsed"
+  // stays continuous across minutely syncs.
   startedAt: number;
+  // Accounting cursor: seconds up to this point have been flushed to the DB.
+  flushedAt: number;
+  // Set while the machine is idle/locked: timing is paused but the session
+  // stays alive so a short interruption can be bridged on resume.
+  suspendedAt?: number;
 }
 
 export interface BackgroundState {

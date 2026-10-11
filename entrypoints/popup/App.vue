@@ -395,8 +395,14 @@
                   <div class="flex items-center gap-1.5">
                     <span class="text-gray-500">{{ t('debugSessionElapsed') }}:</span>
                     <span class="font-mono font-semibold text-gray-900">{{
-                      formatDuration(elapsedSince(session.startedAt))
+                      formatDuration(sessionElapsedSeconds(session, now))
                     }}</span>
+                    <span
+                      v-if="session.suspendedAt"
+                      class="rounded-full border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[9px] font-medium text-gray-500"
+                    >
+                      {{ t('debugPaused') }}
+                    </span>
                   </div>
                   <div class="flex items-center gap-1.5">
                     <span class="text-gray-500">{{ t('debugTodayShort') }}:</span>
@@ -410,7 +416,7 @@
                           d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
                         />
                       </svg>
-                      {{ formatDuration(session.todaySeconds) }}
+                      {{ formatDuration(session.todaySeconds + sessionUnflushedSeconds(session, now)) }}
                     </span>
                   </div>
                 </div>
@@ -444,6 +450,7 @@ import { useStats } from '../../composables/useStats';
 import { PRESET_MODES } from '../../utils/constants';
 import { sendMessage } from '../../utils/messaging';
 import { getDomainDisplayI18nKey } from '../../utils/domain';
+import { sessionElapsedSeconds, sessionUnflushedSeconds } from '../../utils/time';
 
 const {
   loading,
@@ -477,10 +484,6 @@ onMounted(() => {
 onUnmounted(() => {
   if (nowInterval) clearInterval(nowInterval);
 });
-
-function elapsedSince(startedAt: number): number {
-  return Math.floor((now.value - startedAt) / 1000);
-}
 
 const activeTab = ref<'now' | 'stats' | 'debug'>('now');
 const statsRanges = ['today', 'week', 'month'] as const;
@@ -525,15 +528,16 @@ const overrideRemaining = computed(() => {
   return Math.max(0, Math.floor((currentSite.value.overrideExpiresAt - now.value) / 1000));
 });
 
-// Today total = flushed stat + the unflushed elapsed time of the live session,
-// so the number ticks every second while the popup is open.
+// Today total = flushed stat + the unflushed remainder of the live session
+// (counted from the accounting cursor, not the session start, so flushed time
+// is never double counted), ticking every second while the popup is open.
 const liveTodaySeconds = computed(() => {
   const site = currentSite.value;
   if (!site) return 0;
   let total = site.todaySeconds || 0;
   const session = activeSession.value;
   if (session && activeTabId.value === site.tabId) {
-    total += elapsedSince(session.startedAt);
+    total += sessionUnflushedSeconds(session, now.value);
   }
   return total;
 });

@@ -43,10 +43,20 @@ import type {
 } from '../utils/messaging';
 
 export default defineBackground(() => {
-  initializeDatabase()
+  // Event and message handlers must not touch session state until startup has
+  // restored the persisted tables; otherwise a handler that fires during the
+  // startup window would see empty maps and overwrite them.
+  const ready: Promise<void> = initializeDatabase()
     .then(() => startupTracking())
     .then(() => reinjectContentScripts())
     .catch(console.error);
+
+  function afterReady<T extends unknown[]>(fn: (...args: T) => Promise<void>): (...args: T) => void {
+    return (...args: T) => {
+      ready.then(() => fn(...args)).catch(console.error);
+    };
+  }
+
   setupAlarms();
 
   async function reinjectContentScripts(): Promise<void> {
@@ -65,34 +75,22 @@ export default defineBackground(() => {
     }
   }
 
-  chrome.tabs.onActivated.addListener((activeInfo) => {
-    handleTabActivated(activeInfo).catch(console.error);
-  });
+  chrome.tabs.onActivated.addListener(afterReady(handleTabActivated));
 
   chrome.webNavigation.onBeforeNavigate.addListener((details) => {
     if (details.frameId !== 0 || details.tabId < 0) return;
     handleBeforeNavigate(details.tabId, details.url).catch(console.error);
   });
 
-  chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-    handleTabUpdated(tabId, changeInfo, tab).catch(console.error);
-  });
+  chrome.tabs.onUpdated.addListener(afterReady(handleTabUpdated));
 
-  chrome.windows.onFocusChanged.addListener((windowId) => {
-    handleWindowFocusChanged(windowId).catch(console.error);
-  });
+  chrome.windows.onFocusChanged.addListener(afterReady(handleWindowFocusChanged));
 
-  chrome.tabs.onRemoved.addListener((tabId, removeInfo) => {
-    handleTabRemoved(tabId, removeInfo).catch(console.error);
-  });
+  chrome.tabs.onRemoved.addListener(afterReady(handleTabRemoved));
 
-  chrome.idle.onStateChanged.addListener((newState) => {
-    handleIdleStateChanged(newState).catch(console.error);
-  });
+  chrome.idle.onStateChanged.addListener(afterReady(handleIdleStateChanged));
 
-  chrome.alarms.onAlarm.addListener((alarm) => {
-    handleAlarm(alarm).catch(console.error);
-  });
+  chrome.alarms.onAlarm.addListener(afterReady(handleAlarm));
 
   chrome.runtime.onSuspend.addListener(() => {
     flushAllSessions('suspend').catch(console.error);
@@ -100,6 +98,7 @@ export default defineBackground(() => {
 
   chrome.runtime.onMessage.addListener((message: ExtensionMessage, sender, sendResponse) => {
     (async () => {
+      await ready;
       switch (message.type) {
         case 'GET_STATUS': {
           const status = await getCurrentStatus();
