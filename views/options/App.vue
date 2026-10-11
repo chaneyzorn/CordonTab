@@ -14,7 +14,7 @@
               <h1 class="text-xl font-semibold text-gray-900">
                 {{ t('optionsTitle') }}
               </h1>
-              <p class="text-xs text-gray-500">CordonTab</p>
+              <p class="text-xs text-gray-500">{{ t('extSlogan') }}</p>
             </div>
           </div>
 
