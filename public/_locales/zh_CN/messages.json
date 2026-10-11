@@ -242,6 +242,9 @@
   "description": {
     "message": "描述"
   },
+  "addDescription": {
+    "message": "添加描述"
+  },
   "noRules": {
     "message": "还没有规则"
   },

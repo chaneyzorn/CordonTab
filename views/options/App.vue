@@ -66,7 +66,25 @@
               </button>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2">
-                  <h2 class="truncate text-lg font-semibold text-gray-900">{{ displayName(selectedMode.name) }}</h2>
+                  <input
+                    v-if="editingField === 'name'"
+                    v-model="editValue"
+                    type="text"
+                    class="-mx-1.5 min-w-0 flex-1 rounded-lg border border-brand-200 bg-white px-1.5 py-0.5 text-lg font-semibold text-gray-900 outline-none ring-2 ring-brand-500/10"
+                    @blur="commitInlineEdit"
+                    @keyup.enter="commitInlineEdit"
+                    @keyup.esc="cancelInlineEdit"
+                    ref="inlineInput"
+                  />
+                  <h2
+                    v-else
+                    class="truncate rounded-lg px-1.5 text-lg font-semibold text-gray-900 transition-colors"
+                    :class="canEditMode ? '-mx-1.5 cursor-text hover:bg-gray-100' : ''"
+                    :title="canEditMode ? t('edit') : undefined"
+                    @click="startInlineEdit('name')"
+                  >
+                    {{ displayName(selectedMode.name) }}
+                  </h2>
                   <span
                     v-if="modes.activeMode.value?.id === selectedMode.id"
                     class="shrink-0 rounded-full border border-brand-200 bg-white px-2 py-0.5 text-xs font-medium text-brand-800"
@@ -74,25 +92,37 @@
                     {{ t('active') }}
                   </span>
                 </div>
-                <p v-if="selectedMode.description" class="mt-0.5 truncate text-xs text-gray-500">
-                  {{ displayName(selectedMode.description) }}
+                <input
+                  v-if="editingField === 'description'"
+                  v-model="editValue"
+                  type="text"
+                  class="-mx-1.5 mt-0.5 w-full rounded-lg border border-brand-200 bg-white px-1.5 py-0.5 text-xs text-gray-500 outline-none ring-2 ring-brand-500/10"
+                  :placeholder="t('description')"
+                  @blur="commitInlineEdit"
+                  @keyup.enter="commitInlineEdit"
+                  @keyup.esc="cancelInlineEdit"
+                  ref="inlineInput"
+                />
+                <p
+                  v-else
+                  class="mt-0.5 truncate rounded-lg px-1.5 text-xs transition-colors"
+                  :class="[
+                    canEditMode ? '-mx-1.5 cursor-text hover:bg-gray-100' : '',
+                    selectedMode.description ? 'text-gray-500' : 'italic text-gray-300',
+                  ]"
+                  :title="canEditMode ? t('edit') : undefined"
+                  @click="startInlineEdit('description')"
+                >
+                  {{
+                    selectedMode.description
+                      ? displayName(selectedMode.description)
+                      : canEditMode
+                        ? t('addDescription')
+                        : ''
+                  }}
                 </p>
               </div>
-              <button
-                class="shrink-0 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
-                @click="editingMode = selectedMode"
-              >
-                {{ t('edit') }}
-              </button>
             </div>
-
-            <ModeForm
-              v-if="editingMode"
-              :mode="editingMode"
-              class="mb-6"
-              @save="saveMode"
-              @cancel="editingMode = undefined"
-            />
 
             <div v-for="group in ruleGroups" :key="group.key" class="mb-8 last:mb-0">
               <div class="mb-3 flex items-center justify-between">
@@ -398,7 +428,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue';
 import { useRules } from '../../composables/useRules';
 import { useModes } from '../../composables/useModes';
 import { useStats } from '../../composables/useStats';
@@ -440,6 +470,38 @@ const tabs = computed(() => [
 
 const selectedMode = computed(() => modes.modes.value.find((m) => m.id === selectedModeId.value));
 
+// Inline editing of the mode detail header (name / description). Preset mode
+// names are i18n keys, so presets stay read-only.
+const canEditMode = computed(() => selectedMode.value?.type === 'custom');
+const editingField = ref<'name' | 'description' | undefined>(undefined);
+const editValue = ref('');
+const inlineInput = ref<HTMLInputElement | null>(null);
+
+function startInlineEdit(field: 'name' | 'description') {
+  if (!canEditMode.value || !selectedMode.value) return;
+  editingField.value = field;
+  editValue.value = field === 'name' ? selectedMode.value.name : (selectedMode.value.description ?? '');
+  nextTick(() => {
+    inlineInput.value?.focus();
+    inlineInput.value?.select();
+  });
+}
+
+async function commitInlineEdit() {
+  const field = editingField.value;
+  const mode = selectedMode.value;
+  editingField.value = undefined;
+  if (!field || !mode) return;
+  const value = editValue.value.trim();
+  if (field === 'name' && !value) return; // name is required
+  if (value === (field === 'name' ? mode.name : (mode.description ?? ''))) return;
+  await modes.save({ ...mode, [field]: value });
+}
+
+function cancelInlineEdit() {
+  editingField.value = undefined;
+}
+
 const otherModes = computed(() => modes.modes.value.filter((m) => m.id !== selectedModeId.value));
 
 const ruleGroups = computed(() => {
@@ -471,12 +533,14 @@ function modeRuleCounts(modeId: string): { block: number; allow: number } {
 function openModeDetail(modeId: string) {
   selectedModeId.value = modeId;
   cancelRuleEdit();
+  cancelInlineEdit();
   editingMode.value = undefined;
 }
 
 function closeModeDetail() {
   selectedModeId.value = undefined;
   cancelRuleEdit();
+  cancelInlineEdit();
   editingMode.value = undefined;
   copyMenuRuleId.value = undefined;
 }

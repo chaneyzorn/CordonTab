@@ -242,6 +242,9 @@
   "description": {
     "message": "Description"
   },
+  "addDescription": {
+    "message": "Add description"
+  },
   "noRules": {
     "message": "No rules yet"
   },
