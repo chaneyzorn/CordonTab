@@ -50,206 +50,289 @@
           />
         </section>
 
-        <!-- Rules -->
-        <section v-if="activeTab === 'rules'" class="animate-fade-in">
-          <div class="mb-6 flex items-center justify-between">
-            <h2 class="text-lg font-semibold text-gray-900">{{ t('sectionRules') }}</h2>
-            <button
-              class="inline-flex items-center gap-1.5 rounded-full bg-brand-400 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-brand-400/20 transition-all duration-200 hover:bg-brand-500 hover:shadow-md hover:shadow-brand-500/25"
-              @click="startAddRule"
-            >
-              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-              </svg>
-              {{ t('addRule') }}
-            </button>
-          </div>
+        <!-- Modes -->
+        <section v-if="activeTab === 'modes'" class="animate-fade-in">
+          <!-- Mode detail: rules grouped by action -->
+          <template v-if="selectedMode">
+            <div class="mb-6 flex items-center gap-3">
+              <button
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700"
+                :title="t('backToModes')"
+                @click="closeModeDetail"
+              >
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <h2 class="truncate text-lg font-semibold text-gray-900">{{ displayName(selectedMode.name) }}</h2>
+                  <span
+                    v-if="modes.activeMode.value?.id === selectedMode.id"
+                    class="shrink-0 rounded-full border border-brand-200 bg-white px-2 py-0.5 text-xs font-medium text-brand-800"
+                  >
+                    {{ t('active') }}
+                  </span>
+                </div>
+                <p v-if="selectedMode.description" class="mt-0.5 truncate text-xs text-gray-500">
+                  {{ displayName(selectedMode.description) }}
+                </p>
+              </div>
+              <button
+                class="shrink-0 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
+                @click="editingMode = selectedMode"
+              >
+                {{ t('edit') }}
+              </button>
+            </div>
 
-          <RuleForm v-if="isAddingRule" inline class="mb-3" @save="saveRule" @cancel="cancelRuleEdit" />
+            <ModeForm
+              v-if="editingMode"
+              :mode="editingMode"
+              class="mb-6"
+              @save="saveMode"
+              @cancel="editingMode = undefined"
+            />
 
-          <div v-if="rules.loading.value" class="py-10 text-center text-sm text-gray-400">
-            {{ t('loading') }}
-          </div>
-          <div v-else class="grid gap-3">
-            <div
-              v-for="rule in rules.rules.value"
-              :key="rule.id"
-              :class="
-                editingRule?.id === rule.id
-                  ? ''
-                  : 'group rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition-all duration-200 hover:border-brand-100 hover:shadow-md'
-              "
-            >
+            <div v-for="group in ruleGroups" :key="group.key" class="mb-8 last:mb-0">
+              <div class="mb-3 flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-semibold text-gray-900">
+                    {{ group.title }}
+                    <span class="ml-1 text-xs font-normal text-gray-400">{{ group.rules.length }}</span>
+                  </h3>
+                  <p v-if="group.hint" class="mt-0.5 text-xs text-gray-400">{{ group.hint }}</p>
+                </div>
+                <button
+                  class="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
+                  @click="startAddRule(group.key)"
+                >
+                  <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                  </svg>
+                  {{ t('addRule') }}
+                </button>
+              </div>
+
               <RuleForm
-                v-if="editingRule?.id === rule.id"
+                v-if="addingRuleGroup === group.key"
                 inline
-                :rule="rule"
+                class="mb-3"
+                :mode-id="selectedMode.id"
+                :action-group="group.key"
                 @save="saveRule"
                 @cancel="cancelRuleEdit"
               />
-              <template v-else>
+
+              <div
+                v-if="!group.rules.length && addingRuleGroup !== group.key"
+                class="rounded-2xl border border-dashed border-gray-200 bg-gray-50/50 py-6 text-center text-sm text-gray-400"
+              >
+                {{ t('noRules') }}
+              </div>
+
+              <div class="grid gap-3">
+                <div
+                  v-for="rule in group.rules"
+                  :key="rule.id"
+                  :class="
+                    editingRule?.id === rule.id
+                      ? ''
+                      : 'group rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition-all duration-200 hover:border-brand-100 hover:shadow-md'
+                  "
+                >
+                  <RuleForm
+                    v-if="editingRule?.id === rule.id"
+                    inline
+                    :rule="rule"
+                    :mode-id="selectedMode.id"
+                    :action-group="group.key"
+                    @save="saveRule"
+                    @cancel="cancelRuleEdit"
+                  />
+                  <template v-else>
+                    <div class="flex items-start justify-between gap-4">
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                          <div class="h-2 w-2 rounded-full" :class="rule.enabled ? 'bg-brand-400' : 'bg-gray-300'" />
+                          <div class="truncate text-sm font-semibold text-gray-900">
+                            {{ displayName(rule.name) }}
+                          </div>
+                          <span
+                            class="rounded-full border px-2 py-0.5 text-xs font-medium"
+                            :class="
+                              rule.enabled
+                                ? 'border-brand-200 bg-brand-50 text-brand-800'
+                                : 'border-gray-200 bg-gray-50 text-gray-500'
+                            "
+                          >
+                            {{ rule.enabled ? t('ruleEnabled') : t('ruleDisabled') }}
+                          </span>
+                        </div>
+                        <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
+                          <code
+                            class="max-w-[280px] truncate rounded-md border border-gray-200 bg-gray-50 px-1.5 py-0.5 font-mono text-[11px] text-gray-700"
+                            >{{ rule.pattern }}</code
+                          >
+                          <span class="h-1 w-1 rounded-full bg-gray-300" />
+                          <span>{{ t('ruleAction') }}: {{ actionLabel(rule.action) }}</span>
+                          <span class="h-1 w-1 rounded-full bg-gray-300" />
+                          <span>{{ t('matchType') }}: {{ matchTypeLabel(rule.matchType) }}</span>
+                          <span class="h-1 w-1 rounded-full bg-gray-300" />
+                          <span>
+                            {{ t('ruleLimitShort') }}:
+                            <span :class="rule.dailyLimitSeconds ? 'font-medium text-amber-700' : ''">{{
+                              rule.dailyLimitSeconds
+                                ? formatDuration(rule.dailyLimitSeconds)
+                                : t(group.key === 'allow' ? 'limitAlwaysAllow' : 'limitAlwaysBlock')
+                            }}</span>
+                          </span>
+                        </div>
+                      </div>
+                      <div class="relative flex shrink-0 items-center gap-2">
+                        <div class="relative">
+                          <button
+                            v-if="otherModes.length"
+                            class="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
+                            @click.stop="copyMenuRuleId = copyMenuRuleId === rule.id ? undefined : rule.id"
+                          >
+                            {{ t('copyToMode') }}
+                          </button>
+                          <div
+                            v-if="copyMenuRuleId === rule.id"
+                            class="absolute right-0 top-full z-10 mt-1.5 min-w-[140px] overflow-hidden rounded-xl border border-gray-100 bg-white py-1 shadow-lg"
+                          >
+                            <button
+                              v-for="mode in otherModes"
+                              :key="mode.id"
+                              class="block w-full px-3.5 py-2 text-left text-xs font-medium text-gray-600 transition-colors hover:bg-brand-50 hover:text-brand-700"
+                              @click="copyRuleToMode(rule, mode.id)"
+                            >
+                              {{ displayName(mode.name) }}
+                            </button>
+                          </div>
+                        </div>
+                        <button
+                          class="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
+                          @click="startEditRule(rule)"
+                        >
+                          {{ t('edit') }}
+                        </button>
+                        <button
+                          class="rounded-full border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-600 shadow-sm transition-all duration-200 hover:bg-red-50 hover:shadow"
+                          @click="confirmDeleteRule(rule.id)"
+                        >
+                          {{ t('delete') }}
+                        </button>
+                      </div>
+                    </div>
+                  </template>
+                </div>
+              </div>
+            </div>
+          </template>
+
+          <!-- Mode list -->
+          <template v-else>
+            <div class="mb-6 flex items-center justify-between">
+              <h2 class="text-lg font-semibold text-gray-900">{{ t('sectionModes') }}</h2>
+              <button
+                class="inline-flex items-center gap-1.5 rounded-full bg-brand-400 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-brand-400/20 transition-all duration-200 hover:bg-brand-500 hover:shadow-md hover:shadow-brand-500/25"
+                @click="startAddMode"
+              >
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                {{ t('addMode') }}
+              </button>
+            </div>
+
+            <ModeForm
+              v-if="editingMode"
+              :mode="editingMode"
+              class="mb-6"
+              @save="saveMode"
+              @cancel="editingMode = undefined"
+            />
+
+            <div v-if="modes.loading.value" class="py-10 text-center text-sm text-gray-400">
+              {{ t('loading') }}
+            </div>
+            <div v-else class="grid gap-3">
+              <div
+                v-for="mode in modes.modes.value"
+                :key="mode.id"
+                class="group cursor-pointer rounded-2xl border bg-white p-5 shadow-sm transition-all duration-200"
+                :class="
+                  modes.activeMode.value?.id === mode.id
+                    ? 'border-brand-200 bg-brand-50/30 ring-1 ring-brand-100'
+                    : 'border-gray-100 hover:border-brand-100 hover:shadow-md'
+                "
+                @click="openModeDetail(mode.id)"
+              >
                 <div class="flex items-start justify-between gap-4">
                   <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-2">
-                      <div class="h-2 w-2 rounded-full" :class="rule.enabled ? 'bg-brand-400' : 'bg-gray-300'" />
                       <div class="truncate text-sm font-semibold text-gray-900">
-                        {{ displayName(rule.name) }}
+                        {{ displayName(mode.name) }}
                       </div>
                       <span
-                        class="rounded-full border px-2 py-0.5 text-xs font-medium"
-                        :class="
-                          rule.enabled
-                            ? 'border-brand-200 bg-brand-50 text-brand-800'
-                            : 'border-gray-200 bg-gray-50 text-gray-500'
-                        "
+                        v-if="modes.activeMode.value?.id === mode.id"
+                        class="shrink-0 rounded-full border border-brand-200 bg-white px-2 py-0.5 text-xs font-medium text-brand-800"
                       >
-                        {{ rule.enabled ? t('ruleEnabled') : t('ruleDisabled') }}
+                        {{ t('active') }}
                       </span>
                     </div>
-                    <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
-                      <code
-                        class="max-w-[280px] truncate rounded-md border border-gray-200 bg-gray-50 px-1.5 py-0.5 font-mono text-[11px] text-gray-700"
-                        >{{ rule.pattern }}</code
+                    <div v-if="mode.description" class="mt-0.5 truncate text-xs text-gray-500">
+                      {{ displayName(mode.description) }}
+                    </div>
+                    <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                      <span
+                        class="rounded-full border border-gray-200 bg-white px-2 py-0.5 text-[10px] font-medium text-gray-600"
                       >
-                      <span class="h-1 w-1 rounded-full bg-gray-300" />
-                      <span>{{ t('ruleAction') }}: {{ actionLabel(rule.action) }}</span>
-                      <span class="h-1 w-1 rounded-full bg-gray-300" />
-                      <span>{{ t('matchType') }}: {{ matchTypeLabel(rule.matchType) }}</span>
-                      <span class="h-1 w-1 rounded-full bg-gray-300" />
-                      <span>
-                        {{ t('ruleLimitShort') }}:
-                        <span :class="rule.dailyLimitSeconds ? 'font-medium text-amber-700' : ''">{{
-                          rule.dailyLimitSeconds ? formatDuration(rule.dailyLimitSeconds) : t('limitAlwaysBlock')
-                        }}</span>
+                        {{
+                          t('modeRuleSummary', [
+                            String(modeRuleCounts(mode.id).block),
+                            String(modeRuleCounts(mode.id).allow),
+                          ])
+                        }}
                       </span>
                     </div>
                   </div>
-                  <div class="flex shrink-0 items-center gap-2">
+                  <div class="flex shrink-0 items-center gap-2" @click.stop>
+                    <button
+                      v-if="modes.activeMode.value?.id !== mode.id"
+                      class="rounded-full bg-brand-400 px-3 py-1.5 text-xs font-medium text-white shadow-sm shadow-brand-400/20 transition-all hover:bg-brand-500 hover:shadow-md"
+                      @click="modes.activate(mode.id)"
+                    >
+                      {{ t('activate') }}
+                    </button>
                     <button
                       class="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
-                      @click="startEditRule(rule)"
+                      @click="editingMode = mode"
                     >
                       {{ t('edit') }}
                     </button>
                     <button
+                      v-if="mode.type === 'custom'"
                       class="rounded-full border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-600 shadow-sm transition-all duration-200 hover:bg-red-50 hover:shadow"
-                      @click="confirmDeleteRule(rule.id)"
+                      @click="confirmDeleteMode(mode.id)"
                     >
                       {{ t('delete') }}
                     </button>
-                  </div>
-                </div>
-                <div
-                  v-if="getRuleModes(rule.id).length"
-                  class="mt-3 flex flex-wrap items-center gap-1.5 border-t border-gray-100 pt-3"
-                >
-                  <span class="text-xs text-gray-400">{{ t('usedInModes') }}:</span>
-                  <span
-                    v-for="mode in getRuleModes(rule.id)"
-                    :key="mode.id"
-                    class="rounded-full border border-brand-200 bg-white px-2 py-0.5 text-xs font-medium text-brand-800"
-                  >
-                    {{ displayName(mode.name) }}
-                  </span>
-                </div>
-                <div v-else class="mt-3 text-xs text-gray-400">
-                  {{ t('notInAnyMode') }}
-                </div>
-              </template>
-            </div>
-          </div>
-        </section>
-
-        <!-- Modes -->
-        <section v-if="activeTab === 'modes'" class="animate-fade-in">
-          <div class="mb-6 flex items-center justify-between">
-            <h2 class="text-lg font-semibold text-gray-900">{{ t('sectionModes') }}</h2>
-            <button
-              class="inline-flex items-center gap-1.5 rounded-full bg-brand-400 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-brand-400/20 transition-all duration-200 hover:bg-brand-500 hover:shadow-md hover:shadow-brand-500/25"
-              @click="startAddMode"
-            >
-              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-              </svg>
-              {{ t('addMode') }}
-            </button>
-          </div>
-
-          <ModeForm
-            v-if="editingMode"
-            :mode="editingMode"
-            :rules="rules.rules.value"
-            class="mb-6"
-            @save="saveMode"
-            @cancel="editingMode = undefined"
-          />
-
-          <div v-if="modes.loading.value" class="py-10 text-center text-sm text-gray-400">
-            {{ t('loading') }}
-          </div>
-          <div v-else class="grid gap-3">
-            <div
-              v-for="mode in modes.modes.value"
-              :key="mode.id"
-              class="rounded-2xl border bg-white p-5 shadow-sm transition-all duration-200"
-              :class="
-                modes.activeMode.value?.id === mode.id
-                  ? 'border-brand-200 bg-brand-50/30 ring-1 ring-brand-100'
-                  : 'border-gray-100 hover:border-brand-100 hover:shadow-md'
-              "
-            >
-              <div class="flex items-start justify-between gap-4">
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-2">
-                    <div class="truncate text-sm font-semibold text-gray-900">
-                      {{ displayName(mode.name) }}
-                    </div>
                     <span
-                      v-if="modes.activeMode.value?.id === mode.id"
-                      class="shrink-0 rounded-full border border-brand-200 bg-white px-2 py-0.5 text-xs font-medium text-brand-800"
+                      class="flex h-7 w-7 items-center justify-center rounded-full text-gray-300 transition-colors group-hover:text-brand-500"
+                      :title="t('manageRules')"
                     >
-                      {{ t('active') }}
+                      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                      </svg>
                     </span>
                   </div>
-                  <div v-if="mode.description" class="mt-0.5 truncate text-xs text-gray-500">
-                    {{ displayName(mode.description) }}
-                  </div>
-                  <div class="mt-2 flex flex-wrap items-center gap-1.5">
-                    <span
-                      v-for="rule in getModeRules(mode.ruleIds)"
-                      :key="rule.id"
-                      class="rounded-full border border-gray-200 bg-white px-2 py-0.5 text-[10px] font-medium text-gray-600"
-                    >
-                      {{ displayName(rule.name) }}
-                    </span>
-                    <span v-if="!mode.ruleIds.length" class="text-xs text-gray-400">{{ t('noRules') }}</span>
-                  </div>
-                </div>
-                <div class="flex shrink-0 items-center gap-2">
-                  <button
-                    v-if="modes.activeMode.value?.id !== mode.id"
-                    class="rounded-full bg-brand-400 px-3 py-1.5 text-xs font-medium text-white shadow-sm shadow-brand-400/20 transition-all hover:bg-brand-500 hover:shadow-md"
-                    @click="modes.activate(mode.id)"
-                  >
-                    {{ t('activate') }}
-                  </button>
-                  <button
-                    class="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
-                    @click="editingMode = mode"
-                  >
-                    {{ t('edit') }}
-                  </button>
-                  <button
-                    v-if="mode.type === 'custom'"
-                    class="rounded-full border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-600 shadow-sm transition-all duration-200 hover:bg-red-50 hover:shadow"
-                    @click="confirmDeleteMode(mode.id)"
-                  >
-                    {{ t('delete') }}
-                  </button>
                 </div>
               </div>
             </div>
-          </div>
+          </template>
         </section>
 
         <!-- Settings -->
@@ -328,7 +411,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRules } from '../../composables/useRules';
 import { useModes } from '../../composables/useModes';
 import { useStats } from '../../composables/useStats';
@@ -352,23 +435,74 @@ const activeTab = ref(getInitialTabFromHash());
 function getInitialTabFromHash(): string {
   if (typeof window === 'undefined') return 'stats';
   const hash = window.location.hash.replace('#', '');
-  const validTabs = ['stats', 'rules', 'modes', 'settings', 'debug'];
+  const validTabs = ['stats', 'modes', 'settings', 'debug'];
   return validTabs.includes(hash) ? hash : 'stats';
 }
 const editingRule = ref<Rule | undefined>(undefined);
-const isAddingRule = ref(false);
+const addingRuleGroup = ref<'block' | 'allow' | undefined>(undefined);
 const editingMode = ref<Mode | undefined>(undefined);
+const selectedModeId = ref<string | undefined>(undefined);
+const copyMenuRuleId = ref<string | undefined>(undefined);
 
 const tabs = computed(() => [
   { id: 'stats', label: t('tabStats') },
-  { id: 'rules', label: t('tabRules') },
   { id: 'modes', label: t('tabModes') },
   { id: 'settings', label: t('tabSettings') },
   { id: 'debug', label: t('tabDebug') },
 ]);
 
-function t(key: string): string {
-  return chrome.i18n.getMessage(key);
+const selectedMode = computed(() => modes.modes.value.find((m) => m.id === selectedModeId.value));
+
+const otherModes = computed(() => modes.modes.value.filter((m) => m.id !== selectedModeId.value));
+
+const ruleGroups = computed(() => {
+  const modeRules = rules.rules.value.filter((r) => r.modeId === selectedModeId.value);
+  return [
+    {
+      key: 'block' as const,
+      title: t('sectionRules'),
+      hint: '',
+      rules: modeRules.filter((r) => r.action !== 'allow'),
+    },
+    {
+      key: 'allow' as const,
+      title: t('ruleGroupAllow'),
+      hint: t('ruleGroupAllowHint'),
+      rules: modeRules.filter((r) => r.action === 'allow'),
+    },
+  ];
+});
+
+function modeRuleCounts(modeId: string): { block: number; allow: number } {
+  const modeRules = rules.rules.value.filter((r) => r.modeId === modeId);
+  return {
+    block: modeRules.filter((r) => r.action !== 'allow').length,
+    allow: modeRules.filter((r) => r.action === 'allow').length,
+  };
+}
+
+function openModeDetail(modeId: string) {
+  selectedModeId.value = modeId;
+  cancelRuleEdit();
+  editingMode.value = undefined;
+}
+
+function closeModeDetail() {
+  selectedModeId.value = undefined;
+  cancelRuleEdit();
+  editingMode.value = undefined;
+  copyMenuRuleId.value = undefined;
+}
+
+function onGlobalClick() {
+  copyMenuRuleId.value = undefined;
+}
+
+onMounted(() => document.addEventListener('click', onGlobalClick));
+onUnmounted(() => document.removeEventListener('click', onGlobalClick));
+
+function t(key: string, substitutions?: string[]): string {
+  return chrome.i18n.getMessage(key, substitutions);
 }
 
 function matchTypeLabel(type: string): string {
@@ -387,30 +521,35 @@ function actionLabel(action: string): string {
     overlay: 'actionOverlay',
     block: 'actionBlock',
     redirect: 'actionRedirect',
+    allow: 'actionAllow',
   };
   return t(map[action] || 'actionOverlay');
 }
 
-function startAddRule() {
+function startAddRule(group: 'block' | 'allow') {
   editingRule.value = undefined;
-  isAddingRule.value = true;
+  addingRuleGroup.value = group;
 }
 
 function startEditRule(rule: Rule) {
-  isAddingRule.value = false;
+  addingRuleGroup.value = undefined;
   editingRule.value = rule;
 }
 
 function cancelRuleEdit() {
   editingRule.value = undefined;
-  isAddingRule.value = false;
+  addingRuleGroup.value = undefined;
 }
 
 function saveRule(rule: Rule) {
   rules.save(rule).then(() => {
-    editingRule.value = undefined;
-    isAddingRule.value = false;
+    cancelRuleEdit();
   });
+}
+
+async function copyRuleToMode(rule: Rule, targetModeId: string) {
+  copyMenuRuleId.value = undefined;
+  await rules.save({ ...rule, id: crypto.randomUUID(), modeId: targetModeId });
 }
 
 function startAddMode() {
@@ -421,7 +560,6 @@ function startAddMode() {
       name: '',
       description: '',
       type: 'custom',
-      ruleIds: [],
       order: 100,
     };
   }, 0);
@@ -433,23 +571,25 @@ function saveMode(mode: Mode) {
   });
 }
 
-function getRuleModes(ruleId: string): Mode[] {
-  return modes.modes.value.filter((m) => m.ruleIds.includes(ruleId));
-}
-
-function getModeRules(ruleIds: string[]): Rule[] {
-  return ruleIds.map((id) => rules.rules.value.find((r) => r.id === id)).filter(Boolean) as Rule[];
-}
-
 function confirmDeleteRule(ruleId: string) {
   if (confirm(t('confirmDeleteRule'))) {
     rules.remove(ruleId);
   }
 }
 
-function confirmDeleteMode(modeId: string) {
-  if (confirm(t('confirmDeleteMode'))) {
-    modes.remove(modeId);
+async function confirmDeleteMode(modeId: string) {
+  if (!confirm(t('confirmDeleteMode'))) return;
+  const wasActive = modes.activeMode.value?.id === modeId;
+  // Rules are exclusive sub-resources of the mode: they go away with it.
+  const modeRules = rules.rules.value.filter((r) => r.modeId === modeId);
+  for (const rule of modeRules) {
+    await rules.remove(rule.id);
+  }
+  await modes.remove(modeId);
+  if (selectedModeId.value === modeId) closeModeDetail();
+  const fallback = modes.modes.value.find((m) => m.id !== modeId);
+  if (wasActive && fallback) {
+    await modes.activate(fallback.id);
   }
 }
 

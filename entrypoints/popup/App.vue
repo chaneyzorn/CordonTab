@@ -166,6 +166,30 @@
                   </svg>
                   {{ t('blockThisSite') }}
                 </button>
+                <button
+                  v-if="!currentSite.allowedByRule"
+                  class="flex w-full items-center justify-center gap-1.5 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
+                  @click="quickAllowDomain(currentSite.domain)"
+                >
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  {{ t('alwaysAllowSite') }}
+                </button>
+                <button
+                  v-else
+                  class="flex w-full items-center justify-center gap-1.5 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-red-200 hover:bg-red-50 hover:text-red-600 hover:shadow"
+                  @click="quickRemoveAllowDomain(currentSite.domain)"
+                >
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                    />
+                  </svg>
+                  {{ t('removeAllowRule') }}
+                </button>
               </div>
 
               <!-- Blocked -->
@@ -463,6 +487,8 @@ const {
   error,
   switchMode,
   quickBlockDomain,
+  quickAllowDomain,
+  quickRemoveAllowDomain,
   quickOverrideDomain,
   quickRemoveDomainFromMode,
   quickCancelOverride,
@@ -505,6 +531,7 @@ const siteStatusClass = computed(() => {
   if (currentSite.value.isInternal) return 'border border-gray-200 bg-gray-100 text-gray-500';
   if (currentSite.value.hasOverride) return 'border border-amber-200 bg-white text-amber-800';
   if (currentSite.value.isBlocked) return 'border border-red-200 bg-white text-red-700';
+  if (currentSite.value.allowedByRule) return 'border border-brand-200 bg-white text-brand-700';
   return 'border border-gray-200 bg-white text-gray-600';
 });
 
@@ -513,6 +540,7 @@ const siteStatusText = computed(() => {
   if (currentSite.value.isInternal) return t('siteInternal');
   if (currentSite.value.hasOverride) return t('siteOverridden');
   if (currentSite.value.isBlocked) return t('siteBlocked');
+  if (currentSite.value.allowedByRule) return t('siteAllowedByRule');
   return t('siteAllowed');
 });
 

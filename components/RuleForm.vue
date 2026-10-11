@@ -56,7 +56,9 @@
             <span>180</span>
           </div>
         </div>
-        <p v-else class="text-xs text-gray-400">{{ t('limitAlwaysHint') }}</p>
+        <p v-else class="text-xs text-gray-400">
+          {{ t(actionGroup === 'allow' ? 'limitAlwaysAllowHint' : 'limitAlwaysHint') }}
+        </p>
       </div>
     </div>
 
@@ -98,8 +100,8 @@
       </div>
     </div>
 
-    <!-- Action -->
-    <div class="field-row items-start">
+    <!-- Action (intervention rules only; allow rules have a fixed action) -->
+    <div v-if="actionGroup === 'block'" class="field-row items-start">
       <label class="field-label">{{ t('ruleAction') }}</label>
       <div class="field-control space-y-2">
         <div class="flex items-center justify-between rounded-full border border-gray-200 bg-gray-100 px-1 py-1">
@@ -317,8 +319,12 @@ import { displayName } from '../utils/i18n';
 
 const props = defineProps<{
   rule?: Rule;
+  modeId?: string;
+  actionGroup?: 'block' | 'allow';
   inline?: boolean;
 }>();
+
+const actionGroup = props.actionGroup ?? 'block';
 
 const emit = defineEmits<{
   save: [rule: Rule];
@@ -331,11 +337,12 @@ const originalName = props.rule?.name || '';
 
 const form = ref<Rule>({
   id: props.rule?.id || crypto.randomUUID(),
+  modeId: props.rule?.modeId || props.modeId || '',
   name: displayName(originalName),
   enabled: props.rule?.enabled ?? true,
   matchType: props.rule?.matchType || 'domain',
   pattern: props.rule?.pattern || '',
-  action: props.rule?.action || 'overlay',
+  action: props.rule?.action || (actionGroup === 'allow' ? 'allow' : 'overlay'),
   dailyLimitSeconds: props.rule?.dailyLimitSeconds,
   schedule: props.rule?.schedule ? [...props.rule.schedule] : [],
   redirectUrl: props.rule?.redirectUrl,
@@ -343,10 +350,17 @@ const form = ref<Rule>({
   allowOverride: props.rule?.allowOverride ?? true,
 });
 
-const limitModeOptions = [
-  { value: 'always', label: 'limitAlwaysBlock' },
-  { value: 'limited', label: 'limitTimedAllow' },
-] as const;
+const limitModeOptions = computed(() =>
+  actionGroup === 'allow'
+    ? ([
+        { value: 'always', label: 'limitAlwaysAllow' },
+        { value: 'limited', label: 'limitTimedAllow' },
+      ] as const)
+    : ([
+        { value: 'always', label: 'limitAlwaysBlock' },
+        { value: 'limited', label: 'limitTimedAllow' },
+      ] as const),
+);
 
 const limitMode = computed<'always' | 'limited'>({
   get: () => (form.value.dailyLimitSeconds ? 'limited' : 'always'),

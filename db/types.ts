@@ -21,8 +21,10 @@ export interface EventRecord {
 
 export type MatchType = 'domain' | 'glob' | 'regex';
 // warn: passive banner; delay: countdown gate; overlay: blurred overlay;
-// block: hard redirect to the built-in blocked page; redirect: custom target.
-export type RuleAction = 'warn' | 'delay' | 'overlay' | 'block' | 'redirect';
+// block: hard redirect to the built-in blocked page; redirect: custom target;
+// allow: exception — a matched, active allow rule exempts the site from all
+// intervention rules of the mode.
+export type RuleAction = 'warn' | 'delay' | 'overlay' | 'block' | 'redirect' | 'allow';
 
 export interface TimeWindow {
   days: number[]; // 0 = Sunday, 6 = Saturday
@@ -32,6 +34,9 @@ export interface TimeWindow {
 
 export interface Rule {
   id: string;
+  // Owning mode. Rules are exclusive sub-resources of a mode (no sharing);
+  // "copy to another mode" duplicates the rule with a new id.
+  modeId: string;
   name: string;
   enabled: boolean;
   matchType: MatchType;
@@ -49,7 +54,6 @@ export interface Mode {
   name: string;
   description?: string;
   type: 'preset' | 'custom';
-  ruleIds: string[];
   schedule?: TimeWindow[];
   order: number;
 }
@@ -85,6 +89,7 @@ export interface Settings {
   debugEventsGeneration: number;
   presetsSeeded?: boolean;
   actionsMigrated?: boolean;
+  rulesOwnedMigrated?: boolean;
 }
 
 export type DebugEventType =

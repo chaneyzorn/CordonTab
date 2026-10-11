@@ -1,10 +1,10 @@
 import {
   debug,
-  getAllRules,
+  getRulesByMode,
   getModeById,
   getSettings,
-  saveMode,
   saveRule,
+  deleteRule,
   createOverride,
   getActiveOverride,
   deleteOverride,
@@ -23,58 +23,125 @@ export async function quickBlockDomain(domain: string): Promise<void> {
   const mode = await getModeById(settings.activeModeId);
   if (!mode || !domain) return;
 
-  const rules = await getAllRules();
+  const rules = await getRulesByMode(mode.id);
 
-  // Look for any existing enabled blocking-type rule matching this domain, even
-  // if it was previously removed from the current mode. Reusing it avoids duplicates.
+  // An explicit block must win: drop any allow rules matching this domain so
+  // their exception precedence cannot silently defeat the block.
+  const allowRules = rules.filter((r) => r.action === 'allow' && matchesDomainRule(r.matchType, r.pattern, domain));
+  for (const rule of allowRules) {
+    await deleteRule(rule.id);
+  }
+
+  // Reuse any blocking-type rule this mode already has for the domain — even a
+  // disabled one — instead of creating a duplicate.
   const existingRule = rules.find(
     (r) =>
-      r.enabled &&
       r.action !== 'warn' &&
       r.action !== 'delay' &&
+      r.action !== 'allow' &&
       r.matchType === 'domain' &&
       r.pattern.toLowerCase() === domain.toLowerCase(),
   );
 
   if (existingRule) {
-    if (mode.ruleIds.includes(existingRule.id)) {
-      // Already blocked in current mode
-      await reevaluateActiveTabs();
-      return;
+    if (!existingRule.enabled) {
+      existingRule.enabled = true;
+      await saveRule(existingRule);
+      await debug({
+        type: 'debugToggled',
+        timestamp: Date.now(),
+        domain,
+        details: `disabled block rule re-enabled in mode "${mode.name}"`,
+      });
     }
+    // Already blocked in current mode
+    await reevaluateActiveTabs();
+    return;
+  }
 
-    // Reuse existing rule by adding it back to the current mode
-    mode.ruleIds.push(existingRule.id);
-    await saveMode(mode);
+  await saveRule({
+    id: crypto.randomUUID(),
+    modeId: mode.id,
+    name: `Block ${domain}`,
+    enabled: true,
+    matchType: 'domain',
+    pattern: domain,
+    action: 'overlay',
+  });
 
-    await debug({
-      type: 'debugToggled',
-      timestamp: Date.now(),
-      domain,
-      details: `existing block rule reused in mode "${mode.name}"`,
-    });
+  await debug({
+    type: 'debugToggled',
+    timestamp: Date.now(),
+    domain,
+    details: `quick block added to mode "${mode.name}"`,
+  });
+
+  await reevaluateActiveTabs();
+}
+
+export async function quickAllowDomain(domain: string): Promise<void> {
+  const settings = await getSettings();
+  const mode = await getModeById(settings.activeModeId);
+  if (!mode || !domain) return;
+
+  const rules = await getRulesByMode(mode.id);
+
+  // Reuse an existing allow rule for the domain (re-enabling it if needed)
+  // instead of creating a duplicate.
+  const existingRule = rules.find(
+    (r) => r.action === 'allow' && r.matchType === 'domain' && r.pattern.toLowerCase() === domain.toLowerCase(),
+  );
+
+  if (existingRule) {
+    if (!existingRule.enabled) {
+      existingRule.enabled = true;
+      await saveRule(existingRule);
+    }
   } else {
-    // Create new rule and add to current mode
-    const ruleId = crypto.randomUUID();
     await saveRule({
-      id: ruleId,
-      name: `Block ${domain}`,
+      id: crypto.randomUUID(),
+      modeId: mode.id,
+      name: `Allow ${domain}`,
       enabled: true,
       matchType: 'domain',
       pattern: domain,
-      action: 'overlay',
-    });
-
-    mode.ruleIds.push(ruleId);
-    await saveMode(mode);
-
-    await debug({
-      type: 'debugToggled',
-      timestamp: Date.now(),
-      domain,
-      details: `quick block added to mode "${mode.name}"`,
+      action: 'allow',
     });
   }
+
+  // A permanent allow supersedes any temporary override for the domain.
+  const override = await getActiveOverride(domain, mode.id);
+  if (override) {
+    await deleteOverride(override.id);
+  }
+
+  await debug({
+    type: 'debugToggled',
+    timestamp: Date.now(),
+    domain,
+    details: `always-allow ${existingRule ? 'reused' : 'added'} in mode "${mode.name}"`,
+  });
+
+  await reevaluateActiveTabs();
+}
+
+export async function quickRemoveAllowDomain(domain: string): Promise<void> {
+  const settings = await getSettings();
+  const mode = await getModeById(settings.activeModeId);
+  if (!mode || !domain) return;
+
+  const rules = await getRulesByMode(mode.id);
+  const allowRules = rules.filter((r) => r.action === 'allow' && matchesDomainRule(r.matchType, r.pattern, domain));
+  for (const rule of allowRules) {
+    await deleteRule(rule.id);
+  }
+
+  await debug({
+    type: 'debugToggled',
+    timestamp: Date.now(),
+    domain,
+    details: `${allowRules.length} allow rule(s) removed from mode "${mode.name}"`,
+  });
 
   await reevaluateActiveTabs();
 }
@@ -122,14 +189,12 @@ export async function quickRemoveDomainFromMode(domain: string): Promise<void> {
   const mode = await getModeById(settings.activeModeId);
   if (!mode || !domain) return;
 
-  const rules = await getAllRules();
-  const matchingRuleIds = rules
-    .filter((r) => r.enabled && mode.ruleIds.includes(r.id) && matchesDomainRule(r.matchType, r.pattern, domain))
-    .map((r) => r.id);
-
-  if (matchingRuleIds.length > 0) {
-    mode.ruleIds = mode.ruleIds.filter((id) => !matchingRuleIds.includes(id));
-    await saveMode(mode);
+  // Rules are exclusive sub-resources of their mode, so removing the matching
+  // rules from the mode means deleting them.
+  const rules = await getRulesByMode(mode.id);
+  const matchingRules = rules.filter((r) => matchesDomainRule(r.matchType, r.pattern, domain));
+  for (const rule of matchingRules) {
+    await deleteRule(rule.id);
   }
 
   // Also clear any active override for this domain so the site is truly allowed
@@ -142,7 +207,7 @@ export async function quickRemoveDomainFromMode(domain: string): Promise<void> {
     type: 'debugToggled',
     timestamp: Date.now(),
     domain,
-    details: `rules removed from mode "${mode.name}"${override ? ' and override cleared' : ''}`,
+    details: `${matchingRules.length} rule(s) removed from mode "${mode.name}"${override ? ' and override cleared' : ''}`,
   });
 
   await reevaluateActiveTabs();

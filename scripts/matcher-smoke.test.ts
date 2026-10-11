@@ -1,4 +1,4 @@
-import { matchesPattern, evaluateRule, findBlockingRule } from '../utils/matcher.ts';
+import { matchesPattern, evaluateRule, findBlockingRule, findAllowRule } from '../utils/matcher.ts';
 import { getDomain, getDomainLabel, getDomainDisplayI18nKey } from '../utils/domain.ts';
 import type { Rule } from '../db/types.ts';
 
@@ -24,6 +24,7 @@ assert(
 // Rule with schedule only
 const scheduleRule: Rule = {
   id: 'r1',
+  modeId: 'm1',
   name: 'Work block',
   enabled: true,
   matchType: 'domain',
@@ -38,6 +39,7 @@ assert(result.matched && result.reason === 'schedule', 'schedule block');
 // Rule with limit
 const limitRule: Rule = {
   id: 'r2',
+  modeId: 'm1',
   name: 'Limit',
   enabled: true,
   matchType: 'domain',
@@ -51,6 +53,44 @@ assert(evaluateRule(limitRule, 'https://youtube.com', 'youtube.com', 3600).match
 // findBlockingRule
 const found = findBlockingRule([scheduleRule], 'https://youtube.com', 'youtube.com', 0, scheduledAt);
 assert(found?.id === 'r1', 'find blocking rule');
+
+// allow rules: exemption precedence over blocking rules
+const allowRule: Rule = {
+  id: 'a1',
+  modeId: 'm1',
+  name: 'Allow',
+  enabled: true,
+  matchType: 'domain',
+  pattern: 'youtube.com',
+  action: 'allow',
+};
+assert(
+  findAllowRule([scheduleRule, allowRule], 'https://youtube.com', 'youtube.com', 0, scheduledAt)?.id === 'a1',
+  'allow rule found',
+);
+// allow rules themselves never surface as blocking results; precedence
+// (allow wins) is applied by callers via findAllowRule first.
+assert(
+  !findBlockingRule([allowRule], 'https://youtube.com', 'youtube.com', 0, scheduledAt),
+  'allow rules are not blocking',
+);
+
+// allow rule with an exhausted daily limit falls back to blocking rules
+const limitedAllowRule: Rule = { ...allowRule, id: 'a2', dailyLimitSeconds: 3600 };
+assert(
+  findAllowRule([limitedAllowRule], 'https://youtube.com', 'youtube.com', 100, scheduledAt)?.id === 'a2',
+  'allow under limit',
+);
+assert(
+  !findAllowRule([limitedAllowRule], 'https://youtube.com', 'youtube.com', 3600, scheduledAt),
+  'allow exhausted at limit',
+);
+
+// disabled allow rule does not exempt
+assert(
+  !findAllowRule([{ ...allowRule, enabled: false }], 'https://youtube.com', 'youtube.com', 0, scheduledAt),
+  'disabled allow ignored',
+);
 
 // Localhost / private IP port handling
 assert(getDomain('http://localhost:3000/') === 'localhost:3000', 'localhost with port');

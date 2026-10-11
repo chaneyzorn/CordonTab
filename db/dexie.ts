@@ -25,6 +25,10 @@ export class CordonTabDatabase extends Dexie {
     this.version(4).stores({
       modes: 'id, name, type, order',
     });
+    // Rules are owned by a single mode via rule.modeId
+    this.version(5).stores({
+      rules: 'id, name, enabled, modeId',
+    });
   }
 }
 

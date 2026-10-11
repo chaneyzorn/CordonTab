@@ -3,7 +3,7 @@ import { state } from './state';
 import type { Rule } from '../db/types';
 import { getDomain, isChromeInternalUrl } from '../utils/domain';
 import { dateString, formatDuration } from '../utils/time';
-import { findBlockingResult } from '../utils/matcher';
+import { findBlockingResult, findAllowRule } from '../utils/matcher';
 import type { MatchResult } from '../utils/matcher';
 import { sendTabMessage } from '../utils/messaging';
 import type { BlockMessage, AllowMessage } from '../utils/messaging';
@@ -24,9 +24,12 @@ async function evaluateUrl(url: string, domain: string): Promise<UrlEvaluation |
   if (await hasActiveOverride(domain, mode.id)) return undefined;
 
   const rules = await getAllRules();
-  const activeRules = rules.filter((r) => mode.ruleIds.includes(r.id) && r.enabled);
+  const activeRules = rules.filter((r) => r.modeId === mode.id && r.enabled);
   const stat = await getStat(dateString(Date.now()), domain);
   const usedSeconds = stat?.totalSeconds || 0;
+
+  // allow rules are exceptions: an active one exempts the site entirely.
+  if (findAllowRule(activeRules, url, domain, usedSeconds)) return undefined;
 
   const result = findBlockingResult(activeRules, url, domain, usedSeconds);
   if (!result?.rule) return undefined;

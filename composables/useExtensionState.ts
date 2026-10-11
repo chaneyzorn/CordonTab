@@ -64,6 +64,24 @@ export function useExtensionState() {
     }
   }
 
+  async function quickAllowDomain(domain: string) {
+    try {
+      await sendMessage({ type: 'QUICK_ALLOW_DOMAIN', domain });
+      await refresh();
+    } catch (e) {
+      error.value = String(e);
+    }
+  }
+
+  async function quickRemoveAllowDomain(domain: string) {
+    try {
+      await sendMessage({ type: 'QUICK_REMOVE_ALLOW_DOMAIN', domain });
+      await refresh();
+    } catch (e) {
+      error.value = String(e);
+    }
+  }
+
   async function quickOverrideDomain(domain: string, seconds: number) {
     try {
       await sendMessage({ type: 'QUICK_OVERRIDE_DOMAIN', domain, seconds });
@@ -110,6 +128,8 @@ export function useExtensionState() {
     refresh,
     switchMode,
     quickBlockDomain,
+    quickAllowDomain,
+    quickRemoveAllowDomain,
     quickOverrideDomain,
     quickRemoveDomainFromMode,
     quickCancelOverride,

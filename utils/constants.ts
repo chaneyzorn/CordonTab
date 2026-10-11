@@ -12,7 +12,6 @@ export const PRESET_MODES: Mode[] = [
     name: 'modeWork',
     description: 'modeWorkDescription',
     type: 'preset',
-    ruleIds: ['block-social', 'block-video-entertainment'],
     order: 0,
   },
   {
@@ -20,7 +19,6 @@ export const PRESET_MODES: Mode[] = [
     name: 'modeLeisure',
     description: 'modeLeisureDescription',
     type: 'preset',
-    ruleIds: ['limit-video-60'],
     order: 1,
   },
   {
@@ -28,14 +26,16 @@ export const PRESET_MODES: Mode[] = [
     name: 'modeFocus',
     description: 'modeFocusDescription',
     type: 'preset',
-    ruleIds: ['block-social', 'block-video-entertainment', 'block-news'],
     order: 2,
   },
 ];
 
+// Rules are owned by exactly one mode; presets that conceptually appear in
+// several modes are stored as one copy per mode.
 export const PRESET_RULES: Rule[] = [
   {
-    id: 'block-social',
+    id: 'work-block-social',
+    modeId: MODE_IDS.WORK,
     name: 'ruleBlockSocial',
     enabled: true,
     matchType: 'domain',
@@ -44,7 +44,8 @@ export const PRESET_RULES: Rule[] = [
     schedule: [{ days: [1, 2, 3, 4, 5], start: '09:00', end: '18:00' }],
   },
   {
-    id: 'block-video-entertainment',
+    id: 'work-block-video',
+    modeId: MODE_IDS.WORK,
     name: 'ruleBlockVideoEntertainment',
     enabled: true,
     matchType: 'domain',
@@ -53,20 +54,42 @@ export const PRESET_RULES: Rule[] = [
     schedule: [{ days: [1, 2, 3, 4, 5], start: '09:00', end: '18:00' }],
   },
   {
-    id: 'block-news',
-    name: 'ruleBlockNews',
-    enabled: true,
-    matchType: 'glob',
-    pattern: '*://*.reddit.com/*',
-    action: 'overlay',
-  },
-  {
-    id: 'limit-video-60',
+    id: 'leisure-limit-video',
+    modeId: MODE_IDS.LEISURE,
     name: 'ruleLimitVideo60',
     enabled: true,
     matchType: 'domain',
     pattern: 'youtube.com',
     action: 'overlay',
     dailyLimitSeconds: 60 * 60,
+  },
+  {
+    id: 'focus-block-social',
+    modeId: MODE_IDS.FOCUS,
+    name: 'ruleBlockSocial',
+    enabled: true,
+    matchType: 'domain',
+    pattern: 'x.com',
+    action: 'overlay',
+    schedule: [{ days: [1, 2, 3, 4, 5], start: '09:00', end: '18:00' }],
+  },
+  {
+    id: 'focus-block-video',
+    modeId: MODE_IDS.FOCUS,
+    name: 'ruleBlockVideoEntertainment',
+    enabled: true,
+    matchType: 'domain',
+    pattern: 'youtube.com',
+    action: 'overlay',
+    schedule: [{ days: [1, 2, 3, 4, 5], start: '09:00', end: '18:00' }],
+  },
+  {
+    id: 'focus-block-news',
+    modeId: MODE_IDS.FOCUS,
+    name: 'ruleBlockNews',
+    enabled: true,
+    matchType: 'glob',
+    pattern: '*://*.reddit.com/*',
+    action: 'overlay',
   },
 ];

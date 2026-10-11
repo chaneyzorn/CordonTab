@@ -35,31 +35,6 @@
       </div>
     </div>
 
-    <div>
-      <label class="mb-2 block text-sm font-medium text-gray-700">{{ t('selectRules') }}</label>
-      <div class="max-h-56 overflow-auto rounded-2xl border border-gray-100 bg-gray-50/50 p-2">
-        <label
-          v-for="rule in rules"
-          :key="rule.id"
-          class="flex cursor-pointer items-center gap-3 rounded-xl p-2.5 text-sm transition-colors hover:bg-white"
-        >
-          <input
-            v-model="form.ruleIds"
-            type="checkbox"
-            :value="rule.id"
-            class="h-4 w-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500/20"
-          />
-          <div class="min-w-0">
-            <div class="font-medium text-gray-700">{{ displayName(rule.name) }}</div>
-            <div class="text-xs text-gray-400">{{ rule.pattern }}</div>
-          </div>
-        </label>
-        <p v-if="!rules.length" class="py-4 text-center text-sm text-gray-400">
-          {{ t('noRules') }}
-        </p>
-      </div>
-    </div>
-
     <div class="flex gap-3 pt-2">
       <button
         type="submit"
@@ -80,12 +55,11 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import type { Mode, Rule } from '../db/types';
+import type { Mode } from '../db/types';
 import { displayName } from '../utils/i18n';
 
 const props = defineProps<{
   mode?: Mode;
-  rules: Rule[];
 }>();
 
 const emit = defineEmits<{
@@ -100,7 +74,6 @@ const form = ref<Mode>({
   name: props.mode?.name || '',
   description: props.mode?.description || '',
   type: props.mode?.type || 'custom',
-  ruleIds: props.mode?.ruleIds ? [...props.mode.ruleIds] : [],
   order: props.mode?.order ?? 100,
 });
 

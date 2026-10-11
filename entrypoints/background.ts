@@ -22,6 +22,8 @@ import {
 import { evaluateAndNotify, handleBeforeNavigate, grantDelayPass } from '../background/interception';
 import {
   quickBlockDomain,
+  quickAllowDomain,
+  quickRemoveAllowDomain,
   quickOverrideDomain,
   quickRemoveDomainFromMode,
   cancelOverride,
@@ -32,6 +34,8 @@ import type {
   SwitchModeMessage,
   OverrideMessage,
   QuickBlockDomainMessage,
+  QuickAllowDomainMessage,
+  QuickRemoveAllowDomainMessage,
   QuickOverrideDomainMessage,
   QuickRemoveDomainFromModeMessage,
   CancelOverrideMessage,
@@ -123,6 +127,18 @@ export default defineBackground(() => {
         case 'QUICK_BLOCK_DOMAIN': {
           const { domain } = message as QuickBlockDomainMessage;
           await quickBlockDomain(domain);
+          sendResponse({ ok: true });
+          break;
+        }
+        case 'QUICK_ALLOW_DOMAIN': {
+          const { domain } = message as QuickAllowDomainMessage;
+          await quickAllowDomain(domain);
+          sendResponse({ ok: true });
+          break;
+        }
+        case 'QUICK_REMOVE_ALLOW_DOMAIN': {
+          const { domain } = message as QuickRemoveAllowDomainMessage;
+          await quickRemoveAllowDomain(domain);
           sendResponse({ ok: true });
           break;
         }

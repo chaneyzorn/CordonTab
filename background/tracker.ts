@@ -23,7 +23,7 @@ import { state } from './state';
 import type { ActiveSession } from './state';
 import { getDomain, getDomainLabel, isChromeInternalUrl } from '../utils/domain';
 import { dateString, sessionElapsedSeconds } from '../utils/time';
-import { findBlockingResult } from '../utils/matcher';
+import { findBlockingResult, findAllowRule } from '../utils/matcher';
 import { PRESET_MODES, PRESET_RULES } from '../utils/constants';
 import { evaluateAndNotify } from './interception';
 
@@ -119,6 +119,45 @@ export async function initializeDatabase(): Promise<void> {
   const missingModes = PRESET_MODES.filter((m) => !existingModeIds.has(m.id));
   if (missingModes.length > 0) {
     await db.modes.bulkAdd(missingModes);
+  }
+
+  // One-time migration: rules become exclusive sub-resources of a single mode.
+  // Legacy mode.ruleIds references are resolved in mode order: the first mode
+  // keeps the original rule, later modes referencing the same rule get a copy
+  // with a derived id. Rules not referenced by any mode were not being
+  // enforced; they are parked on the active mode, disabled, so they stay
+  // visible without changing behavior.
+  if (!settings.rulesOwnedMigrated) {
+    const allRules = await getAllRules();
+    const allModes = await getAllModes();
+    const claimed = new Set<string>();
+    type LegacyMode = (typeof allModes)[number] & { ruleIds?: string[] };
+    for (const mode of allModes) {
+      const legacyIds = (mode as LegacyMode).ruleIds ?? [];
+      for (const ruleId of legacyIds) {
+        const rule = allRules.find((r) => r.id === ruleId);
+        if (!rule) continue;
+        if (!claimed.has(rule.id)) {
+          claimed.add(rule.id);
+          rule.modeId = mode.id;
+          await db.rules.update(rule.id, { modeId: mode.id });
+        } else {
+          const copy = { ...rule, id: `${rule.id}__${mode.id}`, modeId: mode.id };
+          await db.rules.put(copy);
+        }
+      }
+      if (legacyIds.length > 0) {
+        const legacyMode = mode as LegacyMode;
+        delete legacyMode.ruleIds;
+        await db.modes.put({ ...legacyMode });
+      }
+    }
+    for (const rule of allRules) {
+      if (!rule.modeId) {
+        await db.rules.update(rule.id, { modeId: settings.activeModeId, enabled: false });
+      }
+    }
+    await updateSettings({ rulesOwnedMigrated: true });
   }
 
   // settings.activeModeId is the single source of truth for the active mode;
@@ -740,14 +779,19 @@ async function getCurrentSiteStatus(activeMode: import('../db/types').Mode | und
   const todaySeconds = stat?.totalSeconds || 0;
 
   let blockingRule: import('../db/types').Rule | undefined;
+  let allowedByRule = false;
   if (activeMode && !hasOverride) {
     const rules = await getAllRules();
-    const activeRules = rules.filter((r) => activeMode.ruleIds.includes(r.id) && r.enabled);
-    // Same matcher as the enforcement path; warn/delay are not blocking states,
-    // so they must not surface as "blocked" in the popup.
-    const result = findBlockingResult(activeRules, tab.url, domain, todaySeconds);
-    if (result?.rule && result.rule.action !== 'warn' && result.rule.action !== 'delay') {
-      blockingRule = result.rule;
+    const activeRules = rules.filter((r) => r.modeId === activeMode.id && r.enabled);
+    // allow rules exempt the site from every intervention rule of the mode.
+    allowedByRule = !!findAllowRule(activeRules, tab.url, domain, todaySeconds);
+    if (!allowedByRule) {
+      // Same matcher as the enforcement path; warn/delay are not blocking states,
+      // so they must not surface as "blocked" in the popup.
+      const result = findBlockingResult(activeRules, tab.url, domain, todaySeconds);
+      if (result?.rule && result.rule.action !== 'warn' && result.rule.action !== 'delay') {
+        blockingRule = result.rule;
+      }
     }
   }
 
@@ -757,6 +801,7 @@ async function getCurrentSiteStatus(activeMode: import('../db/types').Mode | und
     tabId: tab.id,
     isBlocked: !!blockingRule,
     blockingRule,
+    allowedByRule,
     hasOverride,
     overrideExpiresAt: override?.expiresAt,
     isInternal: false,

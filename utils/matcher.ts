@@ -68,6 +68,26 @@ export function evaluateRule(
   return { matched: false };
 }
 
+// An allow rule is an exception: while it is active (inside its schedule and
+// under its daily limit, when configured), no intervention rule applies. Once
+// its limit is exhausted or its window ends, blocking rules take over again.
+export function findAllowRule(
+  rules: Rule[],
+  url: string,
+  domain: string | undefined,
+  usedSecondsToday: number,
+  now: Date = new Date(),
+): Rule | undefined {
+  for (const rule of rules) {
+    if (rule.action !== 'allow' || !rule.enabled) continue;
+    if (!matchesPattern(url, domain, rule.matchType, rule.pattern)) continue;
+    if (!hasActiveSchedule(rule.schedule, now)) continue;
+    if (rule.dailyLimitSeconds && rule.dailyLimitSeconds > 0 && usedSecondsToday >= rule.dailyLimitSeconds) continue;
+    return rule;
+  }
+  return undefined;
+}
+
 export function findBlockingResult(
   rules: Rule[],
   url: string,
@@ -76,6 +96,7 @@ export function findBlockingResult(
   now: Date = new Date(),
 ): MatchResult | undefined {
   for (const rule of rules) {
+    if (rule.action === 'allow') continue;
     const result = evaluateRule(rule, url, domain, usedSecondsToday, now);
     if (result.matched) return result;
   }

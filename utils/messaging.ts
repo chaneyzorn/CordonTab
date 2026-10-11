@@ -5,6 +5,8 @@ export type MessageType =
   | 'SWITCH_MODE'
   | 'OVERRIDE'
   | 'QUICK_BLOCK_DOMAIN'
+  | 'QUICK_ALLOW_DOMAIN'
+  | 'QUICK_REMOVE_ALLOW_DOMAIN'
   | 'QUICK_OVERRIDE_DOMAIN'
   | 'QUICK_REMOVE_DOMAIN_FROM_MODE'
   | 'CANCEL_OVERRIDE'
@@ -40,6 +42,16 @@ export interface OverrideMessage extends BaseMessage {
 
 export interface QuickBlockDomainMessage extends BaseMessage {
   type: 'QUICK_BLOCK_DOMAIN';
+  domain: string;
+}
+
+export interface QuickAllowDomainMessage extends BaseMessage {
+  type: 'QUICK_ALLOW_DOMAIN';
+  domain: string;
+}
+
+export interface QuickRemoveAllowDomainMessage extends BaseMessage {
+  type: 'QUICK_REMOVE_ALLOW_DOMAIN';
   domain: string;
 }
 
@@ -117,6 +129,8 @@ export type ExtensionMessage =
   | SwitchModeMessage
   | OverrideMessage
   | QuickBlockDomainMessage
+  | QuickAllowDomainMessage
+  | QuickRemoveAllowDomainMessage
   | QuickOverrideDomainMessage
   | QuickRemoveDomainFromModeMessage
   | CancelOverrideMessage
@@ -137,6 +151,7 @@ export interface CurrentSiteStatus {
   tabId: number;
   isBlocked: boolean;
   blockingRule?: Rule;
+  allowedByRule?: boolean;
   hasOverride: boolean;
   overrideExpiresAt?: number;
   isInternal?: boolean;

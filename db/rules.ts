@@ -21,3 +21,7 @@ export async function deleteRule(id: string): Promise<void> {
 export async function getEnabledRules(): Promise<Rule[]> {
   return await db.rules.where('enabled').equals(1).toArray();
 }
+
+export async function getRulesByMode(modeId: string): Promise<Rule[]> {
+  return await db.rules.where('modeId').equals(modeId).toArray();
+}

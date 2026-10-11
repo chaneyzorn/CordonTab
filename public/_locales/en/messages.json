@@ -170,9 +170,6 @@
   "tabStats": {
     "message": "Stats"
   },
-  "tabRules": {
-    "message": "Rules"
-  },
   "tabModes": {
     "message": "Modes"
   },
@@ -244,9 +241,6 @@
   },
   "description": {
     "message": "Description"
-  },
-  "selectRules": {
-    "message": "Select rules"
   },
   "noRules": {
     "message": "No rules yet"
@@ -461,12 +455,6 @@
   "minutesShort": {
     "message": "m"
   },
-  "usedInModes": {
-    "message": "Used in"
-  },
-  "notInAnyMode": {
-    "message": "Not used in any mode"
-  },
   "confirmDeleteRule": {
     "message": "Are you sure you want to delete this rule?"
   },
@@ -475,5 +463,45 @@
   },
   "openFullDebug": {
     "message": "Open full debug"
+  },
+  "actionAllow": {
+    "message": "Allow"
+  },
+  "ruleGroupAllow": {
+    "message": "Allow rules"
+  },
+  "ruleGroupAllowHint": {
+    "message": "Matched sites are exempt from this mode's blocking rules; with a daily limit, blocking resumes once it is used up."
+  },
+  "limitAlwaysAllow": {
+    "message": "Always allow"
+  },
+  "limitAlwaysAllowHint": {
+    "message": "Matching sites are always allowed in this mode, exempt from blocking rules."
+  },
+  "siteAllowedByRule": {
+    "message": "Allowed by rule"
+  },
+  "alwaysAllowSite": {
+    "message": "Always allow"
+  },
+  "removeAllowRule": {
+    "message": "Remove allow rule"
+  },
+  "manageRules": {
+    "message": "Manage rules"
+  },
+  "backToModes": {
+    "message": "Back to modes"
+  },
+  "copyToMode": {
+    "message": "Copy to mode"
+  },
+  "modeRuleSummary": {
+    "message": "$BLOCK$ blocking · $ALLOW$ allow",
+    "placeholders": {
+      "block": { "content": "$1", "example": "2" },
+      "allow": { "content": "$2", "example": "1" }
+    }
   }
 }
