@@ -244,13 +244,17 @@ export async function flushAllSessions(reason: string): Promise<void> {
   }
 }
 
-async function finalizeSession(session: ActiveSession, until: number): Promise<void> {
-  if (!session || until <= session.flushedAt) return;
+// `from` is the accounting cursor position to settle from; callers that claim
+// the cursor synchronously before awaiting (see syncSessionForWindow) pass the
+// pre-claim value explicitly.
+async function finalizeSession(session: ActiveSession, until: number, from?: number): Promise<void> {
+  const flushFrom = from ?? session.flushedAt;
+  if (!session || until <= flushFrom) return;
   if (!session.domain) return;
-  const seconds = Math.floor((until - session.flushedAt) / 1000);
+  const seconds = Math.floor((until - flushFrom) / 1000);
   if (seconds <= 0) return;
 
-  const date = dateString(session.flushedAt);
+  const date = dateString(flushFrom);
   await debug({
     type: 'sessionFinalized',
     timestamp: until,
@@ -356,10 +360,12 @@ async function hasAudibleTab(): Promise<boolean> {
 async function stopSessionForWindow(windowId: number, now: number): Promise<void> {
   const session = state.activeSessions.get(windowId);
   if (!session) return;
+  // Delete synchronously before the async finalize so a concurrent stop/start
+  // on the same window cannot settle (and thus double-count) this session.
+  state.activeSessions.delete(windowId);
   // A suspended session is finalized at the moment it was suspended, so the
   // idle tail never leaks into the stats.
   await finalizeSession(session, session.suspendedAt ?? now);
-  state.activeSessions.delete(windowId);
   await persistSessions();
 }
 
@@ -368,10 +374,12 @@ async function syncSessionForWindow(windowId: number, now: number): Promise<void
   if (!session || session.suspendedAt) return;
   const seconds = Math.floor((now - session.flushedAt) / 1000);
   if (seconds <= 0) return;
-  await finalizeSession(session, now);
-  // Advance only the accounting cursor, keeping the sub-second remainder;
+  // Claim the cursor synchronously before any await: a concurrent sync then
+  // sees nothing left to flush instead of settling the same span twice.
   // startedAt stays put so the displayed session elapsed runs continuously.
+  const flushFrom = session.flushedAt;
   session.flushedAt += seconds * 1000;
+  await finalizeSession(session, now, flushFrom);
   await persistSessions();
   await debug({
     type: 'recordFlushed',
