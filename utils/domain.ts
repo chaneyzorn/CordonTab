@@ -28,10 +28,10 @@ function isPrivateIpOrLocalhost(hostname: string): boolean {
 export function getDomain(url?: string): string | undefined {
   if (!url) return undefined;
   try {
-    // Unwrap blob: and filesystem: URLs to their inner origin
+    // Unwrap blob:, filesystem: and view-source: URLs to their inner origin
     // (e.g. blob:http://127.0.0.1:3000/uuid -> http://127.0.0.1:3000/uuid)
     let target = url;
-    while (target.startsWith('blob:') || target.startsWith('filesystem:')) {
+    while (target.startsWith('blob:') || target.startsWith('filesystem:') || target.startsWith('view-source:')) {
       target = target.slice(target.indexOf(':') + 1);
     }
     if (!target.startsWith('http://') && !target.startsWith('https://')) return undefined;
@@ -61,6 +61,9 @@ export function isChromeInternalUrl(url?: string): boolean {
   return (
     url.startsWith('chrome://') ||
     url.startsWith('chrome-extension://') ||
+    url.startsWith('chrome-untrusted://') ||
+    url.startsWith('devtools://') ||
+    url.startsWith('view-source:') ||
     url.startsWith('about:') ||
     url.startsWith('edge://') ||
     url.startsWith('data:')
@@ -74,6 +77,12 @@ export function getDomainLabel(url?: string): string | undefined {
   const domain = getDomain(url);
   if (domain) return domain;
 
+  // view-source: of a non-http inner URL (e.g. view-source:chrome://newtab/)
+  if (url.startsWith('view-source:')) {
+    const inner = url.slice('view-source:'.length);
+    if (inner && inner !== url) return getDomainLabel(inner);
+  }
+
   try {
     const parsed = new URL(url);
     const protocol = parsed.protocol;
@@ -85,8 +94,21 @@ export function getDomainLabel(url?: string): string | undefined {
       return path ? `chrome-${path}` : 'chrome-internal';
     }
 
+    if (protocol === 'chrome-untrusted:') {
+      // Sandboxed renderer of Chrome pages (e.g. chrome-untrusted://new-tab-page/)
+      const path = parsed.hostname || parsed.pathname.replace(/^\/+|\/+$/g, '');
+      return path ? `chrome-untrusted-${path}` : 'chrome-internal';
+    }
+
     if (protocol === 'chrome-extension:') {
-      return 'chrome-extension';
+      // Key by the extension's stable ID. Readability is the display layer's
+      // job: own pages map to precise i18n labels, other extensions resolve
+      // through captured tab titles, falling back to a generic label.
+      return parsed.hostname ? `chrome-extension:${parsed.hostname}` : 'chrome-extension';
+    }
+
+    if (protocol === 'devtools:') {
+      return 'devtools';
     }
 
     if (protocol === 'about:') {
@@ -116,10 +138,73 @@ const INTERNAL_PAGE_I18N_KEYS: Record<string, string> = {
   'chrome-downloads': 'pageChromeDownloads',
   'chrome-internal': 'pageBrowserInternal',
   'chrome-extension': 'pageChromeExtension',
+  devtools: 'pageDevtools',
   blank: 'pageBlank',
   'local-file': 'pageLocalFile',
   'data-url': 'pageDataUrl',
 };
+
+// Label (storage key) -> display i18n key. Labels that are real domains
+// return undefined and display raw; readability of special labels is resolved
+// here, never in the storage layer.
+export function getLabelDisplayI18nKey(label?: string): string | undefined {
+  if (!label) return undefined;
+
+  if (label in INTERNAL_PAGE_I18N_KEYS) {
+    return INTERNAL_PAGE_I18N_KEYS[label];
+  }
+
+  // chrome-extension:<id> keys; the bare legacy label is in the map above
+  if (label.startsWith('chrome-extension:')) {
+    return 'pageChromeExtension';
+  }
+
+  if (label.startsWith('chrome-') || label.startsWith('chrome-untrusted-')) {
+    return 'pageBrowserInternal';
+  }
+
+  if (label === 'other') {
+    return 'pageInternal';
+  }
+
+  return undefined;
+}
+
+// Category of a stats label, for the type icons shown next to display names.
+// 'internal' covers browser pages (chrome-*, devtools, about/blank, other).
+export type LabelKind = 'domain' | 'extension' | 'internal' | 'file' | 'data';
+
+export function getLabelKind(label?: string): LabelKind {
+  if (!label) return 'domain';
+  if (label.startsWith('chrome-extension')) return 'extension';
+  if (label === 'local-file') return 'file';
+  if (label === 'data-url') return 'data';
+  if (label === 'devtools' || label === 'other' || label.startsWith('chrome-') || label in INTERNAL_PAGE_I18N_KEYS) {
+    return 'internal';
+  }
+  return 'domain';
+}
+
+// Own extension pages get precise per-page labels (options / blocked / delay).
+const OWN_EXTENSION_PAGE_I18N_KEYS: Record<string, string> = {
+  '/options.html': 'pageOwnOptions',
+  '/blocked.html': 'pageOwnBlocked',
+  '/delay.html': 'pageOwnDelay',
+  '/popup.html': 'pageOwnPopup',
+};
+
+export function getOwnPageI18nKey(url?: string): string | undefined {
+  if (!url?.startsWith('chrome-extension:')) return undefined;
+  try {
+    const ownId = globalThis.chrome?.runtime?.id;
+    if (!ownId) return undefined;
+    const parsed = new URL(url);
+    if (parsed.hostname !== ownId) return undefined;
+    return OWN_EXTENSION_PAGE_I18N_KEYS[parsed.pathname];
+  } catch {
+    return undefined;
+  }
+}
 
 export function getDomainDisplayI18nKey(url?: string): string | undefined {
   if (!url) return undefined;
@@ -127,16 +212,8 @@ export function getDomainDisplayI18nKey(url?: string): string | undefined {
   // Normal websites (including IP addresses like 127.0.0.1) should show their domain as-is
   if (getDomain(url)) return undefined;
 
-  const label = getDomainLabel(url);
-  if (!label) return undefined;
+  const ownKey = getOwnPageI18nKey(url);
+  if (ownKey) return ownKey;
 
-  if (label in INTERNAL_PAGE_I18N_KEYS) {
-    return INTERNAL_PAGE_I18N_KEYS[label];
-  }
-
-  if (label.startsWith('chrome-') || label.startsWith('edge-')) {
-    return 'pageBrowserInternal';
-  }
-
-  return 'pageInternal';
+  return getLabelDisplayI18nKey(getDomainLabel(url)) ?? 'pageInternal';
 }

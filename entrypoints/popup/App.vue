@@ -393,7 +393,10 @@
                 >
                   {{ idx + 1 }}
                 </span>
-                <span class="max-w-[140px] truncate text-sm font-medium text-gray-700">{{ stat.domain }}</span>
+                <LabelIcon :label="stat.domain" class="h-3.5 w-3.5 shrink-0 text-gray-400" />
+                <span class="max-w-[140px] truncate text-sm font-medium text-gray-700">{{
+                  displayLabel(stat.domain)
+                }}</span>
               </div>
               <div class="text-right">
                 <div class="text-xs font-medium text-gray-600">
@@ -455,20 +458,11 @@
               >
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex min-w-0 items-center gap-1.5">
-                    <svg
+                    <LabelIcon
                       v-if="session.domain"
+                      :label="session.domain"
                       class="h-3.5 w-3.5 shrink-0 text-brand-500"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"
-                      />
-                    </svg>
+                    />
                     <svg
                       v-else
                       class="h-3.5 w-3.5 shrink-0 text-brand-500"
@@ -484,7 +478,9 @@
                       />
                     </svg>
                     <span class="shrink-0 text-gray-500">{{ session.domain ? t('debugDomain') : t('debugUrl') }}:</span>
-                    <span class="truncate font-semibold text-gray-900">{{ session.domain || session.url }}</span>
+                    <span class="truncate font-semibold text-gray-900" :title="session.domain || session.url">{{
+                      session.domain ? displayLabel(session.domain, session.url) : session.url
+                    }}</span>
                   </div>
                   <span
                     v-if="session.isFocused"
@@ -554,7 +550,8 @@ import { useModes } from '../../composables/useModes';
 import { useRules } from '../../composables/useRules';
 import { db } from '../../db/dexie';
 import { sendMessage } from '../../utils/messaging';
-import { getDomainDisplayI18nKey } from '../../utils/domain';
+import { useLabelDisplay } from '../../composables/useLabelDisplay';
+import LabelIcon from '../../components/LabelIcon.vue';
 import { sessionElapsedSeconds, sessionUnflushedSeconds } from '../../utils/time';
 
 const {
@@ -580,6 +577,7 @@ const {
 const { range: statsRange, loading: statsLoading, aggregated: rangeStats, load: loadStats } = useStats();
 const { modes: modeList } = useModes();
 const { rules: ruleList } = useRules();
+const { displayLabel } = useLabelDisplay();
 
 // The debug tab is toggled from the options debug page; subscribe live so a
 // change applies to an already-open popup.
@@ -655,9 +653,7 @@ const siteStatusText = computed(() => {
 
 const displayDomain = computed(() => {
   if (!currentSite.value) return '';
-  const key = currentSite.value.url ? getDomainDisplayI18nKey(currentSite.value.url) : undefined;
-  if (key) return t(key);
-  return currentSite.value.domain;
+  return displayLabel(currentSite.value.domain, currentSite.value.url);
 });
 
 const overrideRemaining = computed(() => {

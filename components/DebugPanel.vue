@@ -141,25 +141,14 @@
           </div>
           <div class="space-y-1.5 border-t border-gray-100 pt-3 text-xs">
             <div class="flex items-center gap-2">
-              <svg
-                class="h-3.5 w-3.5 shrink-0 text-brand-500"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"
-                />
-              </svg>
+              <LabelIcon :label="session.domain" class="h-3.5 w-3.5 shrink-0 text-brand-500" />
               <span class="shrink-0 text-gray-500">{{ t('debugDomain') }}:</span>
               <span
                 v-if="session.domain"
                 class="inline-block truncate rounded-full border border-brand-200 bg-white px-2 py-0.5 font-medium text-brand-800"
+                :title="session.domain"
               >
-                {{ session.domain }}
+                {{ displayLabel(session.domain, session.url) }}
               </span>
               <span v-else class="text-gray-500">-</span>
             </div>
@@ -261,6 +250,10 @@ import { liveQuery } from 'dexie';
 import { db, updateSettings } from '../db';
 import { useDebug, DEBUG_EVENT_LIMIT_OPTIONS } from '../composables/useDebug';
 import type { DebugSession } from '../composables/useDebug';
+import { useLabelDisplay } from '../composables/useLabelDisplay';
+import LabelIcon from './LabelIcon.vue';
+
+const { displayLabel } = useLabelDisplay();
 import { formatDuration, sessionElapsedSeconds, sessionUnflushedSeconds } from '../utils/time';
 import type { DebugEventType } from '../db/types';
 

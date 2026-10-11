@@ -50,7 +50,8 @@
                 >
                   {{ idx + 1 }}
                 </span>
-                <span class="text-sm font-medium text-gray-800">{{ stat.domain }}</span>
+                <LabelIcon :label="stat.domain" class="h-3.5 w-3.5 shrink-0 text-gray-400" />
+                <span class="text-sm font-medium text-gray-800">{{ displayLabel(stat.domain) }}</span>
               </div>
             </td>
             <td class="px-5 py-3.5 text-right text-sm font-medium text-gray-600">
@@ -68,6 +69,10 @@
 
 <script setup lang="ts">
 import type { StatsRange } from '../composables/useStats';
+import { useLabelDisplay } from '../composables/useLabelDisplay';
+import LabelIcon from './LabelIcon.vue';
+
+const { displayLabel } = useLabelDisplay();
 
 const props = defineProps<{
   range: StatsRange;

@@ -95,6 +95,12 @@ export interface Settings {
   rulesOwnedMigrated?: boolean;
 }
 
+export interface ExtName {
+  id: string; // extension id (the hostname of chrome-extension://<id>/...)
+  name: string;
+  updatedAt: number;
+}
+
 export type DebugEventType =
   | 'tabActivated'
   | 'tabUpdated'

@@ -1,5 +1,11 @@
 import { matchesPattern, evaluateRule, findBlockingRule, findAllowRule, isCatchAllRule } from '../utils/matcher.ts';
-import { getDomain, getDomainLabel, getDomainDisplayI18nKey } from '../utils/domain.ts';
+import {
+  getDomain,
+  getDomainLabel,
+  getDomainDisplayI18nKey,
+  getLabelDisplayI18nKey,
+  getLabelKind,
+} from '../utils/domain.ts';
 import type { Rule } from '../db/types.ts';
 
 function assert(cond: boolean, msg: string) {
@@ -132,5 +138,47 @@ assert(
   'filesystem URL resolves to inner origin',
 );
 assert(getDomain('blob:chrome://newtab/x') === undefined, 'blob of internal page has no domain');
+
+// Special-path labels: distinguishability lives in the storage key,
+// readability in the display layer
+assert(
+  getDomainLabel('chrome-extension://himokcjfbeklmibjockobblhdpbifdja/options.html') ===
+    'chrome-extension:himokcjfbeklmibjockobblhdpbifdja',
+  'extension page keys by extension id',
+);
+assert(getDomainLabel('edge://newtab/') === 'chrome-newtab', 'edge page shares the chrome- key family');
+assert(getDomainLabel('devtools://devtools/bundled/inspector.html') === 'devtools', 'devtools gets its own key');
+assert(
+  getDomainLabel('chrome-untrusted://new-tab-page/') === 'chrome-untrusted-new-tab-page',
+  'chrome-untrusted parses its page name',
+);
+assert(getDomainLabel('view-source:https://www.youtube.com/') === 'youtube.com', 'view-source attributes inner domain');
+assert(
+  getDomainLabel('view-source:chrome://newtab/') === 'chrome-newtab',
+  'view-source of an internal page recurses to the inner label',
+);
+assert(
+  getDomainDisplayI18nKey('devtools://devtools/bundled/inspector.html') === 'pageDevtools',
+  'devtools display key',
+);
+assert(
+  getDomainDisplayI18nKey('chrome-extension://himokcjfbeklmibjockobblhdpbifdja/options.html') === 'pageChromeExtension',
+  'other extension page display falls back to the generic key',
+);
+assert(
+  getLabelDisplayI18nKey('chrome-extension:himokcjfbeklmibjockobblhdpbifdja') === 'pageChromeExtension',
+  'label-only display resolves the extension fallback key',
+);
+assert(getLabelDisplayI18nKey('devtools') === 'pageDevtools', 'label-only devtools display key');
+assert(getLabelDisplayI18nKey('youtube.com') === undefined, 'real domains display raw');
+
+// Label kinds drive the type icons next to display names
+assert(getLabelKind('chrome-extension:himokcjfbeklmibjockobblhdpbifdja') === 'extension', 'extension kind');
+assert(getLabelKind('chrome-extension') === 'extension', 'legacy extension label kind');
+assert(getLabelKind('chrome-newtab') === 'internal', 'chrome page kind');
+assert(getLabelKind('devtools') === 'internal', 'devtools kind');
+assert(getLabelKind('local-file') === 'file', 'local file kind');
+assert(getLabelKind('data-url') === 'data', 'data url kind');
+assert(getLabelKind('youtube.com') === 'domain', 'real domain kind');
 
 console.log('Matcher smoke tests passed');

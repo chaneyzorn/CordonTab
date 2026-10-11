@@ -7,3 +7,4 @@ export * from './modes';
 export * from './overrides';
 export * from './stats';
 export * from './settings';
+export * from './extNames';

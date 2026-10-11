@@ -458,6 +458,21 @@
   "pageInternal": {
     "message": "Internal page"
   },
+  "pageDevtools": {
+    "message": "Developer Tools"
+  },
+  "pageOwnOptions": {
+    "message": "Options"
+  },
+  "pageOwnBlocked": {
+    "message": "Blocked page"
+  },
+  "pageOwnDelay": {
+    "message": "Delay page"
+  },
+  "pageOwnPopup": {
+    "message": "Popup"
+  },
   "minutesShort": {
     "message": "m"
   },

@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { EventRecord, Rule, Mode, DomainStat, Settings, DebugEvent, Override } from './types';
+import type { EventRecord, Rule, Mode, DomainStat, Settings, DebugEvent, Override, ExtName } from './types';
 
 export class CordonTabDatabase extends Dexie {
   events!: EntityTable<EventRecord, 'id'>;
@@ -9,6 +9,7 @@ export class CordonTabDatabase extends Dexie {
   overrides!: EntityTable<Override, 'id'>;
   stats!: EntityTable<DomainStat, 'id'>;
   settings!: EntityTable<Settings, 'id'>;
+  extNames!: EntityTable<ExtName, 'id'>;
 
   constructor() {
     super('CordonTabDatabase');
@@ -28,6 +29,10 @@ export class CordonTabDatabase extends Dexie {
     // Rules are owned by a single mode via rule.modeId
     this.version(5).stores({
       rules: 'id, name, enabled, modeId',
+    });
+    // Display-name hints for other extensions' pages, keyed by extension id
+    this.version(6).stores({
+      extNames: 'id',
     });
   }
 }

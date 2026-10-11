@@ -18,6 +18,7 @@ import {
   cleanupExpiredOverrides,
   getActiveOverride,
   deleteEmptyDomainStats,
+  upsertExtName,
 } from '../db';
 import { state } from './state';
 import type { ActiveSession } from './state';
@@ -323,8 +324,24 @@ async function getActiveTabsInAllWindows(): Promise<chrome.tabs.Tab[]> {
   return tabs;
 }
 
+// Other extensions' pages expose no readable identifier of their own; the tab
+// title is the best available name hint. Cached by extension id for the
+// display layer; our own id is skipped since its name is known statically.
+function captureExtensionName(tab: chrome.tabs.Tab): void {
+  if (!tab.url?.startsWith('chrome-extension:') || !tab.title) return;
+  try {
+    const id = new URL(tab.url).hostname;
+    if (!id || id === chrome.runtime.id) return;
+    upsertExtName(id, tab.title).catch(() => {});
+  } catch {
+    // ignore
+  }
+}
+
 async function startSession(tab: chrome.tabs.Tab, now: number): Promise<void> {
   if (!tab.id || !tab.windowId) return;
+
+  captureExtensionName(tab);
 
   const windowId = tab.windowId;
   await stopSessionForWindow(windowId, now);
@@ -480,6 +497,8 @@ export async function handleTabUpdated(
   const settings = await getSettings();
 
   if (!(await shouldTrackWindow(windowId, settings.trackBackgroundWindows))) return;
+
+  captureExtensionName(tab);
 
   const now = Date.now();
   const session = state.activeSessions.get(windowId);

@@ -458,6 +458,21 @@
   "pageInternal": {
     "message": "内置页面"
   },
+  "pageDevtools": {
+    "message": "开发者工具"
+  },
+  "pageOwnOptions": {
+    "message": "设置页"
+  },
+  "pageOwnBlocked": {
+    "message": "拦截页"
+  },
+  "pageOwnDelay": {
+    "message": "延迟页"
+  },
+  "pageOwnPopup": {
+    "message": "弹窗"
+  },
   "minutesShort": {
     "message": "分"
   },
