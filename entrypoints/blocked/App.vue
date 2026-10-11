@@ -43,7 +43,7 @@
         </div>
       </div>
 
-      <div class="mt-5 flex justify-end">
+      <div class="mt-5 flex justify-center">
         <BrandMark />
       </div>
     </div>

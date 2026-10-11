@@ -24,7 +24,8 @@
         </div>
       </div>
 
-      <h2 class="mb-3 text-xl font-semibold text-gray-900">{{ t('delayGateTitle') }}</h2>
+      <h2 class="mb-1 text-xl font-semibold text-gray-900">{{ t('delayGateTitle') }}</h2>
+      <p class="mb-5 text-xs text-gray-400">{{ t('delayGateHint') }}</p>
 
       <div v-if="modeName" class="mb-5 flex justify-center">
         <span class="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">
@@ -34,8 +35,7 @@
 
       <RuleInfoCard :domain="domain" :rule-name="ruleName" :used-seconds="usedSeconds" :limit-seconds="limitSeconds" />
 
-      <div class="mt-5 flex items-center justify-between">
-        <p class="text-xs text-gray-400">{{ t('delayGateHint') }}</p>
+      <div class="mt-5 flex justify-center">
         <BrandMark />
       </div>
     </div>
