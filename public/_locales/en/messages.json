@@ -73,12 +73,6 @@
   "ruleLimit": {
     "message": "Daily limit"
   },
-  "ruleLimitHint": {
-    "message": "Counted against total daily usage of matching sites."
-  },
-  "ruleNoLimit": {
-    "message": "No limit"
-  },
   "ruleLimitShort": {
     "message": "Limit"
   },

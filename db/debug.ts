@@ -17,6 +17,13 @@ export async function logDebugEvent(record: Omit<DebugEvent, 'id'>): Promise<num
   return (await db.debugEvents.add(record as DebugEvent))!;
 }
 
+// Fire-and-forget variant for instrumentation call sites.
+export async function debug(record: Omit<DebugEvent, 'id'>): Promise<void> {
+  await logDebugEvent(record).catch(() => {
+    // ignore
+  });
+}
+
 export async function getDebugEvents(limit = 100): Promise<DebugEvent[]> {
   return await db.debugEvents.orderBy('timestamp').reverse().limit(limit).toArray();
 }

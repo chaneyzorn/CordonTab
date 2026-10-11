@@ -73,12 +73,6 @@
   "ruleLimit": {
     "message": "每日限额"
   },
-  "ruleLimitHint": {
-    "message": "按匹配站点的全天累计时长计算。"
-  },
-  "ruleNoLimit": {
-    "message": "无限制"
-  },
   "ruleLimitShort": {
     "message": "限额"
   },

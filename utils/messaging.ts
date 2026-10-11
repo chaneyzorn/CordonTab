@@ -81,7 +81,6 @@ export interface BlockMessage extends BaseMessage {
   limitSeconds?: number;
   modeName: string;
   reason: 'limit' | 'schedule' | 'always';
-  delaySeconds?: number;
   allowOverride?: boolean;
 }
 

@@ -18,14 +18,14 @@ import {
   clearDebugEvents,
   switchMode,
   applyOverride,
+} from '../background/tracker';
+import { evaluateAndNotify, handleBeforeNavigate, grantDelayPass } from '../background/interception';
+import {
   quickBlockDomain,
   quickOverrideDomain,
   quickRemoveDomainFromMode,
   cancelOverride,
-  evaluateAndNotify,
-  handleBeforeNavigate,
-  grantDelayPass,
-} from '../background/tracker';
+} from '../background/quick-actions';
 import { getDomain } from '../utils/domain';
 import type {
   ExtensionMessage,
