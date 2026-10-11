@@ -30,6 +30,7 @@ import { evaluateAndNotify } from './interception';
 const AGGREGATION_INTERVAL_MINUTES = 1;
 const IDLE_DETECTION_SECONDS = 60;
 const SESSIONS_STORAGE_KEY = 'activeSessions';
+const COUNTED_TABS_STORAGE_KEY = 'countedTabs';
 
 // activeSessions lives in the service worker's memory, which Chrome reclaims
 // after ~30s idle. Mirror every mutation to chrome.storage.session so a worker
@@ -49,6 +50,26 @@ async function restoreSessions(): Promise<void> {
   for (const session of list) {
     if (session && typeof session.windowId === 'number' && typeof session.startedAt === 'number') {
       state.activeSessions.set(session.windowId, session);
+    }
+  }
+}
+
+// countedTabs guards open-count against double counting; without persistence a
+// worker restart would forget what each tab already counted and inflate the
+// open count on the next startSession.
+async function persistCountedTabs(): Promise<void> {
+  await chrome.storage.session.set({
+    [COUNTED_TABS_STORAGE_KEY]: Array.from(state.countedTabs.entries()),
+  });
+}
+
+async function restoreCountedTabs(): Promise<void> {
+  const data = await chrome.storage.session.get(COUNTED_TABS_STORAGE_KEY);
+  const list = data[COUNTED_TABS_STORAGE_KEY] as [number, string][] | undefined;
+  if (!list) return;
+  for (const [tabId, domain] of list) {
+    if (typeof tabId === 'number' && typeof domain === 'string') {
+      state.countedTabs.set(tabId, domain);
     }
   }
 }
@@ -116,6 +137,7 @@ export async function startupTracking(): Promise<void> {
   // Resume sessions persisted before a service worker restart. Without this,
   // the time between the worker's death and its next wake would be lost.
   await restoreSessions().catch(console.error);
+  await restoreCountedTabs().catch(console.error);
 
   // The in-memory idle state resets to 'active' on every worker start; ask the
   // browser for the real state so we don't time a locked or idle machine.
@@ -278,6 +300,7 @@ async function startSession(tab: chrome.tabs.Tab, now: number): Promise<void> {
     const lastCounted = state.countedTabs.get(tab.id);
     if (lastCounted !== domain) {
       state.countedTabs.set(tab.id, domain);
+      await persistCountedTabs();
       incrementOpenCount(dateString(now), domain, now).catch(console.error);
       await debug({
         type: 'recordFlushed',
@@ -483,6 +506,7 @@ export async function handleTabRemoved(tabId: number, removeInfo?: chrome.tabs.T
   }
 
   state.countedTabs.delete(tabId);
+  await persistCountedTabs();
   state.blockedTabs.delete(tabId);
   state.recentRedirects.delete(tabId);
   state.delayPasses.delete(tabId);
