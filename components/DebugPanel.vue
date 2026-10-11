@@ -20,6 +20,26 @@
       </div>
     </div>
 
+    <!-- Popup debug tab switch -->
+    <div class="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-semibold text-gray-900">{{ t('popupDebugTabTitle') }}</h3>
+          <p class="mt-1 text-xs text-gray-500">{{ t('popupDebugTabDescription') }}</p>
+        </div>
+        <button
+          class="relative inline-flex h-7 w-12 items-center rounded-full transition-colors duration-200"
+          :class="popupDebugTab ? 'bg-brand-400' : 'bg-gray-200'"
+          @click="togglePopupDebugTab"
+        >
+          <span
+            class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-200"
+            :class="popupDebugTab ? 'translate-x-6' : 'translate-x-1'"
+          />
+        </button>
+      </div>
+    </div>
+
     <!-- Current state -->
     <div class="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
       <div class="mb-4 flex items-center justify-between">
@@ -237,6 +257,8 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
+import { liveQuery } from 'dexie';
+import { db, updateSettings } from '../db';
 import { useDebug, DEBUG_EVENT_LIMIT_OPTIONS } from '../composables/useDebug';
 import type { DebugSession } from '../composables/useDebug';
 import { formatDuration, sessionElapsedSeconds, sessionUnflushedSeconds } from '../utils/time';
@@ -290,6 +312,23 @@ const idleStateDotClass = computed(() => (debug.state.value?.idleState === 'acti
 function toggleDebug() {
   const enabled = !debug.state.value?.debugEnabled;
   debug.setDebugEnabled(enabled);
+}
+
+// Whether the popup shows its debug tab. Pure rendering flag, so the options
+// page writes it directly and the popup subscribes via liveQuery.
+const popupDebugTab = ref(true);
+let settingsSub: import('dexie').Subscription | undefined;
+onMounted(() => {
+  settingsSub = liveQuery(() => db.settings.get('global')).subscribe({
+    next: (s) => {
+      popupDebugTab.value = s?.popupDebugTab ?? false;
+    },
+  });
+});
+onUnmounted(() => settingsSub?.unsubscribe());
+
+function togglePopupDebugTab() {
+  updateSettings({ popupDebugTab: !popupDebugTab.value });
 }
 
 function formatTime(timestamp: number): string {

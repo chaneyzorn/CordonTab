@@ -467,6 +467,12 @@
   "openFullDebug": {
     "message": "打开完整调试"
   },
+  "popupDebugTabTitle": {
+    "message": "在 Popup 中显示调试页"
+  },
+  "popupDebugTabDescription": {
+    "message": "控制 Popup 顶部是否出现「调试」标签页。"
+  },
   "actionAllow": {
     "message": "放行"
   },

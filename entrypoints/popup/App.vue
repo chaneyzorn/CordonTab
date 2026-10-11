@@ -547,10 +547,12 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
+import { liveQuery } from 'dexie';
 import { useExtensionState } from '../../composables/useExtensionState';
 import { useStats } from '../../composables/useStats';
 import { useModes } from '../../composables/useModes';
 import { useRules } from '../../composables/useRules';
+import { db } from '../../db/dexie';
 import { sendMessage } from '../../utils/messaging';
 import { getDomainDisplayI18nKey } from '../../utils/domain';
 import { sessionElapsedSeconds, sessionUnflushedSeconds } from '../../utils/time';
@@ -579,6 +581,19 @@ const { range: statsRange, loading: statsLoading, aggregated: rangeStats, load: 
 const { modes: modeList } = useModes();
 const { rules: ruleList } = useRules();
 
+// The debug tab is toggled from the options debug page; subscribe live so a
+// change applies to an already-open popup.
+const popupDebugTab = ref(false);
+let settingsSub: import('dexie').Subscription | undefined;
+onMounted(() => {
+  settingsSub = liveQuery(() => db.settings.get('global')).subscribe({
+    next: (s) => {
+      popupDebugTab.value = s?.popupDebugTab ?? false;
+    },
+  });
+});
+onUnmounted(() => settingsSub?.unsubscribe());
+
 function modeRuleSummary(modeId: string): string {
   const owned = ruleList.value.filter((r) => r.modeId === modeId);
   const block = owned.filter((r) => r.action !== 'allow').length;
@@ -602,11 +617,21 @@ onUnmounted(() => {
 const activeTab = ref<'now' | 'stats' | 'debug'>('now');
 const statsRanges = ['today', 'week', 'month'] as const;
 
-const tabs = computed(() => [
-  { id: 'now' as const, label: t('popupTabNow') },
-  { id: 'stats' as const, label: t('popupTabStats') },
-  { id: 'debug' as const, label: t('popupTabDebug') },
-]);
+const tabs = computed(() => {
+  const list: { id: 'now' | 'stats' | 'debug'; label: string }[] = [
+    { id: 'now', label: t('popupTabNow') },
+    { id: 'stats', label: t('popupTabStats') },
+  ];
+  if (popupDebugTab.value) {
+    list.push({ id: 'debug', label: t('popupTabDebug') });
+  }
+  return list;
+});
+
+// Fall back to the now tab if the debug tab disappears while selected.
+watch(popupDebugTab, (enabled) => {
+  if (!enabled && activeTab.value === 'debug') activeTab.value = 'now';
+});
 
 const overrideMinutes = [5, 15, 30, 60];
 

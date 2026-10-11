@@ -467,6 +467,12 @@
   "openFullDebug": {
     "message": "Open full debug"
   },
+  "popupDebugTabTitle": {
+    "message": "Show debug tab in popup"
+  },
+  "popupDebugTabDescription": {
+    "message": "Controls whether the popup shows the debug tab."
+  },
   "actionAllow": {
     "message": "Allow"
   },

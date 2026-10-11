@@ -87,6 +87,9 @@ export interface Settings {
   debugEnabled: boolean;
   trackBackgroundWindows: boolean;
   debugEventsGeneration: number;
+  // Whether the popup shows the debug tab (toggled from the options debug
+  // page). Off by default: debug info is not something regular users need.
+  popupDebugTab: boolean;
   presetsSeeded?: boolean;
   actionsMigrated?: boolean;
   rulesOwnedMigrated?: boolean;

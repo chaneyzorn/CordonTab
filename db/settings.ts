@@ -10,6 +10,7 @@ const DEFAULT_SETTINGS: Settings = {
   debugEnabled: false,
   trackBackgroundWindows: false,
   debugEventsGeneration: 0,
+  popupDebugTab: false,
   presetsSeeded: false,
   actionsMigrated: false,
 };
