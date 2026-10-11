@@ -47,9 +47,7 @@ export default defineContentScript({
       (document.head || document.documentElement).appendChild(prehideStyle);
     }
 
-    let prehideReleased = false;
     function releasePrehide(): void {
-      prehideReleased = true;
       prehideStyle?.remove();
       prehideStyle = null;
     }

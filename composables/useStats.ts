@@ -18,7 +18,11 @@ export function useStats() {
         existing.totalSeconds += s.totalSeconds;
         existing.openCount += s.openCount;
       } else {
-        map.set(s.domain, { domain: s.domain, totalSeconds: s.totalSeconds, openCount: s.openCount });
+        map.set(s.domain, {
+          domain: s.domain,
+          totalSeconds: s.totalSeconds,
+          openCount: s.openCount,
+        });
       }
     }
     return Array.from(map.values()).sort((a, b) => b.totalSeconds - a.totalSeconds);

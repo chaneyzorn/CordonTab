@@ -13,7 +13,7 @@ export function matchesPattern(
   url: string,
   domain: string | undefined,
   matchType: MatchType,
-  pattern: string
+  pattern: string,
 ): boolean {
   if (!pattern) return false;
   try {
@@ -48,7 +48,7 @@ export function evaluateRule(
   url: string,
   domain: string | undefined,
   usedSecondsToday: number,
-  now: Date = new Date()
+  now: Date = new Date(),
 ): MatchResult {
   if (!rule.enabled) return { matched: false };
   if (!matchesPattern(url, domain, rule.matchType, rule.pattern)) return { matched: false };
@@ -73,7 +73,7 @@ export function findBlockingResult(
   url: string,
   domain: string | undefined,
   usedSecondsToday: number,
-  now: Date = new Date()
+  now: Date = new Date(),
 ): MatchResult | undefined {
   for (const rule of rules) {
     const result = evaluateRule(rule, url, domain, usedSecondsToday, now);
@@ -87,7 +87,7 @@ export function findBlockingRule(
   url: string,
   domain: string | undefined,
   usedSecondsToday: number,
-  now: Date = new Date()
+  now: Date = new Date(),
 ): Rule | undefined {
   return findBlockingResult(rules, url, domain, usedSecondsToday, now)?.rule;
 }

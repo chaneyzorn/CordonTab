@@ -54,7 +54,9 @@
             <div class="text-xs text-gray-400">{{ rule.pattern }}</div>
           </div>
         </label>
-        <p v-if="!rules.length" class="py-4 text-center text-sm text-gray-400">{{ t('noRules') }}</p>
+        <p v-if="!rules.length" class="py-4 text-center text-sm text-gray-400">
+          {{ t('noRules') }}
+        </p>
       </div>
     </div>
 

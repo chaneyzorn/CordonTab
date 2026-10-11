@@ -1,12 +1,4 @@
-import {
-  logEvent,
-  debug,
-  getStat,
-  getAllRules,
-  getModeById,
-  getSettings,
-  hasActiveOverride,
-} from '../db';
+import { logEvent, debug, getStat, getAllRules, getModeById, getSettings, hasActiveOverride } from '../db';
 import { state } from './state';
 import type { Rule } from '../db/types';
 import { getDomain, isChromeInternalUrl } from '../utils/domain';
@@ -49,7 +41,7 @@ function buildInterceptPageUrl(
   rule: Rule,
   modeName: string,
   reason: string,
-  usedSeconds: number
+  usedSeconds: number,
 ): string {
   const params = new URLSearchParams({ from, domain, rule: rule.name, mode: modeName, reason });
   params.set('used', String(Math.round(usedSeconds)));
@@ -85,7 +77,15 @@ export async function handleBeforeNavigate(tabId: number, url: string): Promise<
       state.delayPasses.delete(tabId);
       return;
     }
-    target = buildInterceptPageUrl('delay', url, domain, rule, evaluated.modeName, evaluated.result.reason ?? 'schedule', evaluated.usedSeconds);
+    target = buildInterceptPageUrl(
+      'delay',
+      url,
+      domain,
+      rule,
+      evaluated.modeName,
+      evaluated.result.reason ?? 'schedule',
+      evaluated.usedSeconds,
+    );
   } else if (rule.action === 'redirect' && rule.redirectUrl) {
     // Loop guards: never redirect onto the URL being navigated to, and never
     // bounce a tab to the same target twice within a short window.
@@ -95,7 +95,15 @@ export async function handleBeforeNavigate(tabId: number, url: string): Promise<
     state.recentRedirects.set(tabId, { url: rule.redirectUrl, at: Date.now() });
     target = rule.redirectUrl;
   } else {
-    target = buildInterceptPageUrl('blocked', url, domain, rule, evaluated.modeName, evaluated.result.reason ?? 'schedule', evaluated.usedSeconds);
+    target = buildInterceptPageUrl(
+      'blocked',
+      url,
+      domain,
+      rule,
+      evaluated.modeName,
+      evaluated.result.reason ?? 'schedule',
+      evaluated.usedSeconds,
+    );
   }
 
   await chrome.tabs.update(tabId, { url: target }).catch(() => {});
@@ -114,7 +122,7 @@ export async function handleBeforeNavigate(tabId: number, url: string): Promise<
 export async function evaluateAndNotify(
   tabId: number,
   url: string | undefined,
-  domain: string | undefined
+  domain: string | undefined,
 ): Promise<Rule | undefined> {
   if (!domain || !url || isChromeInternalUrl(url)) {
     await sendAllow(tabId);

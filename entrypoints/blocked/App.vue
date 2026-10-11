@@ -13,7 +13,9 @@
       <h1 class="mb-3 text-xl font-semibold text-gray-900">{{ blockTitle }}</h1>
 
       <div v-if="modeLabel" class="mb-5 flex justify-center">
-        <span class="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">
+        <span
+          class="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700"
+        >
           {{ modeLabel }}
         </span>
       </div>

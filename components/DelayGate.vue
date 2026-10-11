@@ -1,5 +1,7 @@
 <template>
-  <div class="fixed inset-0 z-[2147483647] flex flex-col items-center justify-center bg-gradient-to-b from-brand-50 to-white p-6">
+  <div
+    class="fixed inset-0 z-[2147483647] flex flex-col items-center justify-center bg-gradient-to-b from-brand-50 to-white p-6"
+  >
     <div class="w-full max-w-sm rounded-2xl border border-gray-100 bg-white p-8 text-center shadow-sm">
       <div class="mb-4 flex justify-center">
         <div class="relative h-24 w-24">
@@ -28,7 +30,9 @@
       <p class="mb-5 text-xs text-gray-400">{{ t('delayGateHint') }}</p>
 
       <div v-if="modeName" class="mb-5 flex justify-center">
-        <span class="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">
+        <span
+          class="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700"
+        >
           {{ displayModeName }}
         </span>
       </div>

@@ -8,15 +8,25 @@
     >
       <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-600">
         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M12 3l9.5 16.5a1 1 0 01-.87 1.5H3.37a1 1 0 01-.87-1.5L12 3z" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 9v4m0 4h.01M12 3l9.5 16.5a1 1 0 01-.87 1.5H3.37a1 1 0 01-.87-1.5L12 3z"
+          />
         </svg>
       </span>
       <span class="truncate text-xs text-gray-600">
         <span class="font-medium text-gray-800">{{ displayName(rule.name) }}</span>
         · {{ domain }}
-        <template v-if="limitSeconds"> · {{ formatDuration(usedSeconds) }} / {{ formatDuration(limitSeconds) }}</template>
+        <template v-if="limitSeconds">
+          · {{ formatDuration(usedSeconds) }} / {{ formatDuration(limitSeconds) }}</template
+        >
       </span>
-      <BrandMark class="shrink-0 border-l border-gray-100 pl-2" icon-class="h-3 w-3" text-class="text-[10px] text-gray-400" />
+      <BrandMark
+        class="shrink-0 border-l border-gray-100 pl-2"
+        icon-class="h-3 w-3"
+        text-class="text-[10px] text-gray-400"
+      />
       <button
         class="shrink-0 rounded-full p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
         @click="$emit('dismiss')"

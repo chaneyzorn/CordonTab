@@ -8,13 +8,7 @@
     <div class="field-row items-center">
       <label class="field-label">{{ t('ruleName') }}</label>
       <div class="field-control">
-        <input
-          v-model="form.name"
-          type="text"
-          required
-          class="input-base w-full"
-          :placeholder="t('ruleName')"
-        />
+        <input v-model="form.name" type="text" required class="input-base w-full" :placeholder="t('ruleName')" />
       </div>
     </div>
 
@@ -28,7 +22,11 @@
             :key="opt.value"
             type="button"
             class="flex-1 rounded-full px-2.5 py-1.5 text-xs font-medium transition-all duration-200"
-            :class="limitMode === opt.value ? 'border border-brand-200 bg-white text-brand-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+            :class="
+              limitMode === opt.value
+                ? 'border border-brand-200 bg-white text-brand-800 shadow-sm'
+                : 'text-gray-500 hover:text-gray-700'
+            "
             @click="limitMode = opt.value"
           >
             {{ t(opt.label) }}
@@ -37,7 +35,9 @@
         <div v-if="limitMode === 'limited'">
           <div class="mb-1 flex items-center justify-between">
             <span class="text-xs text-gray-400">5 – 180 {{ t('minutesShort') }}</span>
-            <span class="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">{{ limitLabel }}</span>
+            <span class="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">{{
+              limitLabel
+            }}</span>
           </div>
           <input
             v-model.number="limitMinutes"
@@ -70,7 +70,11 @@
             :key="opt.value"
             type="button"
             class="flex-1 rounded-full px-2.5 py-1.5 text-xs font-medium transition-all duration-200"
-            :class="form.matchType === opt.value ? 'border border-brand-200 bg-white text-brand-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+            :class="
+              form.matchType === opt.value
+                ? 'border border-brand-200 bg-white text-brand-800 shadow-sm'
+                : 'text-gray-500 hover:text-gray-700'
+            "
             @click="form.matchType = opt.value"
           >
             {{ t(opt.label) }}
@@ -104,7 +108,11 @@
             :key="opt.value"
             type="button"
             class="flex-1 rounded-full px-2 py-1.5 text-xs font-medium transition-all duration-200"
-            :class="form.action === opt.value ? 'border border-brand-200 bg-white text-brand-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+            :class="
+              form.action === opt.value
+                ? 'border border-brand-200 bg-white text-brand-800 shadow-sm'
+                : 'text-gray-500 hover:text-gray-700'
+            "
             @click="form.action = opt.value"
           >
             {{ t(opt.label) }}
@@ -114,7 +122,9 @@
         <div v-if="form.action === 'delay'" class="rounded-xl border border-gray-200 bg-white p-3">
           <div class="mb-1 flex items-center justify-between">
             <span class="text-xs text-gray-400">5 – 60 {{ t('secondsShort') }}</span>
-            <span class="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">{{ form.delaySeconds }}{{ t('secondsShort') }}</span>
+            <span class="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700"
+              >{{ form.delaySeconds }}{{ t('secondsShort') }}</span
+            >
           </div>
           <input
             v-model.number="form.delaySeconds"
@@ -127,12 +137,7 @@
         </div>
 
         <div v-else-if="form.action === 'redirect'">
-          <input
-            v-model="form.redirectUrl"
-            type="url"
-            class="input-base w-full"
-            placeholder="https://example.com"
-          />
+          <input v-model="form.redirectUrl" type="url" class="input-base w-full" placeholder="https://example.com" />
           <p class="mt-1 text-xs text-gray-400">{{ t('redirectUrlHint') }}</p>
         </div>
 
@@ -160,7 +165,9 @@
     <div class="field-row items-start">
       <label class="field-label">{{ t('ruleSchedule') }}</label>
       <div class="field-control space-y-2">
-        <p v-if="!form.schedule?.length" class="text-xs text-gray-400">{{ t('ruleScheduleHint') }}</p>
+        <p v-if="!form.schedule?.length" class="text-xs text-gray-400">
+          {{ t('ruleScheduleHint') }}
+        </p>
         <div
           v-for="(window, idx) in form.schedule"
           :key="idx"
@@ -172,15 +179,27 @@
               :key="day - 1"
               type="button"
               class="h-7 w-7 rounded-full text-[10px] font-medium transition-all duration-200"
-              :class="window.days.includes(day - 1) ? 'border border-brand-400 bg-brand-400 text-white shadow-sm shadow-brand-400/20' : 'border border-gray-200 bg-white text-gray-500 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700'"
+              :class="
+                window.days.includes(day - 1)
+                  ? 'border border-brand-400 bg-brand-400 text-white shadow-sm shadow-brand-400/20'
+                  : 'border border-gray-200 bg-white text-gray-500 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700'
+              "
               @click="toggleDay(window, day - 1)"
             >
               {{ dayLabel(day - 1) }}
             </button>
           </div>
           <div class="flex items-center gap-2">
-            <div class="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-2.5 py-1.5 transition-all focus-within:border-brand-300 focus-within:ring-2 focus-within:ring-brand-500/10">
-              <svg class="h-3.5 w-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <div
+              class="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-2.5 py-1.5 transition-all focus-within:border-brand-300 focus-within:ring-2 focus-within:ring-brand-500/10"
+            >
+              <svg
+                class="h-3.5 w-3.5 text-gray-400"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
                 <circle cx="12" cy="12" r="9" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
               </svg>
@@ -202,8 +221,16 @@
               </select>
             </div>
             <span class="text-gray-300">→</span>
-            <div class="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-2.5 py-1.5 transition-all focus-within:border-brand-300 focus-within:ring-2 focus-within:ring-brand-500/10">
-              <svg class="h-3.5 w-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <div
+              class="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-2.5 py-1.5 transition-all focus-within:border-brand-300 focus-within:ring-2 focus-within:ring-brand-500/10"
+            >
+              <svg
+                class="h-3.5 w-3.5 text-gray-400"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
                 <circle cx="12" cy="12" r="9" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
               </svg>
@@ -364,7 +391,15 @@ const actionOptions = [
   { value: 'redirect', label: 'actionRedirect' },
 ] as const;
 
-const dayKeys = ['daySunShort', 'dayMonShort', 'dayTueShort', 'dayWedShort', 'dayThuShort', 'dayFriShort', 'daySatShort'];
+const dayKeys = [
+  'daySunShort',
+  'dayMonShort',
+  'dayTueShort',
+  'dayWedShort',
+  'dayThuShort',
+  'dayFriShort',
+  'daySatShort',
+];
 
 const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
 const minutes = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
@@ -393,9 +428,7 @@ function getMinute(time: string): string {
 
 function onTimePartChange(window: TimeWindow, key: 'start' | 'end', part: 'hour' | 'minute', event: Event) {
   const value = (event.target as HTMLSelectElement).value;
-  window[key] = part === 'hour'
-    ? `${value}:${getMinute(window[key])}`
-    : `${getHour(window[key])}:${value}`;
+  window[key] = part === 'hour' ? `${value}:${getMinute(window[key])}` : `${getHour(window[key])}:${value}`;
 }
 
 function addWindow() {
@@ -496,7 +529,9 @@ function submit() {
   border: 2px solid #fff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 .range-brand::-webkit-slider-thumb:hover {
   transform: scale(1.1);
@@ -515,7 +550,9 @@ function submit() {
   border: 2px solid #fff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 .range-brand::-moz-range-thumb:hover {
   transform: scale(1.1);

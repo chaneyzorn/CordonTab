@@ -1,4 +1,4 @@
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import type { Mode, DomainStat } from '../db/types';
 import type { ExtensionStatus, CurrentSiteStatus } from '../utils/messaging';
 import { sendMessage } from '../utils/messaging';

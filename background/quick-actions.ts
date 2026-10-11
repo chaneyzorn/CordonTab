@@ -33,7 +33,7 @@ export async function quickBlockDomain(domain: string): Promise<void> {
       r.action !== 'warn' &&
       r.action !== 'delay' &&
       r.matchType === 'domain' &&
-      r.pattern.toLowerCase() === domain.toLowerCase()
+      r.pattern.toLowerCase() === domain.toLowerCase(),
   );
 
   if (existingRule) {
@@ -124,12 +124,7 @@ export async function quickRemoveDomainFromMode(domain: string): Promise<void> {
 
   const rules = await getAllRules();
   const matchingRuleIds = rules
-    .filter(
-      (r) =>
-        r.enabled &&
-        mode.ruleIds.includes(r.id) &&
-        matchesDomainRule(r.matchType, r.pattern, domain)
-    )
+    .filter((r) => r.enabled && mode.ruleIds.includes(r.id) && matchesDomainRule(r.matchType, r.pattern, domain))
     .map((r) => r.id);
 
   if (matchingRuleIds.length > 0) {

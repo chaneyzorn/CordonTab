@@ -18,10 +18,7 @@ export function useModes() {
     subscription?.unsubscribe();
     // settings.activeModeId is the single source of truth for the active mode
     subscription = liveQuery(async () => {
-      const [modesList, settings] = await Promise.all([
-        db.modes.orderBy('order').toArray(),
-        db.settings.get('global'),
-      ]);
+      const [modesList, settings] = await Promise.all([db.modes.orderBy('order').toArray(), db.settings.get('global')]);
       return { modes: modesList, activeId: settings?.activeModeId };
     }).subscribe({
       next: (data) => {

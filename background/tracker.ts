@@ -16,13 +16,11 @@ import {
   clearDebugEvents,
   createOverride,
   cleanupExpiredOverrides,
-  deleteOverridesForDomain,
   getActiveOverride,
   deleteEmptyDomainStats,
 } from '../db';
 import { state } from './state';
 import type { ActiveSession } from './state';
-import type { Rule } from '../db/types';
 import { getDomain, getDomainLabel, isChromeInternalUrl } from '../utils/domain';
 import { dateString } from '../utils/time';
 import { findBlockingResult } from '../utils/matcher';
@@ -30,8 +28,6 @@ import { PRESET_MODES, PRESET_RULES } from '../utils/constants';
 import { evaluateAndNotify } from './interception';
 
 const AGGREGATION_INTERVAL_MINUTES = 1;
-
-let lastAlarmName: string | null = null;
 
 export async function initializeDatabase(): Promise<void> {
   const settings = await getSettings();
@@ -287,7 +283,7 @@ export async function handleTabActivated(activeInfo: chrome.tabs.TabActiveInfo):
 export async function handleTabUpdated(
   tabId: number,
   changeInfo: chrome.tabs.TabChangeInfo,
-  tab: chrome.tabs.Tab
+  tab: chrome.tabs.Tab,
 ): Promise<void> {
   if (!tab.active || !tab.windowId) return;
   const windowId = tab.windowId;

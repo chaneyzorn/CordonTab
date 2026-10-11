@@ -24,7 +24,9 @@
     <div class="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
       <div class="mb-4 flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <h3 class="text-sm font-semibold text-gray-900">{{ t('debugCurrentState') }}</h3>
+          <h3 class="text-sm font-semibold text-gray-900">
+            {{ t('debugCurrentState') }}
+          </h3>
           <span class="relative flex h-2 w-2">
             <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-400 opacity-75" />
             <span class="relative inline-flex h-2 w-2 rounded-full bg-brand-500" />
@@ -32,10 +34,15 @@
         </div>
         <div class="flex items-center gap-3 text-xs">
           <span class="rounded-full border border-gray-200 bg-white px-2 py-1 font-medium text-gray-800">
-            idle: <span :class="debug.state.value?.idleState === 'active' ? 'text-brand-700' : 'text-amber-700'">{{ debug.state.value?.idleState }}</span>
+            idle:
+            <span :class="debug.state.value?.idleState === 'active' ? 'text-brand-700' : 'text-amber-700'">{{
+              debug.state.value?.idleState
+            }}</span>
           </span>
           <span class="text-gray-400">
-            {{ debug.state.value?.activeSessionCount || 0 }} session{{ debug.state.value?.activeSessionCount === 1 ? '' : 's' }}
+            {{ debug.state.value?.activeSessionCount || 0 }} session{{
+              debug.state.value?.activeSessionCount === 1 ? '' : 's'
+            }}
           </span>
         </div>
       </div>
@@ -48,9 +55,11 @@
           v-for="session in debug.state.value.activeSessions"
           :key="session.windowId"
           class="relative overflow-hidden rounded-xl border p-4 text-sm transition-all duration-200"
-          :class="session.isFocused
-            ? 'border-brand-200 bg-brand-50 shadow-sm ring-1 ring-brand-100'
-            : 'border-gray-100 bg-white hover:border-brand-100 hover:shadow-sm'"
+          :class="
+            session.isFocused
+              ? 'border-brand-200 bg-brand-50 shadow-sm ring-1 ring-brand-100'
+              : 'border-gray-100 bg-white hover:border-brand-100 hover:shadow-sm'
+          "
         >
           <div class="mb-3 flex items-start justify-between gap-4">
             <div class="flex items-center gap-2">
@@ -59,13 +68,20 @@
                 :class="session.isFocused ? 'bg-brand-100 text-brand-600' : 'bg-gray-100 text-gray-500'"
               >
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                  />
                 </svg>
               </div>
               <div>
                 <div class="font-semibold text-gray-900">
                   {{ t('debugWindow') }}: {{ session.windowId }}
-                  <span v-if="session.isFocused" class="ml-1.5 inline-flex items-center rounded-full border border-brand-200 bg-white px-2 py-0.5 text-xs font-medium text-brand-800">
+                  <span
+                    v-if="session.isFocused"
+                    class="ml-1.5 inline-flex items-center rounded-full border border-brand-200 bg-white px-2 py-0.5 text-xs font-medium text-brand-800"
+                  >
                     {{ t('debugFocused') }}
                   </span>
                 </div>
@@ -75,13 +91,21 @@
             <div class="flex shrink-0 flex-col items-end gap-1.5 text-xs">
               <div class="flex items-center gap-1.5">
                 <span class="text-[10px] uppercase tracking-wider text-gray-500">{{ t('debugSessionElapsed') }}:</span>
-                <span class="font-mono text-sm font-semibold text-gray-900">{{ formatDuration(session.elapsedSeconds) }}</span>
+                <span class="font-mono text-sm font-semibold text-gray-900">{{
+                  formatDuration(session.elapsedSeconds)
+                }}</span>
               </div>
               <div class="flex items-center gap-1.5">
                 <span class="text-[10px] uppercase tracking-wider text-gray-500">{{ t('debugTodayShort') }}:</span>
-                <span class="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-white px-2 py-0.5 font-medium text-amber-800">
+                <span
+                  class="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-white px-2 py-0.5 font-medium text-amber-800"
+                >
                   <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
                   </svg>
                   {{ formatDuration(session.todaySeconds) }}
                 </span>
@@ -90,8 +114,18 @@
           </div>
           <div class="space-y-1.5 border-t border-gray-100 pt-3 text-xs">
             <div class="flex items-center gap-2">
-              <svg class="h-3.5 w-3.5 shrink-0 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+              <svg
+                class="h-3.5 w-3.5 shrink-0 text-brand-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"
+                />
               </svg>
               <span class="shrink-0 text-gray-500">{{ t('debugDomain') }}:</span>
               <span
@@ -103,8 +137,18 @@
               <span v-else class="text-gray-500">-</span>
             </div>
             <div class="flex items-center gap-2">
-              <svg class="h-3.5 w-3.5 shrink-0 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+              <svg
+                class="h-3.5 w-3.5 shrink-0 text-gray-400"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+                />
               </svg>
               <span class="shrink-0 text-gray-500">{{ t('debugUrl') }}:</span>
               <span class="truncate font-mono text-gray-700">{{ session.url || '-' }}</span>
@@ -126,7 +170,11 @@
                 v-for="option in limitOptions"
                 :key="option"
                 class="rounded-full px-2 py-1 text-xs font-medium transition-all duration-200"
-                :class="debug.eventLimit.value === option ? 'border border-brand-200 bg-white text-brand-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+                :class="
+                  debug.eventLimit.value === option
+                    ? 'border border-brand-200 bg-white text-brand-800 shadow-sm'
+                    : 'text-gray-500 hover:text-gray-700'
+                "
                 @click="debug.setEventLimit(option)"
               >
                 {{ option }}
@@ -135,9 +183,11 @@
           </div>
           <button
             class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium shadow-sm transition-all duration-200"
-            :class="debug.paused.value
-              ? 'border-amber-200 bg-amber-50 text-amber-700 hover:border-amber-300'
-              : 'border-gray-200 bg-white text-gray-600 hover:border-amber-200 hover:bg-amber-50 hover:text-amber-700'"
+            :class="
+              debug.paused.value
+                ? 'border-amber-200 bg-amber-50 text-amber-700 hover:border-amber-300'
+                : 'border-gray-200 bg-white text-gray-600 hover:border-amber-200 hover:bg-amber-50 hover:text-amber-700'
+            "
             @click="debug.togglePause"
           >
             <svg v-if="!debug.paused.value" class="h-3 w-3" fill="currentColor" viewBox="0 0 24 24">
@@ -166,10 +216,7 @@
         </div>
         <div v-for="event in debug.events.value" :key="event.id" class="mb-1.5 flex gap-3">
           <span class="shrink-0 text-gray-400">{{ formatTime(event.timestamp) }}</span>
-          <span
-            class="shrink-0 rounded px-1.5 py-0.5 font-medium"
-            :class="eventTypeClass(event.type)"
-          >
+          <span class="shrink-0 rounded px-1.5 py-0.5 font-medium" :class="eventTypeClass(event.type)">
             {{ event.type }}
           </span>
           <span class="break-all text-gray-600">
@@ -209,8 +256,16 @@ function toggleDebug() {
 
 function formatTime(timestamp: number): string {
   const d = new Date(timestamp);
-  return d.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }) +
-    '.' + String(d.getMilliseconds()).padStart(3, '0');
+  return (
+    d.toLocaleTimeString('en-US', {
+      hour12: false,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    }) +
+    '.' +
+    String(d.getMilliseconds()).padStart(3, '0')
+  );
 }
 
 function eventTypeClass(type: DebugEventType): string {
@@ -242,6 +297,6 @@ watch(
         logRef.value.scrollTop = logRef.value.scrollHeight;
       }
     });
-  }
+  },
 );
 </script>

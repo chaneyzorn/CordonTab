@@ -24,7 +24,7 @@ export async function createOverride(
   domain: string,
   modeId: string,
   durationSeconds: number,
-  url?: string
+  url?: string,
 ): Promise<string> {
   const now = Date.now();
   const override: Override = {

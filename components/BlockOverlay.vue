@@ -2,9 +2,7 @@
   <div
     class="fixed inset-0 z-[2147483647] flex flex-col items-center justify-center bg-gray-900/40 p-6 text-center backdrop-blur-md"
   >
-    <div
-      class="w-full max-w-sm rounded-2xl border border-gray-100 bg-white p-8 shadow-2xl"
-    >
+    <div class="w-full max-w-sm rounded-2xl border border-gray-100 bg-white p-8 shadow-2xl">
       <div class="mb-4 flex justify-center">
         <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-500">
           <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -17,7 +15,9 @@
       <h2 class="mb-3 text-xl font-semibold text-gray-900">{{ blockTitle }}</h2>
 
       <div v-if="modeName" class="mb-5 flex justify-center">
-        <span class="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">
+        <span
+          class="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700"
+        >
           {{ displayModeName }}
         </span>
       </div>

@@ -29,8 +29,6 @@ import {
 import { getDomain } from '../utils/domain';
 import type {
   ExtensionMessage,
-  ExtensionStatus,
-  GetStatusMessage,
   SwitchModeMessage,
   OverrideMessage,
   QuickBlockDomainMessage,
@@ -38,13 +36,10 @@ import type {
   QuickRemoveDomainFromModeMessage,
   CancelOverrideMessage,
   CloseTabMessage,
-  EvaluateTabMessage,
   DelayPassedMessage,
-  GetDebugStateMessage,
   GetDebugEventsMessage,
   SetDebugEnabledMessage,
   SetTrackBackgroundWindowsMessage,
-  ClearDebugEventsMessage,
 } from '../utils/messaging';
 
 export default defineBackground(() => {

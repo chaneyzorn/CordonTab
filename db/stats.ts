@@ -9,12 +9,7 @@ export async function getStat(date: string, domain: string): Promise<DomainStat 
   return await db.stats.get(getCompositeId(date, domain));
 }
 
-export async function addSeconds(
-  date: string,
-  domain: string,
-  seconds: number,
-  seenAt: number
-): Promise<void> {
+export async function addSeconds(date: string, domain: string, seconds: number, seenAt: number): Promise<void> {
   if (seconds <= 0) return;
   const id = getCompositeId(date, domain);
   const existing = await db.stats.get(id);
@@ -36,11 +31,7 @@ export async function addSeconds(
   }
 }
 
-export async function incrementOpenCount(
-  date: string,
-  domain: string,
-  seenAt: number
-): Promise<void> {
+export async function incrementOpenCount(date: string, domain: string, seenAt: number): Promise<void> {
   const id = getCompositeId(date, domain);
   const existing = await db.stats.get(id);
   if (existing) {
@@ -61,10 +52,7 @@ export async function incrementOpenCount(
   }
 }
 
-export async function getTopDomains(
-  date: string,
-  limit: number = 10
-): Promise<DomainStat[]> {
+export async function getTopDomains(date: string, limit: number = 10): Promise<DomainStat[]> {
   return await db.stats
     .where('date')
     .equals(date)
@@ -76,12 +64,6 @@ export async function deleteEmptyDomainStats(): Promise<number> {
   return await db.stats.where('domain').equals('').delete();
 }
 
-export async function getStatsForDateRange(
-  startDate: string,
-  endDate: string
-): Promise<DomainStat[]> {
-  return await db.stats
-    .where('date')
-    .between(startDate, endDate, true, true)
-    .toArray();
+export async function getStatsForDateRange(startDate: string, endDate: string): Promise<DomainStat[]> {
+  return await db.stats.where('date').between(startDate, endDate, true, true).toArray();
 }

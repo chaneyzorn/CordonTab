@@ -116,7 +116,7 @@ const INTERNAL_PAGE_I18N_KEYS: Record<string, string> = {
   'chrome-downloads': 'pageChromeDownloads',
   'chrome-internal': 'pageBrowserInternal',
   'chrome-extension': 'pageChromeExtension',
-  'blank': 'pageBlank',
+  blank: 'pageBlank',
   'local-file': 'pageLocalFile',
   'data-url': 'pageDataUrl',
 };

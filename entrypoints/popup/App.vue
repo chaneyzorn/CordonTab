@@ -2,15 +2,9 @@
   <div class="w-[340px] overflow-hidden bg-white">
     <header class="flex items-center justify-between border-b border-gray-100 bg-white px-4 py-3">
       <div class="flex items-center gap-2.5">
-        <img
-          src="/icon/32.png"
-          alt=""
-          class="h-7 w-7"
-        >
+        <img src="/icon/32.png" alt="" class="h-7 w-7" />
         <div>
-          <h1 class="text-sm font-bold text-gray-900">
-            CordonTab
-          </h1>
+          <h1 class="text-sm font-bold text-gray-900">CordonTab</h1>
           <p class="text-xs text-gray-500">
             {{ activeMode ? t(activeMode.name) : t('loading') }}
           </p>
@@ -22,7 +16,11 @@
         @click="openOptions"
       >
         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+          />
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
       </button>
@@ -64,7 +62,11 @@
               v-for="mode in [workMode, leisureMode, focusMode]"
               :key="mode.id"
               class="flex-1 rounded-full px-2 py-1.5 text-xs font-medium transition-all duration-200"
-              :class="activeMode?.id === mode.id ? 'border border-brand-200 bg-white text-brand-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+              :class="
+                activeMode?.id === mode.id
+                  ? 'border border-brand-200 bg-white text-brand-800 shadow-sm'
+                  : 'text-gray-500 hover:text-gray-700'
+              "
               @click="switchMode(mode.id)"
             >
               {{ t(mode.name) || mode.name }}
@@ -74,8 +76,18 @@
           <!-- Current site -->
           <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
             <div class="mb-3 flex items-center gap-2">
-              <svg class="h-4 w-4 shrink-0 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+              <svg
+                class="h-4 w-4 shrink-0 text-brand-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"
+                />
               </svg>
               <span class="text-xs font-medium text-gray-500">{{ t('currentSite') }}</span>
             </div>
@@ -98,7 +110,11 @@
                     stroke="currentColor"
                     stroke-width="2.5"
                   >
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"
+                    />
                   </svg>
                   {{ siteStatusText }}
                 </span>
@@ -118,7 +134,11 @@
                   @click="quickBlockDomain(currentSite.domain)"
                 >
                   <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"
+                    />
                   </svg>
                   {{ t('blockThisSite') }}
                 </button>
@@ -142,7 +162,11 @@
                   @click="quickRemoveDomainFromMode(currentSite.domain)"
                 >
                   <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                    />
                   </svg>
                   {{ t('removeFromMode') }}
                 </button>
@@ -150,18 +174,36 @@
 
               <!-- Overridden -->
               <div v-else-if="currentSite.hasOverride" class="space-y-2">
-                <div class="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                  <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <div
+                  class="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800"
+                >
+                  <svg
+                    class="h-3.5 w-3.5 shrink-0"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
                   </svg>
-                  <span class="font-mono font-semibold">{{ t('overrideResumesIn', [formatCountdown(overrideRemaining)]) }}</span>
+                  <span class="font-mono font-semibold">{{
+                    t('overrideResumesIn', [formatCountdown(overrideRemaining)])
+                  }}</span>
                 </div>
                 <button
                   class="flex w-full items-center justify-center gap-1.5 rounded-full border border-amber-200 bg-white px-4 py-2 text-sm font-medium text-amber-700 shadow-sm transition-all duration-200 hover:bg-amber-50 hover:text-amber-800 hover:shadow"
                   @click="quickCancelOverride(currentSite.domain)"
                 >
                   <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
                   </svg>
                   {{ t('cancelOverride') }}
                 </button>
@@ -170,7 +212,11 @@
                   @click="quickRemoveDomainFromMode(currentSite.domain)"
                 >
                   <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                    />
                   </svg>
                   {{ t('removeFromMode') }}
                 </button>
@@ -186,15 +232,24 @@
               v-for="r in statsRanges"
               :key="r"
               class="flex-1 rounded-full px-2 py-1.5 text-xs font-medium transition-all duration-200"
-              :class="statsRange === r ? 'border border-brand-200 bg-white text-brand-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'"
+              :class="
+                statsRange === r
+                  ? 'border border-brand-200 bg-white text-brand-800 shadow-sm'
+                  : 'text-gray-500 hover:text-gray-700'
+              "
               @click="statsRange = r"
             >
               {{ t(`range${r.charAt(0).toUpperCase() + r.slice(1)}`) }}
             </button>
           </div>
 
-          <div v-if="statsLoading" class="py-8 text-center text-sm text-gray-400">{{ t('loading') }}</div>
-          <div v-else-if="!rangeStats.length" class="rounded-xl border border-dashed border-gray-200 bg-gray-50 py-8 text-center">
+          <div v-if="statsLoading" class="py-8 text-center text-sm text-gray-400">
+            {{ t('loading') }}
+          </div>
+          <div
+            v-else-if="!rangeStats.length"
+            class="rounded-xl border border-dashed border-gray-200 bg-gray-50 py-8 text-center"
+          >
             <p class="text-sm text-gray-400">{{ t('noDataYet') }}</p>
           </div>
           <div v-else class="space-y-2">
@@ -213,7 +268,9 @@
                 <span class="max-w-[140px] truncate text-sm font-medium text-gray-700">{{ stat.domain }}</span>
               </div>
               <div class="text-right">
-                <div class="text-xs font-medium text-gray-600">{{ formatDuration(stat.totalSeconds) }}</div>
+                <div class="text-xs font-medium text-gray-600">
+                  {{ formatDuration(stat.totalSeconds) }}
+                </div>
                 <div class="text-[10px] text-gray-400">{{ stat.openCount }} {{ t('labelOpenCount') }}</div>
               </div>
             </div>
@@ -225,8 +282,12 @@
           <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0 flex-1">
-                <h3 class="text-sm font-semibold text-gray-900">{{ t('debugEnableTitle') }}</h3>
-                <p class="mt-1 text-xs text-gray-500">{{ t('debugEnableDescription') }}</p>
+                <h3 class="text-sm font-semibold text-gray-900">
+                  {{ t('debugEnableTitle') }}
+                </h3>
+                <p class="mt-1 text-xs text-gray-500">
+                  {{ t('debugEnableDescription') }}
+                </p>
               </div>
               <button
                 class="relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors duration-200"
@@ -250,7 +311,9 @@
                 </span>
                 {{ t('debugTracking') }}
               </div>
-              <span class="text-[10px] font-medium text-brand-700">{{ (activeSessions || []).length }} session{{ (activeSessions || []).length === 1 ? '' : 's' }}</span>
+              <span class="text-[10px] font-medium text-brand-700"
+                >{{ (activeSessions || []).length }} session{{ (activeSessions || []).length === 1 ? '' : 's' }}</span
+              >
             </div>
             <div v-if="!(activeSessions || []).length" class="py-2 text-sm text-gray-500">
               {{ t('debugNoActiveSession') }}
@@ -264,29 +327,62 @@
               >
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex min-w-0 items-center gap-1.5">
-                    <svg v-if="session.domain" class="h-3.5 w-3.5 shrink-0 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                    <svg
+                      v-if="session.domain"
+                      class="h-3.5 w-3.5 shrink-0 text-brand-500"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"
+                      />
                     </svg>
-                    <svg v-else class="h-3.5 w-3.5 shrink-0 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                    <svg
+                      v-else
+                      class="h-3.5 w-3.5 shrink-0 text-brand-500"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+                      />
                     </svg>
                     <span class="shrink-0 text-gray-500">{{ session.domain ? t('debugDomain') : t('debugUrl') }}:</span>
                     <span class="truncate font-semibold text-gray-900">{{ session.domain || session.url }}</span>
                   </div>
-                  <span v-if="session.isFocused" class="shrink-0 rounded-full border border-brand-200 bg-white px-1.5 py-0.5 text-[9px] font-medium text-brand-800">
+                  <span
+                    v-if="session.isFocused"
+                    class="shrink-0 rounded-full border border-brand-200 bg-white px-1.5 py-0.5 text-[9px] font-medium text-brand-800"
+                  >
                     {{ t('debugFocused') }}
                   </span>
                 </div>
                 <div class="mt-2 flex items-center justify-between text-[10px]">
                   <div class="flex items-center gap-1.5">
                     <span class="text-gray-500">{{ t('debugSessionElapsed') }}:</span>
-                    <span class="font-mono font-semibold text-gray-900">{{ formatDuration(elapsedSince(session.startedAt)) }}</span>
+                    <span class="font-mono font-semibold text-gray-900">{{
+                      formatDuration(elapsedSince(session.startedAt))
+                    }}</span>
                   </div>
                   <div class="flex items-center gap-1.5">
                     <span class="text-gray-500">{{ t('debugTodayShort') }}:</span>
-                    <span class="inline-flex items-center gap-0.5 rounded-full border border-amber-200 bg-white px-1.5 py-0.5 font-mono font-semibold text-amber-800">
+                    <span
+                      class="inline-flex items-center gap-0.5 rounded-full border border-amber-200 bg-white px-1.5 py-0.5 font-mono font-semibold text-amber-800"
+                    >
                       <svg class="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                        />
                       </svg>
                       {{ formatDuration(session.todaySeconds) }}
                     </span>
@@ -301,7 +397,11 @@
             @click="openOptionsToDebug"
           >
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+              />
             </svg>
             {{ t('openFullDebug') }}
           </button>
