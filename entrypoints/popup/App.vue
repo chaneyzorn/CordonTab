@@ -62,23 +62,6 @@
       <div v-else>
         <!-- Now tab -->
         <div v-if="activeTab === 'now'" class="flex min-h-[280px] flex-col space-y-4">
-          <!-- Mode switcher -->
-          <div class="flex items-center justify-between rounded-full border border-gray-200 bg-gray-100 px-1 py-1">
-            <button
-              v-for="mode in [workMode, leisureMode, focusMode]"
-              :key="mode.id"
-              class="flex-1 rounded-full px-2 py-1.5 text-xs font-medium transition-all duration-200"
-              :class="
-                activeMode?.id === mode.id
-                  ? 'border border-brand-200 bg-white text-brand-800 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
-              "
-              @click="switchMode(mode.id)"
-            >
-              {{ t(mode.name) || mode.name }}
-            </button>
-          </div>
-
           <!-- Current site -->
           <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
             <div class="mb-3 flex items-center justify-between">
@@ -146,8 +129,24 @@
 
               <!-- Internal / special page -->
               <div v-if="currentSite.isInternal" class="space-y-2">
-                <div class="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-500">
-                  {{ t('siteInternalHint') }}
+                <div class="flex items-stretch bg-brand-50/50">
+                  <span class="w-[3px] shrink-0 bg-brand-300" />
+                  <div class="flex items-center gap-2 px-2.5 py-2">
+                    <svg
+                      class="h-3.5 w-3.5 shrink-0 text-brand-500"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
+                    </svg>
+                    <span class="text-xs leading-relaxed text-gray-500">{{ t('siteInternalHint') }}</span>
+                  </div>
                 </div>
               </div>
 
@@ -269,6 +268,41 @@
                   {{ t('removeFromMode') }}
                 </button>
               </div>
+            </div>
+          </div>
+          <!-- Mode list -->
+          <div class="rounded-2xl border border-gray-100 bg-white p-2 shadow-sm">
+            <div class="px-2 pb-1.5 pt-1">
+              <span class="text-xs font-medium text-gray-500">{{ t('tabModes') }}</span>
+            </div>
+            <div class="max-h-56 space-y-0.5 overflow-y-auto">
+              <button
+                v-for="mode in modeList"
+                :key="mode.id"
+                class="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors duration-150"
+                :class="activeMode?.id === mode.id ? 'bg-brand-50' : 'hover:bg-gray-50'"
+                @click="switchMode(mode.id)"
+              >
+                <span
+                  class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors"
+                  :class="activeMode?.id === mode.id ? 'border-brand-400 bg-brand-400' : 'border-gray-300 bg-white'"
+                >
+                  <svg
+                    v-if="activeMode?.id === mode.id"
+                    class="h-2.5 w-2.5 text-white"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="3.5"
+                  >
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </span>
+                <span class="min-w-0 flex-1 truncate text-xs font-medium text-gray-800">{{
+                  t(mode.name) || mode.name
+                }}</span>
+                <span class="shrink-0 text-[10px] text-gray-400">{{ modeRuleSummary(mode.id) }}</span>
+              </button>
             </div>
           </div>
         </div>
@@ -471,7 +505,8 @@
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useExtensionState } from '../../composables/useExtensionState';
 import { useStats } from '../../composables/useStats';
-import { PRESET_MODES } from '../../utils/constants';
+import { useModes } from '../../composables/useModes';
+import { useRules } from '../../composables/useRules';
 import { sendMessage } from '../../utils/messaging';
 import { getDomainDisplayI18nKey } from '../../utils/domain';
 import { sessionElapsedSeconds, sessionUnflushedSeconds } from '../../utils/time';
@@ -497,6 +532,15 @@ const {
 } = useExtensionState();
 
 const { range: statsRange, loading: statsLoading, aggregated: rangeStats, load: loadStats } = useStats();
+const { modes: modeList } = useModes();
+const { rules: ruleList } = useRules();
+
+function modeRuleSummary(modeId: string): string {
+  const owned = ruleList.value.filter((r) => r.modeId === modeId);
+  const block = owned.filter((r) => r.action !== 'allow').length;
+  const allow = owned.length - block;
+  return t('modeRuleSummary', [String(block), String(allow)]);
+}
 
 const now = ref(Date.now());
 let nowInterval: ReturnType<typeof setInterval> | null = null;
@@ -519,10 +563,6 @@ const tabs = computed(() => [
   { id: 'stats' as const, label: t('popupTabStats') },
   { id: 'debug' as const, label: t('popupTabDebug') },
 ]);
-
-const workMode = computed(() => PRESET_MODES[0]);
-const leisureMode = computed(() => PRESET_MODES[1]);
-const focusMode = computed(() => PRESET_MODES[2]);
 
 const overrideMinutes = [5, 15, 30, 60];
 

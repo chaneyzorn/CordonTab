@@ -301,19 +301,6 @@
                   </div>
                   <div class="flex shrink-0 items-center gap-2" @click.stop>
                     <button
-                      v-if="modes.activeMode.value?.id !== mode.id"
-                      class="rounded-full bg-brand-400 px-3 py-1.5 text-xs font-medium text-white shadow-sm shadow-brand-400/20 transition-all hover:bg-brand-500 hover:shadow-md"
-                      @click="modes.activate(mode.id)"
-                    >
-                      {{ t('activate') }}
-                    </button>
-                    <button
-                      class="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
-                      @click="editingMode = mode"
-                    >
-                      {{ t('edit') }}
-                    </button>
-                    <button
                       v-if="mode.type === 'custom'"
                       class="rounded-full border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-600 shadow-sm transition-all duration-200 hover:bg-red-50 hover:shadow"
                       @click="confirmDeleteMode(mode.id)"
