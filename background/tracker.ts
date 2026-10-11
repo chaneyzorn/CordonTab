@@ -52,36 +52,23 @@ export async function initializeDatabase(): Promise<void> {
   // Remove legacy stats recorded with an empty domain
   await deleteEmptyDomainStats();
 
-  // Sync preset rules: update names of existing presets, add missing ones
-  const existingRules = await getAllRules();
-  const existingRuleMap = new Map(existingRules.map((r) => [r.id, r]));
-  const presetRuleMap = new Map(PRESET_RULES.map((r) => [r.id, r]));
-
-  for (const rule of existingRules) {
-    const preset = presetRuleMap.get(rule.id);
-    if (preset && preset.name !== rule.name) {
-      await db.rules.update(rule.id, { name: preset.name });
+  // Seed preset rules exactly once. Afterwards they are ordinary rules:
+  // user edits are kept and deleted presets are never resurrected.
+  if (!settings.presetsSeeded) {
+    const existingRules = await getAllRules();
+    const existingRuleIds = new Set(existingRules.map((r) => r.id));
+    const missingRules = PRESET_RULES.filter((r) => !existingRuleIds.has(r.id));
+    if (missingRules.length > 0) {
+      await db.rules.bulkAdd(missingRules);
     }
+    await updateSettings({ presetsSeeded: true });
   }
 
-  const missingRules = PRESET_RULES.filter((r) => !existingRuleMap.has(r.id));
-  if (missingRules.length > 0) {
-    await db.rules.bulkAdd(missingRules);
-  }
-
-  // Sync preset modes: update names/descriptions of existing presets, add missing ones
+  // Preset modes cannot be deleted, so a missing one only occurs on a fresh
+  // install or data corruption. Re-add it without touching user modifications.
   const existingModes = await getAllModes();
-  const existingModeMap = new Map(existingModes.map((m) => [m.id, m]));
-  const presetModeMap = new Map(PRESET_MODES.map((m) => [m.id, m]));
-
-  for (const mode of existingModes) {
-    const preset = presetModeMap.get(mode.id);
-    if (preset && (preset.name !== mode.name || preset.description !== mode.description)) {
-      await db.modes.update(mode.id, { name: preset.name, description: preset.description });
-    }
-  }
-
-  const missingModes = PRESET_MODES.filter((m) => !existingModeMap.has(m.id));
+  const existingModeIds = new Set(existingModes.map((m) => m.id));
+  const missingModes = PRESET_MODES.filter((m) => !existingModeIds.has(m.id));
   if (missingModes.length > 0) {
     await db.modes.bulkAdd(missingModes);
   }

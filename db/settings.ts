@@ -10,6 +10,7 @@ const DEFAULT_SETTINGS: Settings = {
   debugEnabled: false,
   trackBackgroundWindows: false,
   debugEventsGeneration: 0,
+  presetsSeeded: false,
 };
 
 export async function getSettings(): Promise<Settings> {

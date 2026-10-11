@@ -2,6 +2,7 @@ import { ref, onMounted, onUnmounted } from 'vue';
 import { liveQuery } from 'dexie';
 import type { Mode } from '../db/types';
 import { saveMode, deleteMode } from '../db/modes';
+import { PRESET_MODES } from '../utils/constants';
 import { sendMessage } from '../utils/messaging';
 import type { ExtensionStatus } from '../utils/messaging';
 import { db } from '../db/dexie';
@@ -40,6 +41,7 @@ export function useModes() {
   }
 
   async function remove(id: string) {
+    if (PRESET_MODES.some((m) => m.id === id)) return;
     await deleteMode(id);
   }
 

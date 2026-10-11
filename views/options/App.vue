@@ -206,7 +206,6 @@
                 {{ t('activate') }}
               </button>
               <button
-                v-if="mode.type === 'custom'"
                 class="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
                 @click="editingMode = mode"
               >

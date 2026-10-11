@@ -224,6 +224,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import type { Rule, TimeWindow } from '../db/types';
+import { displayName } from '../utils/i18n';
 
 const props = defineProps<{
   rule?: Rule;
@@ -235,9 +236,13 @@ const emit = defineEmits<{
   cancel: [];
 }>();
 
+// Preset rules store an i18n key as their name; edit the resolved text but
+// keep the key untouched unless the user actually changes it.
+const originalName = props.rule?.name || '';
+
 const form = ref<Rule>({
   id: props.rule?.id || crypto.randomUUID(),
-  name: props.rule?.name || '',
+  name: displayName(originalName),
   enabled: props.rule?.enabled ?? true,
   matchType: props.rule?.matchType || 'domain',
   pattern: props.rule?.pattern || '',
@@ -330,7 +335,11 @@ function removeWindow(idx: number) {
 }
 
 function submit() {
-  emit('save', { ...form.value });
+  const rule = JSON.parse(JSON.stringify(form.value)) as Rule;
+  if (originalName && rule.name === displayName(originalName)) {
+    rule.name = originalName;
+  }
+  emit('save', rule);
 }
 </script>
 

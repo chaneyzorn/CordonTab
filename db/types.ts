@@ -79,6 +79,7 @@ export interface Settings {
   debugEnabled: boolean;
   trackBackgroundWindows: boolean;
   debugEventsGeneration: number;
+  presetsSeeded?: boolean;
 }
 
 export type DebugEventType =
