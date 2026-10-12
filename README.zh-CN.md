@@ -25,7 +25,7 @@ CordonTab 是一个 Chrome 扩展，帮助你了解并控制自己在浏览器�
 
 ## 隐私
 
-CordonTab 是本地优先的：所有浏览数据都保存在浏览器的 IndexedDB 中，不存在任何分析或遥测，卸载扩展会删除其全部数据。完整政策请参阅 [PRIVACY.md](./PRIVACY.md)。
+CordonTab 完全在本地运行（local-only）：所有浏览数据都保存在浏览器的 IndexedDB 中，不存在任何分析或遥测，卸载扩展会删除其全部数据。完整政策请参阅 [PRIVACY.md](./PRIVACY.md)。
 
 ## 技术栈
 

@@ -4,7 +4,7 @@
 
 ## Summary
 
-CordonTab is a local-first browser extension. All data it collects is stored
+CordonTab is a local-only browser extension. All data it collects is stored
 exclusively on your device and is never transmitted, shared, or sold.
 
 ## What data is collected

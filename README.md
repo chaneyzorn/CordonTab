@@ -50,7 +50,7 @@ rules that you organize into switchable modes. All data stays on your device.
 
 ## Privacy
 
-CordonTab is local-first: all browsing data is stored in your browser's
+CordonTab is local-only: all browsing data is stored in your browser's
 IndexedDB, no analytics or telemetry exist, and uninstalling the extension
 removes all of its data. See [PRIVACY.md](./PRIVACY.md) for the full policy.
 
