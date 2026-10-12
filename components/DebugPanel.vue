@@ -236,7 +236,9 @@
             {{ event.type }}
           </span>
           <span class="break-all text-gray-600">
-            {{ [event.domain || event.url, event.details].filter(Boolean).join(' · ') || event.title || '(no details)' }}
+            {{
+              [event.domain || event.url, event.details].filter(Boolean).join(' · ') || event.title || '(no details)'
+            }}
           </span>
         </div>
       </div>

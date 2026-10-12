@@ -21,6 +21,10 @@ export interface BackgroundState {
   delayPasses: Map<number, { url: string; at: number }>; // tabId -> one-shot pass after a completed delay gate
   focusedWindowId: number | null;
   idleState: chrome.idle.IdleState;
+  // Wall-clock "browser in use" cursor for the dailyTotals metric: non-null
+  // while at least one session is actively timing; the span since the cursor
+  // is unaccounted. Null while every session is stopped or idle-suspended.
+  dailyCursor: number | null;
 }
 
 export const state: BackgroundState = {
@@ -31,4 +35,5 @@ export const state: BackgroundState = {
   delayPasses: new Map(),
   focusedWindowId: null,
   idleState: 'active',
+  dailyCursor: null,
 };

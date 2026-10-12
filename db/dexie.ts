@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { EventRecord, Rule, Mode, DomainStat, Settings, DebugEvent, Override, ExtName } from './types';
+import type { EventRecord, Rule, Mode, DomainStat, DailyTotal, Settings, DebugEvent, Override, ExtName } from './types';
 
 export class CordonTabDatabase extends Dexie {
   events!: EntityTable<EventRecord, 'id'>;
@@ -8,6 +8,7 @@ export class CordonTabDatabase extends Dexie {
   modes!: EntityTable<Mode, 'id'>;
   overrides!: EntityTable<Override, 'id'>;
   stats!: EntityTable<DomainStat, 'id'>;
+  dailyTotals!: EntityTable<DailyTotal, 'date'>;
   settings!: EntityTable<Settings, 'id'>;
   extNames!: EntityTable<ExtName, 'id'>;
 
@@ -33,6 +34,10 @@ export class CordonTabDatabase extends Dexie {
     // Display-name hints for other extensions' pages, keyed by extension id
     this.version(6).stores({
       extNames: 'id',
+    });
+    // Wall-clock daily usage totals, one row per day
+    this.version(7).stores({
+      dailyTotals: 'date',
     });
   }
 }

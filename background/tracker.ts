@@ -18,6 +18,10 @@ import {
   cleanupExpiredOverrides,
   getActiveOverride,
   deleteEmptyDomainStats,
+  cleanupStatsBefore,
+  addDailyTotalSeconds,
+  getDailyTotal,
+  cleanupDailyTotalsBefore,
   upsertExtName,
 } from '../db';
 import { state } from './state';
@@ -35,6 +39,9 @@ const IDLE_DETECTION_SECONDS = 60;
 const IDLE_BRIDGE_MS = 15 * 60 * 1000;
 const SESSIONS_STORAGE_KEY = 'activeSessions';
 const COUNTED_TABS_STORAGE_KEY = 'countedTabs';
+const DAILY_TICKER_STORAGE_KEY = 'dailyTicker';
+// Stats retention: rows older than this are removed by the daily cleanup.
+const STATS_RETENTION_DAYS = 400;
 
 // activeSessions lives in the service worker's memory, which Chrome reclaims
 // after ~30s idle. Mirror every mutation to chrome.storage.session so a worker
@@ -76,6 +83,56 @@ async function restoreCountedTabs(): Promise<void> {
   for (const [tabId, domain] of list) {
     if (typeof tabId === 'number' && typeof domain === 'string') {
       state.countedTabs.set(tabId, domain);
+    }
+  }
+}
+
+// The wall-clock ticker mirrors activeSessions into chrome.storage.session for
+// the same reason: a worker restart must not lose the unaccounted span.
+async function persistDailyTicker(): Promise<void> {
+  await chrome.storage.session.set({
+    [DAILY_TICKER_STORAGE_KEY]: { cursor: state.dailyCursor },
+  });
+}
+
+async function restoreDailyTicker(): Promise<void> {
+  const data = await chrome.storage.session.get(DAILY_TICKER_STORAGE_KEY);
+  const saved = data[DAILY_TICKER_STORAGE_KEY] as { cursor?: number } | undefined;
+  state.dailyCursor = typeof saved?.cursor === 'number' ? saved.cursor : null;
+}
+
+// Attributes the accounted span to the date where it started, matching
+// finalizeSession's rule; per-minute settlement keeps midnight drift negligible.
+async function settleDailyTicker(now: number): Promise<void> {
+  if (state.dailyCursor === null) return;
+  const seconds = Math.floor((now - state.dailyCursor) / 1000);
+  if (seconds > 0) {
+    await addDailyTotalSeconds(dateString(state.dailyCursor), seconds).catch(console.error);
+  }
+  state.dailyCursor = now;
+  await persistDailyTicker();
+}
+
+function dailyTickerShouldRun(): boolean {
+  for (const session of state.activeSessions.values()) {
+    if (!session.suspendedAt) return true;
+  }
+  return false;
+}
+
+// Reconciles the ticker with the current session set after every mutation.
+// resumeFrom backdates a fresh cursor to the idle-suspension moment when the
+// sessions bridged that gap, so the daily total counts exactly what the
+// per-domain stats will count.
+async function syncDailyTicker(now: number, resumeFrom?: number): Promise<void> {
+  if (dailyTickerShouldRun()) {
+    state.dailyCursor ??= resumeFrom ?? now;
+    await settleDailyTicker(now);
+  } else {
+    await settleDailyTicker(now);
+    if (state.dailyCursor !== null) {
+      state.dailyCursor = null;
+      await persistDailyTicker();
     }
   }
 }
@@ -183,6 +240,7 @@ export async function startupTracking(): Promise<void> {
   // the time between the worker's death and its next wake would be lost.
   await restoreSessions().catch(console.error);
   await restoreCountedTabs().catch(console.error);
+  await restoreDailyTicker().catch(console.error);
 
   // The in-memory idle state resets to 'active' on every worker start; ask the
   // browser for the real state so we don't time a locked or idle machine.
@@ -213,6 +271,11 @@ export async function startupTracking(): Promise<void> {
         session.suspendedAt ??= now;
       }
       await persistSessions();
+      // The machine was idle while the worker was dead: sessions will not
+      // count that span (they finalize at suspension), so neither does the
+      // daily total — drop the restored cursor without settling it.
+      state.dailyCursor = null;
+      await persistDailyTicker();
       await reevaluateActiveTabs();
       return;
     }
@@ -271,6 +334,7 @@ export async function startupTracking(): Promise<void> {
     }
   }
 
+  await syncDailyTicker(now);
   await reevaluateActiveTabs();
 }
 
@@ -361,6 +425,7 @@ async function startSession(tab: chrome.tabs.Tab, now: number): Promise<void> {
   };
   state.activeSessions.set(windowId, session);
   await persistSessions();
+  await syncDailyTicker(now);
 
   await debug({
     type: 'sessionStarted',
@@ -437,6 +502,7 @@ async function stopSessionForWindow(windowId: number, now: number): Promise<void
   // idle tail never leaks into the stats.
   await finalizeSession(session, session.suspendedAt ?? now);
   await persistSessions();
+  await syncDailyTicker(session.suspendedAt ?? now);
 }
 
 async function syncSessionForWindow(windowId: number, now: number): Promise<void> {
@@ -639,6 +705,7 @@ export async function handleAlarm(alarm: chrome.alarms.Alarm): Promise<void> {
     for (const [winId] of state.activeSessions) {
       await syncSessionForWindow(winId, now);
     }
+    await syncDailyTicker(now);
 
     const settings = await getSettings();
     if (settings.trackBackgroundWindows) {
@@ -658,6 +725,9 @@ export async function handleAlarm(alarm: chrome.alarms.Alarm): Promise<void> {
     const cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000; // 90 days
     const { cleanupEventsBefore } = await import('../db/events');
     await cleanupEventsBefore(cutoff);
+    const statsCutoffDate = dateString(Date.now() - STATS_RETENTION_DAYS * 24 * 60 * 60 * 1000);
+    await cleanupStatsBefore(statsCutoffDate);
+    await cleanupDailyTotalsBefore(statsCutoffDate);
     await updateSettings({ lastCleanupAt: Date.now() });
   }
 }
@@ -712,6 +782,15 @@ export async function getCurrentStatus() {
 
   const currentSite = await getCurrentSiteStatus(activeMode);
 
+  // Today's wall-clock total = settled rows + the ticker's unaccounted span.
+  // A cursor from before midnight contributes nothing here; the per-minute
+  // alarm settlement attributes it to the right day shortly after.
+  const todayTotalBase = (await getDailyTotal(today))?.totalSeconds ?? 0;
+  const liveTickerSeconds =
+    state.dailyCursor !== null && dateString(state.dailyCursor) === today
+      ? Math.floor((Date.now() - state.dailyCursor) / 1000)
+      : 0;
+
   return {
     activeMode,
     activeDomain: focusedSession?.domain,
@@ -719,6 +798,8 @@ export async function getCurrentStatus() {
     blockedDomain: currentSite?.isBlocked ? currentSite.domain : undefined,
     currentSite,
     todayStats,
+    todayTotalSeconds: todayTotalBase + liveTickerSeconds,
+    dailyTickerCursor: state.dailyCursor,
     debugEnabled: settings.debugEnabled,
     trackBackgroundWindows: settings.trackBackgroundWindows,
     activeSession: focusedSession
@@ -979,6 +1060,9 @@ export async function handleIdleStateChanged(newState: chrome.idle.IdleState): P
         session.suspendedAt ??= now;
       }
       await persistSessions();
+      // Wall clock pauses at the suspension moment; a bridged resume will
+      // backdate a fresh cursor to re-count this gap (see below).
+      await syncDailyTicker(now);
     }
     await reevaluateActiveTabs();
     return;
@@ -987,10 +1071,12 @@ export async function handleIdleStateChanged(newState: chrome.idle.IdleState): P
   // Back to active: bridge short suspensions (idle gap keeps counting), cut
   // long ones at the moment of suspension.
   let changed = false;
+  let bridgedFrom: number | undefined;
   for (const [winId, session] of Array.from(state.activeSessions)) {
     if (!session.suspendedAt) continue;
     const suspendedSeconds = Math.floor((now - session.suspendedAt) / 1000);
     if (now - session.suspendedAt <= IDLE_BRIDGE_MS) {
+      bridgedFrom = Math.min(bridgedFrom ?? session.suspendedAt, session.suspendedAt);
       session.suspendedAt = undefined;
       changed = true;
       await debug({
@@ -1016,6 +1102,9 @@ export async function handleIdleStateChanged(newState: chrome.idle.IdleState): P
     }
   }
   if (changed) await persistSessions();
+  // Bridged sessions re-count the idle gap, so the daily total must too:
+  // backdate the fresh cursor to the suspension moment.
+  await syncDailyTicker(now, bridgedFrom);
 
   const settings = await getSettings();
   if (settings.trackBackgroundWindows) {

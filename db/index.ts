@@ -6,5 +6,6 @@ export * from './rules';
 export * from './modes';
 export * from './overrides';
 export * from './stats';
+export * from './dailyTotals';
 export * from './settings';
 export * from './extNames';

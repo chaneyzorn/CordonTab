@@ -64,6 +64,10 @@ export async function deleteEmptyDomainStats(): Promise<number> {
   return await db.stats.where('domain').equals('').delete();
 }
 
+export async function cleanupStatsBefore(cutoffDate: string): Promise<number> {
+  return await db.stats.where('date').below(cutoffDate).delete();
+}
+
 export async function getStatsForDateRange(startDate: string, endDate: string): Promise<DomainStat[]> {
   return await db.stats.where('date').between(startDate, endDate, true, true).toArray();
 }

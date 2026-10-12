@@ -68,6 +68,14 @@ export interface Override {
   url?: string;
 }
 
+export interface DailyTotal {
+  date: string; // "YYYY-MM-DD"
+  // Wall-clock seconds with at least one session actively timing; parallel
+  // windows count once, unlike the per-domain stats which sum them.
+  totalSeconds: number;
+  updatedAt: number;
+}
+
 export interface DomainStat {
   id?: [string, string]; // [date, domain]
   date: string; // "YYYY-MM-DD"
