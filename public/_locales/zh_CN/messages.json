@@ -182,6 +182,18 @@
   "sectionStats": {
     "message": "使用统计"
   },
+  "welcomeTitle": {
+    "message": "欢迎使用 CordonTab"
+  },
+  "welcomeBodyTracking": {
+    "message": "CordonTab 会统计您在每个站点上花费的时长和打开次数，所有数据仅保存在本机，不会上传。"
+  },
+  "welcomeBodyPresets": {
+    "message": "三个预置模式（工作 / 娱乐 / 专注）自带少量已启用的初始规则：例如工作日 9:00–18:00 访问社交和视频网站时会显示温和的拦截蒙层。您可以随时在“模式”标签页中调整或停用。"
+  },
+  "welcomeDismiss": {
+    "message": "知道了"
+  },
   "statsDailyTotalTitle": {
     "message": "每日总用时"
   },
@@ -189,7 +201,7 @@
     "message": "今日分时统计"
   },
   "statsDailyTotalHint": {
-    "message": "任意标签页处于跟踪状态的墙钟时长，多窗口并行只计一次。"
+    "message": "任意标签页处于跟踪状态的实际时长，多窗口并行只计一次。"
   },
   "sectionRules": {
     "message": "拦截规则"

@@ -182,6 +182,18 @@
   "sectionStats": {
     "message": "Usage Statistics"
   },
+  "welcomeTitle": {
+    "message": "Welcome to CordonTab"
+  },
+  "welcomeBodyTracking": {
+    "message": "CordonTab measures how long you spend on each site and how often you open it. Everything is stored locally on this device — nothing is ever uploaded."
+  },
+  "welcomeBodyPresets": {
+    "message": "Three preset modes (Work / Leisure / Focus) ship with a few starter rules already enabled: for example, social and video sites show a gentle blocking overlay on weekdays 9:00–18:00. You can adjust or disable them anytime in the Modes tab."
+  },
+  "welcomeDismiss": {
+    "message": "Got it"
+  },
   "statsDailyTotalTitle": {
     "message": "Daily Total"
   },
@@ -189,7 +201,7 @@
     "message": "Hourly Total (Today)"
   },
   "statsDailyTotalHint": {
-    "message": "Wall-clock time with any tab actively tracked; parallel windows count only once."
+    "message": "Actual elapsed time with any tab actively tracked; parallel windows count only once."
   },
   "sectionRules": {
     "message": "Blocking Rules"

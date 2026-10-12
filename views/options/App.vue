@@ -37,6 +37,35 @@
       </header>
 
       <main class="px-6 py-8 sm:px-8">
+        <!-- First-run welcome card (options.html?welcome=1) -->
+        <div
+          v-if="showWelcome"
+          class="mb-6 flex items-start gap-4 rounded-2xl border border-brand-200 bg-brand-50 p-5 shadow-sm"
+        >
+          <div
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand-600 shadow-sm"
+          >
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M12 3v2m0 14v2m9-9h-2M5 12H3m14.95-6.95l-1.41 1.41M7.46 16.54l-1.41 1.41m0-11.9l1.41 1.41m9.08 9.08l1.41 1.41M12 8a4 4 0 100 8 4 4 0 000-8z"
+              />
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <h2 class="text-sm font-semibold text-gray-900">{{ t('welcomeTitle') }}</h2>
+            <p class="mt-1.5 text-sm leading-relaxed text-gray-600">{{ t('welcomeBodyTracking') }}</p>
+            <p class="mt-1.5 text-sm leading-relaxed text-gray-600">{{ t('welcomeBodyPresets') }}</p>
+          </div>
+          <button
+            class="shrink-0 rounded-full border border-brand-200 bg-white px-3.5 py-1.5 text-xs font-medium text-brand-800 shadow-sm transition-all duration-200 hover:bg-brand-100"
+            @click="showWelcome = false"
+          >
+            {{ t('welcomeDismiss') }}
+          </button>
+        </div>
+
         <!-- Stats -->
         <section v-if="activeTab === 'stats'" class="animate-fade-in">
           <div class="mb-6 flex items-center justify-between">
@@ -449,6 +478,10 @@ const stats = useStats();
 const settings = useSettings();
 
 const activeTab = ref(getInitialTabFromHash());
+
+const showWelcome = ref(
+  typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('welcome') === '1',
+);
 
 function getInitialTabFromHash(): string {
   if (typeof window === 'undefined') return 'stats';

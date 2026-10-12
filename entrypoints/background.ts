@@ -100,6 +100,14 @@ export default defineBackground(() => {
     flushAllSessions('suspend').catch(console.error);
   });
 
+  // First run: open the options page with a welcome card that explains the
+  // preset modes and rules, so the enabled-by-default presets never surprise.
+  chrome.runtime.onInstalled.addListener((details) => {
+    if (details.reason === 'install') {
+      chrome.tabs.create({ url: chrome.runtime.getURL('options.html?welcome=1') });
+    }
+  });
+
   chrome.runtime.onMessage.addListener((message: ExtensionMessage, sender, sendResponse) => {
     (async () => {
       await ready;

@@ -1,6 +1,6 @@
 {
   "name": "cordontab",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "private": true,
   "description": "Local screen-time tracker and website blocker for Chrome.",
   "type": "module",
