@@ -1,21 +1,59 @@
 # CordonTab
 
-A Chrome extension that tracks time spent per tab and domain locally, and blocks distracting websites based on rules and modes.
+**English** | [简体中文](./README.zh-CN.md)
+
+CordonTab is a Chrome extension that helps you understand and control how you
+spend time in the browser, similar to Screen Time on iOS. It measures how long
+you spend on each website and how often you open it, and it can intervene with
+rules that you organize into switchable modes. All data stays on your device.
 
 ## Features
 
-- **Local time tracking**: Tracks daily usage time and open counts per domain, all stored on your device.
-- **Rule-based blocking**: Block sites by domain, glob, or regex, with optional time windows and daily limits.
-- **Modes**: Quickly switch between presets (Work / Leisure / Focus) or create custom rule sets.
-- **Blocking overlay**: A full-screen overlay is injected on blocked pages with options to close the tab or allow a few more minutes.
-- **Bilingual UI**: Supports English and Simplified Chinese.
+- **Local time tracking.** CordonTab records the daily usage time and open
+  count of every domain you visit, and it stores everything locally in
+  IndexedDB. Nothing is ever uploaded.
+- **Accurate timing.** The tracker follows the active tab of every window
+  (optionally only the focused one), pauses when your machine is idle or
+  locked, bridges short interruptions, and survives service worker restarts
+  without losing data.
+- **Wall-clock totals.** In addition to per-domain sums, a separate daily and
+  hourly total measures the actual elapsed time with any tab active, so
+  parallel windows never inflate your daily total beyond 24 hours.
+- **Rule-based intervention.** Rules match sites by domain, glob, or regular
+  expression, and they can be limited to specific days and time windows or to
+  a daily time budget. Each rule applies one of several actions: a blurred
+  overlay, a hard block page, a redirect, a countdown delay gate, a warning
+  banner, or an allow exception that exempts a site from other rules.
+- **Modes.** Rules are grouped into modes such as the built-in Work, Leisure,
+  and Focus presets, and you can create your own. Exactly one mode is active
+  at a time, so switching contexts is a single click.
+- **Quick actions from the popup.** You can block the current site, add it to
+  an always-allow list, or grant a temporary override with a live countdown,
+  all without opening the settings page.
+- **Informative blocking overlay.** When a rule intervenes, the overlay shows
+  the active mode, the reason, and how much of your daily budget you have
+  already used, and it offers to close the tab or allow a few more minutes.
+- **Statistics.** The dashboard shows an hourly chart for today, daily charts
+  for the last 7 or 30 days, and a domain ranking with comparison bars for
+  both usage time and open counts.
+- **Debug panel.** An optional debug view exposes the live tracking state of
+  every window and a detailed event log, which makes the timing behavior
+  transparent and verifiable.
+- **Bilingual interface.** The interface is available in English and
+  Simplified Chinese.
+
+## Privacy
+
+CordonTab is local-first: all browsing data is stored in your browser's
+IndexedDB, no analytics or telemetry exist, and uninstalling the extension
+removes all of its data. See [PRIVACY.md](./PRIVACY.md) for the full policy.
 
 ## Tech Stack
 
-- [WXT](https://wxt.dev/) — Chrome extension framework
+- [WXT](https://wxt.dev/) — Web extension framework (Manifest V3)
 - [Vue 3](https://vuejs.org/) — UI framework
-- [TypeScript](https://www.typescriptlang.org/)
-- [Tailwind CSS](https://tailwindcss.com/)
+- [TypeScript](https://www.typescriptlang.org/) — Type safety
+- [Tailwind CSS](https://tailwindcss.com/) — Styling
 - [Dexie.js](https://dexie.org/) — IndexedDB wrapper
 
 ## Development
@@ -24,27 +62,35 @@ A Chrome extension that tracks time spent per tab and domain locally, and blocks
 # Install dependencies
 pnpm install
 
-# Start development mode
+# Start the development build with hot reload
 pnpm dev
 ```
 
-Then load the `.output/chrome-mv3/` directory as an unpacked extension in Chrome.
+Then load the `.output/chrome-mv3/` directory as an unpacked extension in
+Chrome (see below).
+
+Useful scripts:
+
+```bash
+pnpm compile        # Type-check with vue-tsc
+pnpm lint           # Lint with oxlint
+pnpm format:check   # Check formatting with oxfmt
+pnpm test           # Run the matcher smoke tests
+```
 
 ## Build
 
 ```bash
-pnpm build        # Build extension
-pnpm zip          # Generate a zip for Chrome Web Store
+pnpm build          # Production build into .output/chrome-mv3/
+pnpm zip            # Package the build as a zip for store submission
 ```
 
 ## Load in Chrome
 
 1. Open `chrome://extensions/`.
 2. Enable **Developer mode**.
-3. Click **Load unpacked** and select `.output/chrome-mv3/`.
+3. Click **Load unpacked** and select the `.output/chrome-mv3/` directory.
 
-## Privacy
-
-All data is stored locally in your browser. No data is uploaded to any server.
-
-See [privacy-policy.md](./privacy-policy.md) for details.
+On the very first install, CordonTab opens its settings page with a welcome
+card that explains the preset modes and rules, so the enabled presets never
+surprise you.
