@@ -1,0 +1,56 @@
+name: Latest
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm compile
+      - run: pnpm test
+      # wxt zip runs the production build and packages .output/*.zip
+      - run: pnpm zip
+
+      # Rolling pre-release: move the tag and replace assets in place instead
+      # of deleting and recreating the release, so watchers are not notified
+      # on every push. The zip is renamed to carry the commit SHA, since
+      # wxt zip only knows the package.json version.
+      - name: Publish rolling latest pre-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          if ! gh release view latest >/dev/null 2>&1; then
+            gh release create latest --prerelease --title "Latest" --notes "Rolling build of the main branch."
+          fi
+          git tag -f latest "$GITHUB_SHA"
+          git push -f origin latest
+
+          SHORT="${GITHUB_SHA::7}"
+          mkdir -p release-assets
+          for f in .output/*.zip; do
+            cp "$f" "release-assets/cordontab-latest-${SHORT}-${f##*-}"
+          done
+
+          for asset in $(gh release view latest --json assets --jq '.assets[].name'); do
+            gh release delete-asset latest "$asset" --yes
+          done
+          gh release upload latest release-assets/*.zip
+          gh release edit latest --title "Latest (${SHORT})" --notes "Rolling build of main @ ${GITHUB_SHA}"

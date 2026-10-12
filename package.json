@@ -2,6 +2,7 @@
   "name": "cordontab",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "pnpm@12.9.1",
   "description": "Local screen-time tracker and website blocker for Chrome.",
   "license": "GPL-3.0-only",
   "type": "module",
