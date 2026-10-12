@@ -372,13 +372,13 @@
     "message": "Continue timing the active tab in non-focused windows. When off, only the focused window is tracked."
   },
   "modeWorkDescription": {
-    "message": "Block social and entertainment sites during work hours."
+    "message": "Limit social and entertainment sites during work hours, with room to proceed."
   },
   "modeLeisureDescription": {
     "message": "Relaxed mode with only daily time limits."
   },
   "modeFocusDescription": {
-    "message": "Block all distracting sites completely."
+    "message": "An on-demand strict mode that blocks distracting sites all day."
   },
   "ruleBlockSocial": {
     "message": "Social Media"

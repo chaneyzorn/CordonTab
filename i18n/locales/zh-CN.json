@@ -372,13 +372,13 @@
     "message": "开启后，即使窗口未被聚焦，其当前标签页仍会继续计时；关闭时仅跟踪当前聚焦窗口。"
   },
   "modeWorkDescription": {
-    "message": "工作时段屏蔽社交和娱乐网站。"
+    "message": "工作时段限制社交和娱乐网站，保留进入的余地。"
   },
   "modeLeisureDescription": {
     "message": "放松模式，仅保留每日时长限制。"
   },
   "modeFocusDescription": {
-    "message": "完全屏蔽所有分心网站。"
+    "message": "按需启用的严格模式，全天屏蔽分心网站。"
   },
   "ruleBlockSocial": {
     "message": "社交媒体"

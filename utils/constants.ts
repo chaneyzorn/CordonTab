@@ -32,6 +32,11 @@ export const PRESET_MODES: Mode[] = [
 
 // Rules are owned by exactly one mode; presets that conceptually appear in
 // several modes are stored as one copy per mode.
+//
+// The samples double as a tour of the action vocabulary: Work uses delay
+// (friction, not a wall) and schedule windows; Focus is strict and on-demand
+// (no schedule, one rule refusing temporary overrides); Leisure keeps only a
+// daily budget.
 export const PRESET_RULES: Rule[] = [
   {
     id: 'work-block-social',
@@ -40,7 +45,7 @@ export const PRESET_RULES: Rule[] = [
     enabled: true,
     matchType: 'domain',
     pattern: 'x.com',
-    action: 'overlay',
+    action: 'delay',
     schedule: [{ days: [1, 2, 3, 4, 5], start: '09:00', end: '18:00' }],
   },
   {
@@ -71,7 +76,6 @@ export const PRESET_RULES: Rule[] = [
     matchType: 'domain',
     pattern: 'x.com',
     action: 'overlay',
-    schedule: [{ days: [1, 2, 3, 4, 5], start: '09:00', end: '18:00' }],
   },
   {
     id: 'focus-block-video',
@@ -81,15 +85,15 @@ export const PRESET_RULES: Rule[] = [
     matchType: 'domain',
     pattern: 'youtube.com',
     action: 'overlay',
-    schedule: [{ days: [1, 2, 3, 4, 5], start: '09:00', end: '18:00' }],
   },
   {
     id: 'focus-block-news',
     modeId: MODE_IDS.FOCUS,
     name: 'ruleBlockNews',
     enabled: true,
-    matchType: 'glob',
-    pattern: '*://*.reddit.com/*',
+    matchType: 'domain',
+    pattern: 'reddit.com',
     action: 'overlay',
+    allowOverride: false,
   },
 ];
