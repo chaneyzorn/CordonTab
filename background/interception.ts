@@ -1,4 +1,4 @@
-import { logEvent, debug, getStat, getAllRules, getModeById, getSettings, hasActiveOverride } from '../db';
+import { logEvent, debug, getStat, getAllRules, getRuleById, getModeById, getSettings, hasActiveOverride } from '../db';
 import { state } from './state';
 import type { Rule } from '../db/types';
 import { getDomain, isChromeInternalUrl } from '../utils/domain';
@@ -58,6 +58,14 @@ function buildInterceptPageUrl(
 // original URL is not intercepted again.
 export function grantDelayPass(tabId: number, url: string): void {
   state.delayPasses.set(tabId, { url, at: Date.now() });
+  debug({
+    type: 'block',
+    timestamp: Date.now(),
+    tabId,
+    url,
+    domain: getDomain(url) || undefined,
+    details: 'Delay gate passed; the original URL is allowed through once.',
+  }).catch(() => {});
 }
 
 // Intercepts navigations before any bytes are fetched. 'block', 'redirect' and
@@ -118,7 +126,7 @@ export async function handleBeforeNavigate(tabId: number, url: string): Promise<
     tabId,
     url,
     domain,
-    details: `rule "${rule.name}" enforced at navigation (${rule.action})`,
+    details: `Navigation intercepted by rule "${rule.name}" (action: ${rule.action}).`,
   });
 }
 
@@ -128,7 +136,7 @@ export async function evaluateAndNotify(
   domain: string | undefined,
 ): Promise<Rule | undefined> {
   if (!domain || !url || isChromeInternalUrl(url)) {
-    await sendAllow(tabId);
+    await sendAllow(tabId, { url, domain });
     return undefined;
   }
 
@@ -138,7 +146,7 @@ export async function evaluateAndNotify(
     // delay is entry friction enforced at navigation time only; once the user
     // is past the gate, periodic re-evaluation must not re-gate them.
     if (blockingRule.action === 'delay') {
-      await sendAllow(tabId);
+      await sendAllow(tabId, { url, domain });
       return undefined;
     }
     // block/redirect are enforced at navigation time; if such a rule matches
@@ -170,20 +178,32 @@ export async function evaluateAndNotify(
         tabId,
         url,
         domain,
-        details: `rule "${blockingRule.name}" used ${formatDuration(evaluated.usedSeconds)} / ${blockingRule.dailyLimitSeconds ? formatDuration(blockingRule.dailyLimitSeconds) : 'no limit'}`,
+        details: `Rule "${blockingRule.name}" applied (${blockingRule.action}); usage today ${formatDuration(evaluated.usedSeconds)}, ${blockingRule.dailyLimitSeconds ? `limit ${formatDuration(blockingRule.dailyLimitSeconds)}` : 'no limit'}.`,
       });
     }
     return blockingRule;
   } else {
-    await sendAllow(tabId);
+    await sendAllow(tabId, { url, domain });
     return undefined;
   }
 }
 
-async function sendAllow(tabId: number): Promise<void> {
+async function sendAllow(tabId: number, context?: { url?: string; domain?: string }): Promise<void> {
+  const previousRuleId = state.blockedTabs.get(tabId);
   state.blockedTabs.delete(tabId);
   const message: AllowMessage = { type: 'ALLOW' };
   sendTabMessage(tabId, message).catch(() => {
     // ignore
   });
+  if (previousRuleId) {
+    const previousRule = await getRuleById(previousRuleId);
+    await debug({
+      type: 'block',
+      timestamp: Date.now(),
+      tabId,
+      url: context?.url,
+      domain: context?.domain,
+      details: `Site unblocked${previousRule ? ` (previously enforced by rule "${previousRule.name}")` : ''}.`,
+    });
+  }
 }

@@ -230,13 +230,13 @@
         <div v-if="debug.events.value.length === 0" class="py-8 text-center text-gray-400">
           {{ t('debugNoEvents') }}
         </div>
-        <div v-for="event in debug.events.value" :key="event.id" class="mb-1.5 flex gap-3">
+        <div v-for="event in debug.events.value" :key="event.id" class="mb-1.5 flex items-start gap-3">
           <span class="shrink-0 text-gray-400">{{ formatTime(event.timestamp) }}</span>
           <span class="shrink-0 rounded px-1.5 py-0.5 font-medium" :class="eventTypeClass(event.type)">
             {{ event.type }}
           </span>
           <span class="break-all text-gray-600">
-            {{ [event.domain || event.url, event.details].filter(Boolean).join(' · ') }}
+            {{ [event.domain || event.url, event.details].filter(Boolean).join(' · ') || event.title || '(no details)' }}
           </span>
         </div>
       </div>
@@ -351,6 +351,12 @@ function eventTypeClass(type: DebugEventType): string {
       return 'border border-blue-200 bg-white text-blue-800';
     case 'idle':
       return 'border border-purple-200 bg-white text-purple-800';
+    case 'mode':
+      return 'border border-teal-200 bg-white text-teal-800';
+    case 'rule':
+      return 'border border-orange-200 bg-white text-orange-800';
+    case 'lifecycle':
+      return 'border border-slate-300 bg-white text-slate-800';
     case 'debugToggled':
       return 'border border-gray-200 bg-white text-gray-800';
     default:

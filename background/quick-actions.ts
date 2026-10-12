@@ -48,10 +48,10 @@ export async function quickBlockDomain(domain: string): Promise<void> {
       existingRule.enabled = true;
       await saveRule(existingRule);
       await debug({
-        type: 'debugToggled',
+        type: 'rule',
         timestamp: Date.now(),
         domain,
-        details: `disabled block rule re-enabled in mode "${mode.name}"`,
+        details: `Disabled block rule re-enabled in mode "${mode.name}".`,
       });
     }
     // Already blocked in current mode
@@ -70,10 +70,10 @@ export async function quickBlockDomain(domain: string): Promise<void> {
   });
 
   await debug({
-    type: 'debugToggled',
+    type: 'rule',
     timestamp: Date.now(),
     domain,
-    details: `quick block added to mode "${mode.name}"`,
+    details: `Quick-block rule added to mode "${mode.name}".`,
   });
 
   await reevaluateActiveTabs();
@@ -116,10 +116,10 @@ export async function quickAllowDomain(domain: string): Promise<void> {
   }
 
   await debug({
-    type: 'debugToggled',
+    type: 'rule',
     timestamp: Date.now(),
     domain,
-    details: `always-allow ${existingRule ? 'reused' : 'added'} in mode "${mode.name}"`,
+    details: `Always-allow rule ${existingRule ? 'reused' : 'added'} in mode "${mode.name}".`,
   });
 
   await reevaluateActiveTabs();
@@ -137,10 +137,10 @@ export async function quickRemoveAllowDomain(domain: string): Promise<void> {
   }
 
   await debug({
-    type: 'debugToggled',
+    type: 'rule',
     timestamp: Date.now(),
     domain,
-    details: `${allowRules.length} allow rule(s) removed from mode "${mode.name}"`,
+    details: `Removed ${allowRules.length} allow rule(s) from mode "${mode.name}".`,
   });
 
   await reevaluateActiveTabs();
@@ -156,7 +156,7 @@ export async function quickOverrideDomain(domain: string, seconds: number): Prom
     type: 'allowOverride',
     timestamp: Date.now(),
     domain,
-    details: `quick override ${seconds}s in mode "${mode.name}"`,
+    details: `Quick override granted for ${seconds}s in mode "${mode.name}".`,
   });
 
   await reevaluateActiveTabs();
@@ -175,10 +175,10 @@ export async function cancelOverride(domain: string): Promise<void> {
 
   await deleteOverride(override.id);
   await debug({
-    type: 'debugToggled',
+    type: 'allowOverride',
     timestamp: Date.now(),
     domain,
-    details: `override cancelled in mode "${mode.name}"`,
+    details: `Override cancelled in mode "${mode.name}".`,
   });
 
   await reevaluateActiveTabs();
@@ -204,10 +204,10 @@ export async function quickRemoveDomainFromMode(domain: string): Promise<void> {
   }
 
   await debug({
-    type: 'debugToggled',
+    type: 'rule',
     timestamp: Date.now(),
     domain,
-    details: `${matchingRules.length} rule(s) removed from mode "${mode.name}"${override ? ' and override cleared' : ''}`,
+    details: `Removed ${matchingRules.length} rule(s) from mode "${mode.name}"${override ? ' and cleared the active override' : ''}.`,
   });
 
   await reevaluateActiveTabs();

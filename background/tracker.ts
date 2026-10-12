@@ -174,9 +174,9 @@ export async function startupTracking(): Promise<void> {
   const settings = await getSettings();
 
   await debug({
-    type: 'debugToggled',
+    type: 'lifecycle',
     timestamp: now,
-    details: 'extension startup',
+    details: 'Extension started.',
   });
 
   // Resume sessions persisted before a service worker restart. Without this,
@@ -206,7 +206,7 @@ export async function startupTracking(): Promise<void> {
       await debug({
         type: 'idle',
         timestamp: now,
-        details: `startup: ${state.idleState} ignored, audible tab playing`,
+        details: `Startup: idle state "${state.idleState}" ignored because an audible tab is playing.`,
       });
     } else {
       for (const session of state.activeSessions.values()) {
@@ -232,7 +232,7 @@ export async function startupTracking(): Promise<void> {
         windowId: tab.windowId,
         url: tab.url,
         domain: session.domain,
-        details: `resumed after worker restart at ${Math.floor((now - session.startedAt) / 1000)}s`,
+        details: `Session resumed after worker restart (age ${Math.floor((now - session.startedAt) / 1000)}s).`,
       });
       return;
     }
@@ -275,9 +275,9 @@ export async function startupTracking(): Promise<void> {
 export async function flushAllSessions(reason: string): Promise<void> {
   const now = Date.now();
   await debug({
-    type: 'debugToggled',
+    type: 'lifecycle',
     timestamp: now,
-    details: `extension shutdown: ${reason}`,
+    details: `Extension suspending (${reason}); all sessions flushed.`,
   });
   for (const [winId] of state.activeSessions) {
     await stopSessionForWindow(winId, now);
@@ -302,7 +302,7 @@ async function finalizeSession(session: ActiveSession, until: number, from?: num
     windowId: session.windowId,
     url: session.url,
     domain: session.domain,
-    details: `${seconds}s for ${date}`,
+    details: `Recorded ${seconds}s for ${date}.`,
   });
   addSeconds(date, session.domain, seconds, until).catch(console.error);
 }
@@ -368,7 +368,7 @@ async function startSession(tab: chrome.tabs.Tab, now: number): Promise<void> {
     url: tab.url,
     domain,
     title: tab.title,
-    details: domain ? `tracking ${domain}` : 'no trackable domain',
+    details: domain ? 'Started tracking.' : 'No trackable domain; time is not recorded.',
   });
 
   if (domain) {
@@ -384,7 +384,7 @@ async function startSession(tab: chrome.tabs.Tab, now: number): Promise<void> {
         windowId,
         url: tab.url,
         domain,
-        details: `open count incremented${lastCounted ? ` (was ${lastCounted})` : ''}`,
+        details: `Open count +1${lastCounted ? ` (previous domain on this tab: ${lastCounted})` : ''}.`,
       });
     }
   }
@@ -444,7 +444,7 @@ async function syncSessionForWindow(windowId: number, now: number): Promise<void
     windowId: session.windowId,
     url: session.url,
     domain: session.domain,
-    details: `alarm sync, flushed ${seconds}s`,
+    details: `Periodic sync: ${seconds}s.`,
   });
 }
 
@@ -464,6 +464,13 @@ export async function handleTabActivated(activeInfo: chrome.tabs.TabActiveInfo):
   }
 
   if (!(await shouldTrackWindow(windowId, settings.trackBackgroundWindows))) {
+    await debug({
+      type: 'tabActivated',
+      timestamp: now,
+      tabId,
+      windowId,
+      details: 'Skipped: window is not focused and background tracking is off.',
+    });
     await stopSessionForWindow(windowId, now);
     return;
   }
@@ -512,7 +519,7 @@ export async function handleTabUpdated(
       url: tab.url,
       domain: getDomainLabel(tab.url) || '',
       title: tab.title,
-      details: session?.tabId === tabId ? 'active tab url changed' : 'active tab updated',
+      details: session?.tabId === tabId ? 'Active tab URL changed.' : 'Active tab updated (no matching session).',
     });
     if (session && session.tabId === tabId) {
       await stopSessionForWindow(windowId, now);
@@ -527,7 +534,7 @@ export async function handleTabUpdated(
       url: tab.url,
       domain: getDomainLabel(tab.url) || '',
       title: tab.title,
-      details: 'active tab load complete',
+      details: 'Active tab finished loading.',
     });
     if (!session || session.tabId !== tabId) {
       await startSession(tab, now);
@@ -546,7 +553,7 @@ export async function handleWindowFocusChanged(windowId: number): Promise<void> 
     type: 'windowFocused',
     timestamp: now,
     windowId: previousWindowId ?? undefined,
-    details: windowId === chrome.windows.WINDOW_ID_NONE ? 'window lost focus' : `focused window ${windowId}`,
+    details: windowId === chrome.windows.WINDOW_ID_NONE ? 'All windows lost focus.' : `Window ${windowId} focused.`,
   });
 
   const settings = await getSettings();
@@ -610,7 +617,7 @@ export async function handleTabRemoved(tabId: number, removeInfo?: chrome.tabs.T
     timestamp: now,
     tabId,
     windowId,
-    details: 'tab removed',
+    details: windowId ? `From window ${windowId}.` : 'Tab removed.',
   });
   await logEvent({ type: 'tabRemoved', timestamp: now, tabId });
 }
@@ -887,7 +894,7 @@ export async function setDebugEnabled(enabled: boolean): Promise<void> {
   await logDebugEvent({
     type: 'debugToggled',
     timestamp: Date.now(),
-    details: enabled ? 'debug enabled' : 'debug disabled',
+    details: enabled ? 'Debug logging enabled.' : 'Debug logging disabled.',
   }).catch(() => {
     // ignore
   });
@@ -913,9 +920,9 @@ export async function setTrackBackgroundWindows(enabled: boolean): Promise<void>
     }
   }
   await debug({
-    type: 'debugToggled',
+    type: 'lifecycle',
     timestamp: Date.now(),
-    details: enabled ? 'background tracking enabled' : 'background tracking disabled',
+    details: enabled ? 'Background window tracking enabled.' : 'Background window tracking disabled.',
   });
 
   await reevaluateActiveTabs();
@@ -931,6 +938,12 @@ export async function switchMode(modeId: string): Promise<void> {
   // Clean up expired overrides when switching modes
   await cleanupExpiredOverrides();
 
+  await debug({
+    type: 'mode',
+    timestamp: Date.now(),
+    details: `Mode switched to "${mode.name}".`,
+  });
+
   await reevaluateActiveTabs();
 }
 
@@ -942,7 +955,7 @@ export async function handleIdleStateChanged(newState: chrome.idle.IdleState): P
   await debug({
     type: 'idle',
     timestamp: now,
-    details: `${previousState} -> ${newState}`,
+    details: `State changed: ${previousState} → ${newState}.`,
   });
 
   if (newState !== 'active') {
@@ -950,7 +963,7 @@ export async function handleIdleStateChanged(newState: chrome.idle.IdleState): P
       await debug({
         type: 'idle',
         timestamp: now,
-        details: `${newState} ignored, audible tab playing`,
+        details: `Idle state "${newState}" ignored: an audible tab is playing.`,
       });
     } else {
       // Suspend instead of finalizing: the session survives a short idle so it
@@ -980,7 +993,7 @@ export async function handleIdleStateChanged(newState: chrome.idle.IdleState): P
         windowId: winId,
         url: session.url,
         domain: session.domain,
-        details: `suspension bridged (${suspendedSeconds}s idle counted)`,
+        details: `Idle suspension bridged: ${suspendedSeconds}s of idle counted.`,
       });
     } else {
       await stopSessionForWindow(winId, now);
@@ -991,7 +1004,7 @@ export async function handleIdleStateChanged(newState: chrome.idle.IdleState): P
         windowId: winId,
         url: session.url,
         domain: session.domain,
-        details: `suspension cut after ${suspendedSeconds}s idle`,
+        details: `Idle suspension cut after ${suspendedSeconds}s idle.`,
       });
     }
   }
@@ -1059,7 +1072,7 @@ export async function applyOverride(tabId: number, minutes: number): Promise<voi
       tabId,
       url,
       domain,
-      details: `+${minutes} minutes`,
+      details: `Override granted for ${minutes} minutes in mode "${mode.name}".`,
     });
   }
 

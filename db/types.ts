@@ -113,6 +113,9 @@ export type DebugEventType =
   | 'recordFlushed'
   | 'block'
   | 'allowOverride'
+  | 'lifecycle'
+  | 'mode'
+  | 'rule'
   | 'debugToggled';
 
 export interface DebugEvent {
