@@ -1,6 +1,12 @@
-# CordonTab
+<p align="center">
+  <img src="./public/icon/icon.svg" alt="CordonTab logo" width="112" />
+</p>
 
-**English** | [简体中文](./README.zh-CN.md)
+<h1 align="center">CordonTab</h1>
+
+<p align="center">
+  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
+</p>
 
 CordonTab is a Chrome extension that helps you understand and control how you
 spend time in the browser, similar to Screen Time on iOS. It measures how long

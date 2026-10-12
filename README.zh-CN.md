@@ -1,6 +1,12 @@
-# CordonTab
+<p align="center">
+  <img src="./public/icon/icon.svg" alt="CordonTab logo" width="112" />
+</p>
 
-[English](./README.md) | **简体中文**
+<h1 align="center">CordonTab</h1>
+
+<p align="center">
+  <a href="./README.md">English</a> | <strong>简体中文</strong>
+</p>
 
 CordonTab 是一个 Chrome 扩展，帮助你了解并控制自己在浏览器中度过的时光，类似于 iOS 上的"屏幕使用时间"。它会统计你在每个网站上花费的时长和打开次数，并可以通过组织成"模式"的规则进行干预。所有数据都保存在你的设备上。
 
