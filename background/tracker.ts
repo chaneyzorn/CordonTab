@@ -224,7 +224,9 @@ export async function startupTracking(): Promise<void> {
   const resumeOrReplace = async (tab: chrome.tabs.Tab): Promise<void> => {
     if (!tab.windowId) return;
     const session = state.activeSessions.get(tab.windowId);
-    if (session && session.tabId === tab.id && session.url === (tab.url || '')) {
+    // An empty-URL session never counts as a match: it was captured before the
+    // tab committed its navigation, so rebuild it from the tab's current state.
+    if (session && session.url && session.tabId === tab.id && session.url === (tab.url || '')) {
       await debug({
         type: 'sessionStarted',
         timestamp: now,
@@ -402,6 +404,18 @@ async function startSession(tab: chrome.tabs.Tab, now: number): Promise<void> {
   evaluateAndNotify(tab.id, tab.url, realDomain);
 }
 
+// Fallback entry points (focus changes, alarm syncs, idle resumes) use this
+// instead of a bare "no session?" check: it also replaces a session whose URL
+// is empty — created before the tab committed its navigation, or restored in
+// that state after the committing event was lost during a worker restart.
+async function ensureSessionForWindow(tab: chrome.tabs.Tab, now: number): Promise<void> {
+  if (!tab.windowId) return;
+  const session = state.activeSessions.get(tab.windowId);
+  if (!session || (!session.url && tab.url)) {
+    await startSession(tab, now);
+  }
+}
+
 // A playing media tab means someone is still consuming content; treat the
 // machine as in use even when there is no keyboard/mouse input.
 async function hasAudibleTab(): Promise<boolean> {
@@ -526,6 +540,10 @@ export async function handleTabUpdated(
       await startSession(tab, now);
     }
   } else if (changeInfo.status === 'complete') {
+    // status changes fire for every page (including chrome-extension:// tabs,
+    // which never report changeInfo.url), so this is the branch that can heal
+    // a session created while the tab's URL was still empty.
+    const healsEmptyUrl = !!session && !session.url && !!tab.url;
     await debug({
       type: 'tabUpdated',
       timestamp: now,
@@ -536,7 +554,7 @@ export async function handleTabUpdated(
       title: tab.title,
       details: 'Active tab finished loading.',
     });
-    if (!session || session.tabId !== tabId) {
+    if (!session || session.tabId !== tabId || healsEmptyUrl) {
       await startSession(tab, now);
     }
   }
@@ -574,16 +592,9 @@ export async function handleWindowFocusChanged(windowId: number): Promise<void> 
         await stopSessionForWindow(winId, now);
       }
     }
-    if (!state.activeSessions.has(windowId)) {
-      const tabs = await chrome.tabs.query({ active: true, windowId });
-      if (tabs[0]) await startSession(tabs[0], now);
-    }
-  } else {
-    if (!state.activeSessions.has(windowId)) {
-      const tabs = await chrome.tabs.query({ active: true, windowId });
-      if (tabs[0]) await startSession(tabs[0], now);
-    }
   }
+  const tabs = await chrome.tabs.query({ active: true, windowId });
+  if (tabs[0]) await ensureSessionForWindow(tabs[0], now);
 
   await reevaluateActiveTabs();
 }
@@ -633,13 +644,11 @@ export async function handleAlarm(alarm: chrome.alarms.Alarm): Promise<void> {
     if (settings.trackBackgroundWindows) {
       const tabs = await getActiveTabsInAllWindows();
       for (const tab of tabs) {
-        if (tab.windowId && !state.activeSessions.has(tab.windowId)) {
-          await startSession(tab, now);
-        }
+        await ensureSessionForWindow(tab, now);
       }
-    } else if (state.focusedWindowId && !state.activeSessions.has(state.focusedWindowId)) {
+    } else if (state.focusedWindowId) {
       const tab = await getFocusedActiveTab();
-      if (tab) await startSession(tab, now);
+      if (tab) await ensureSessionForWindow(tab, now);
     }
 
     // Re-evaluate active tabs periodically so time limits and override expirations
@@ -914,9 +923,7 @@ export async function setTrackBackgroundWindows(enabled: boolean): Promise<void>
   } else {
     const tabs = await getActiveTabsInAllWindows();
     for (const tab of tabs) {
-      if (tab.windowId && !state.activeSessions.has(tab.windowId)) {
-        await startSession(tab, now);
-      }
+      await ensureSessionForWindow(tab, now);
     }
   }
   await debug({
@@ -1014,15 +1021,11 @@ export async function handleIdleStateChanged(newState: chrome.idle.IdleState): P
   if (settings.trackBackgroundWindows) {
     const tabs = await getActiveTabsInAllWindows();
     for (const tab of tabs) {
-      if (tab.windowId && !state.activeSessions.has(tab.windowId)) {
-        await startSession(tab, now);
-      }
+      await ensureSessionForWindow(tab, now);
     }
   } else if (state.focusedWindowId) {
     const tab = await getFocusedActiveTab();
-    if (tab && !state.activeSessions.has(state.focusedWindowId)) {
-      await startSession(tab, now);
-    }
+    if (tab) await ensureSessionForWindow(tab, now);
   }
 
   await reevaluateActiveTabs();
