@@ -1,18 +1,6 @@
 <template>
   <span class="flex items-center gap-1.5">
-    <svg viewBox="0 0 128 128" :class="iconClass">
-      <circle cx="64" cy="64" r="64" fill="#67b279" />
-      <circle cx="64" cy="64" r="44" fill="none" stroke="#ffffff" stroke-width="10" />
-      <path
-        d="M64 30 L64 64 L88 80"
-        fill="none"
-        stroke="#ffffff"
-        stroke-width="10"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-      <path d="M30 64 L44 64" fill="none" stroke="#f59e0b" stroke-width="10" stroke-linecap="round" />
-    </svg>
+    <BrandLogo :class="iconClass" />
     <span class="font-medium tracking-wide" :class="textClass">{{ t('extName') }}</span>
     <template v-if="slogan">
       <span class="text-gray-300">·</span>
@@ -22,6 +10,8 @@
 </template>
 
 <script setup lang="ts">
+import BrandLogo from './BrandLogo.vue';
+
 withDefaults(
   defineProps<{
     iconClass?: string;

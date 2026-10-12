@@ -4,12 +4,7 @@
   >
     <div class="w-full max-w-sm rounded-2xl border border-gray-100 bg-white p-8 shadow-2xl">
       <div class="mb-4 flex justify-center">
-        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-500">
-          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="9" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6M14 9v6" />
-          </svg>
-        </div>
+        <BrandLogo :size="48" />
       </div>
 
       <h2 class="mb-3 text-xl font-semibold text-gray-900">{{ blockTitle }}</h2>
@@ -56,6 +51,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import BrandLogo from './BrandLogo.vue';
 import BrandMark from './BrandMark.vue';
 import RuleInfoCard from './RuleInfoCard.vue';
 import type { Rule } from '../db/types';

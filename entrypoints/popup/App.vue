@@ -2,7 +2,7 @@
   <div class="w-[340px] overflow-hidden bg-white">
     <header class="flex items-center justify-between border-b border-gray-100 bg-white px-4 py-3">
       <div class="flex items-center gap-2.5">
-        <img src="/icon/32.png" alt="" class="h-7 w-7" />
+        <BrandLogo :size="28" />
         <div>
           <h1 class="text-sm font-bold text-gray-900">{{ t('extName') }}</h1>
           <p class="text-[10px] text-gray-400">{{ t('extSlogan') }}</p>
@@ -552,6 +552,7 @@ import { db } from '../../db/dexie';
 import { sendMessage } from '../../utils/messaging';
 import { useLabelDisplay } from '../../composables/useLabelDisplay';
 import LabelIcon from '../../components/LabelIcon.vue';
+import BrandLogo from '../../components/BrandLogo.vue';
 import { sessionElapsedSeconds, sessionUnflushedSeconds } from '../../utils/time';
 
 const {

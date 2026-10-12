@@ -4,12 +4,7 @@
       <header class="border-b border-gray-100 bg-white px-6 py-5 sm:px-8">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div class="flex items-center gap-3">
-            <div class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-600 shadow-sm">
-              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 7v5l3 3" stroke-linecap="round" />
-              </svg>
-            </div>
+            <BrandLogo :size="40" />
             <div>
               <h1 class="text-xl font-semibold text-gray-900">
                 {{ t('optionsTitle') }}
@@ -466,6 +461,7 @@ import { useSettings } from '../../composables/useSettings';
 import RuleForm from '../../components/RuleForm.vue';
 import ModeForm from '../../components/ModeForm.vue';
 import StatsPanel from '../../components/StatsPanel.vue';
+import BrandLogo from '../../components/BrandLogo.vue';
 import DebugPanel from '../../components/DebugPanel.vue';
 import type { Rule, Mode } from '../../db/types';
 import { formatDuration } from '../../utils/time';
