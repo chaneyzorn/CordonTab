@@ -64,43 +64,69 @@
     </div>
 
     <div v-else class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-      <table class="min-w-full">
-        <thead>
-          <tr class="border-b border-gray-100 bg-gray-50/50">
-            <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-400">
-              {{ t('labelDomain') }}
-            </th>
-            <th class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-400">
-              {{ t('labelUsed') }}
-            </th>
-            <th class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-400">
-              {{ t('labelOpenCount') }}
-            </th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-50">
-          <tr v-for="(stat, idx) in stats" :key="stat.domain" class="transition-colors hover:bg-gray-50/50">
-            <td class="px-5 py-3.5">
-              <div class="flex items-center gap-3">
-                <span
-                  class="flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-semibold"
-                  :class="idx < 3 ? 'border border-brand-200 bg-brand-100 text-brand-800' : 'bg-gray-100 text-gray-500'"
-                >
-                  {{ idx + 1 }}
-                </span>
-                <LabelIcon :label="stat.domain" class="h-3.5 w-3.5 shrink-0 text-gray-400" />
-                <span class="text-sm font-medium text-gray-800">{{ displayLabel(stat.domain) }}</span>
-              </div>
-            </td>
-            <td class="px-5 py-3.5 text-right text-sm font-medium text-gray-600">
-              {{ formatDuration(stat.totalSeconds) }}
-            </td>
-            <td class="px-5 py-3.5 text-right text-sm text-gray-500">
-              {{ stat.openCount }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <!-- Header: domain | bar legend | numbers -->
+      <div class="flex items-center gap-4 border-b border-gray-100 bg-gray-50/50 px-5 py-3">
+        <div class="w-56 shrink-0 text-xs font-semibold uppercase tracking-wider text-gray-400">
+          {{ t('labelDomain') }}
+        </div>
+        <div class="flex flex-1 items-center gap-4 text-xs text-gray-400">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-1.5 w-3 rounded-full bg-brand-400" />
+            {{ t('labelUsed') }}
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-1 w-3 rounded-full bg-brand-200" />
+            {{ t('labelOpenCount') }}
+          </span>
+        </div>
+        <div class="w-24 shrink-0 text-right text-xs font-semibold uppercase tracking-wider text-gray-400">
+          {{ t('labelUsed') }}
+        </div>
+        <div class="w-14 shrink-0 text-right text-xs font-semibold uppercase tracking-wider text-gray-400">
+          {{ t('labelOpenCount') }}
+        </div>
+      </div>
+      <!-- Rows: icon+domain | bars | duration+count -->
+      <div class="divide-y divide-gray-50">
+        <div
+          v-for="(stat, idx) in stats"
+          :key="stat.domain"
+          class="group flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-gray-50/50"
+        >
+          <div class="flex w-56 min-w-0 shrink-0 items-center gap-3">
+            <span
+              class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold"
+              :class="idx < 3 ? 'border border-brand-200 bg-brand-100 text-brand-800' : 'bg-gray-100 text-gray-500'"
+            >
+              {{ idx + 1 }}
+            </span>
+            <LabelIcon :label="stat.domain" class="h-3.5 w-3.5 shrink-0 text-gray-400" />
+            <span class="truncate text-sm font-medium text-gray-800" :title="displayLabel(stat.domain)">
+              {{ displayLabel(stat.domain) }}
+            </span>
+          </div>
+          <div class="flex-1 space-y-1">
+            <div class="h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
+              <div
+                class="h-full rounded-full bg-brand-400 transition-all duration-300 group-hover:bg-brand-500"
+                :style="{ width: barWidth(stat.totalSeconds, maxUsedSeconds) }"
+              />
+            </div>
+            <div class="h-1 w-full overflow-hidden rounded-full bg-gray-100">
+              <div
+                class="h-full rounded-full bg-brand-200 transition-all duration-300"
+                :style="{ width: barWidth(stat.openCount, maxOpenCount) }"
+              />
+            </div>
+          </div>
+          <div class="w-24 shrink-0 text-right text-sm font-medium text-gray-600">
+            {{ formatDuration(stat.totalSeconds) }}
+          </div>
+          <div class="w-14 shrink-0 text-right text-sm text-gray-500">
+            {{ stat.openCount }}
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -130,6 +156,15 @@ const ranges: StatsRange[] = ['today', 'week', 'month'];
 const chartTitleKey = computed(() => (props.range === 'today' ? 'statsHourlyTotalTitle' : 'statsDailyTotalTitle'));
 
 const maxBarSeconds = computed(() => Math.max(1, ...props.bars.map((b) => b.totalSeconds)));
+
+const maxUsedSeconds = computed(() => Math.max(1, ...props.stats.map((s) => s.totalSeconds)));
+const maxOpenCount = computed(() => Math.max(1, ...props.stats.map((s) => s.openCount)));
+
+// Linear share of the leading row, with a floor so small entries stay visible.
+function barWidth(value: number, max: number): string {
+  if (value <= 0) return '0%';
+  return `${Math.max(3, (value / max) * 100)}%`;
+}
 
 function barHeight(bar: ChartBar): string {
   if (bar.totalSeconds <= 0) return '2px';
