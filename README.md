@@ -100,3 +100,9 @@ pnpm zip            # Package the build as a zip for store submission
 On the very first install, CordonTab opens its settings page with a welcome
 card that explains the preset modes and rules, so the enabled presets never
 surprise you.
+
+## License
+
+CordonTab is licensed under the [GNU General Public License v3.0](LICENSE).
+Derivative works — including republished extensions — must remain open source
+under the same license.

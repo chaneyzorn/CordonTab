@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Local screen-time tracker and website blocker for Chrome.",
+  "license": "GPL-3.0-only",
   "type": "module",
   "scripts": {
     "dev": "wxt",
