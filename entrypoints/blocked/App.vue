@@ -54,7 +54,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { displayName } from '../../utils/i18n';
+import { displayName, t } from '../../utils/i18n';
 import { sendMessage } from '../../utils/messaging';
 import BrandMark from '../../components/BrandMark.vue';
 import RuleInfoCard from '../../components/RuleInfoCard.vue';
@@ -70,10 +70,6 @@ const limitSeconds = params.get('limit') ? Number(params.get('limit')) : undefin
 const allowOverride = params.get('noOverride') !== '1';
 
 const overrideOptions = [5, 15, 30, 60];
-
-function t(key: string): string {
-  return chrome.i18n.getMessage(key);
-}
 
 const blockTitle = computed(() => {
   const key =

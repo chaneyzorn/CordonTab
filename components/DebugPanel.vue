@@ -257,6 +257,7 @@ import LabelIcon from './LabelIcon.vue';
 
 const { displayLabel } = useLabelDisplay();
 import { formatDuration, sessionElapsedSeconds, sessionUnflushedSeconds } from '../utils/time';
+import { t } from '../utils/i18n';
 import type { DebugEventType } from '../db/types';
 
 const debug = useDebug();
@@ -289,10 +290,6 @@ function onLogScroll() {
   const el = logRef.value;
   if (!el) return;
   followTail.value = el.scrollTop + el.clientHeight >= el.scrollHeight - 8;
-}
-
-function t(key: string): string {
-  return chrome.i18n.getMessage(key);
 }
 
 const idleStateText = computed(() => {

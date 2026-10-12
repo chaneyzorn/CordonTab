@@ -386,6 +386,39 @@
             <div class="flex items-center justify-between">
               <div>
                 <h3 class="text-sm font-semibold text-gray-900">
+                  {{ t('settingsLanguage') }}
+                </h3>
+                <p class="mt-1 text-xs text-gray-500">
+                  {{ t('settingsLanguageDescription') }}
+                </p>
+              </div>
+              <div class="relative">
+                <select
+                  class="appearance-none rounded-full border border-gray-200 bg-white py-1.5 pl-4 pr-9 text-sm font-medium text-gray-700 shadow-sm transition-all duration-200 hover:border-brand-200 hover:text-brand-700 focus:border-brand-400 focus:outline-none"
+                  :value="localeOverride"
+                  @change="onLocaleChange"
+                >
+                  <option value="auto">{{ t('languageAuto') }}</option>
+                  <option v-for="l in SUPPORTED_LOCALES" :key="l.id" :value="l.id">
+                    {{ l.nativeName }}
+                  </option>
+                </select>
+                <svg
+                  class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="mb-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-semibold text-gray-900">
                   {{ t('trackBackgroundWindowsTitle') }}
                 </h3>
                 <p class="mt-1 text-xs text-gray-500">
@@ -458,6 +491,7 @@ import { useRules } from '../../composables/useRules';
 import { useModes } from '../../composables/useModes';
 import { useStats } from '../../composables/useStats';
 import { useSettings } from '../../composables/useSettings';
+import { t, SUPPORTED_LOCALES, localeOverride, setLocaleOverride, type Locale } from '../../utils/i18n';
 import RuleForm from '../../components/RuleForm.vue';
 import ModeForm from '../../components/ModeForm.vue';
 import StatsPanel from '../../components/StatsPanel.vue';
@@ -472,6 +506,11 @@ const rules = useRules();
 const modes = useModes();
 const stats = useStats();
 const settings = useSettings();
+
+function onLocaleChange(event: Event) {
+  const value = (event.target as HTMLSelectElement).value as Locale | 'auto';
+  void setLocaleOverride(value);
+}
 
 const activeTab = ref(getInitialTabFromHash());
 
@@ -581,10 +620,6 @@ function onGlobalClick() {
 
 onMounted(() => document.addEventListener('click', onGlobalClick));
 onUnmounted(() => document.removeEventListener('click', onGlobalClick));
-
-function t(key: string, substitutions?: string[]): string {
-  return chrome.i18n.getMessage(key, substitutions);
-}
 
 function matchTypeLabel(type: string): string {
   const map: Record<string, string> = {

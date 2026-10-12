@@ -1,5 +1,21 @@
 import { defineConfig } from 'wxt';
 import vue from '@vitejs/plugin-vue';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import enMessages from './i18n/locales/en.json';
+import zhCNMessages from './i18n/locales/zh-CN.json';
+
+// The single source of truth for UI strings is i18n/locales. Chrome still
+// requires a _locales directory inside the extension for manifest __MSG_*__
+// placeholders, so regenerate it here on every config load to keep the two
+// in sync. public/_locales is generated output and not tracked by git.
+const CHROME_LOCALE_FILES: Record<string, unknown> = {
+  en: enMessages,
+  zh_CN: zhCNMessages,
+};
+for (const [dir, messages] of Object.entries(CHROME_LOCALE_FILES)) {
+  mkdirSync(`public/_locales/${dir}`, { recursive: true });
+  writeFileSync(`public/_locales/${dir}/messages.json`, JSON.stringify(messages, null, 2) + '\n');
+}
 
 export default defineConfig({
   vite: () => ({

@@ -56,7 +56,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import type { Mode } from '../db/types';
-import { displayName } from '../utils/i18n';
+import { displayName, t } from '../utils/i18n';
 
 const props = defineProps<{
   mode?: Mode;
@@ -76,10 +76,6 @@ const form = ref<Mode>({
   type: props.mode?.type || 'custom',
   order: props.mode?.order ?? 100,
 });
-
-function t(key: string): string {
-  return chrome.i18n.getMessage(key);
-}
 
 function submit() {
   emit('save', JSON.parse(JSON.stringify(form.value)) as Mode);

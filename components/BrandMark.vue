@@ -11,6 +11,7 @@
 
 <script setup lang="ts">
 import BrandLogo from './BrandLogo.vue';
+import { t } from '../utils/i18n';
 
 withDefaults(
   defineProps<{
@@ -26,8 +27,4 @@ withDefaults(
     sloganClass: 'text-[10px] text-gray-300',
   },
 );
-
-function t(key: string): string {
-  return chrome.i18n.getMessage(key);
-}
 </script>

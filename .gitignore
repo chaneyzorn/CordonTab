@@ -3,3 +3,5 @@ node_modules
 .output
 *.log
 .DS_Store
+# Generated from i18n/locales by wxt.config.ts on every build
+public/_locales

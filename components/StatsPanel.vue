@@ -135,6 +135,7 @@
 import { computed } from 'vue';
 import type { StatsRange, ChartBar } from '../composables/useStats';
 import { useLabelDisplay } from '../composables/useLabelDisplay';
+import { t } from '../utils/i18n';
 import LabelIcon from './LabelIcon.vue';
 
 const { displayLabel } = useLabelDisplay();
@@ -174,9 +175,5 @@ function barHeight(bar: ChartBar): string {
 function showLabel(index: number): boolean {
   if (props.bars.length <= 7) return true;
   return index % 4 === 0 || props.bars[index]?.isCurrent === true;
-}
-
-function t(key: string): string {
-  return chrome.i18n.getMessage(key);
 }
 </script>

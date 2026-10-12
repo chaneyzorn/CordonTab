@@ -560,5 +560,14 @@
         "example": "1"
       }
     }
+  },
+  "settingsLanguage": {
+    "message": "Language"
+  },
+  "settingsLanguageDescription": {
+    "message": "Choose the interface language, or follow the browser setting."
+  },
+  "languageAuto": {
+    "message": "Follow browser"
   }
 }

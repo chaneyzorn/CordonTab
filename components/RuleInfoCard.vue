@@ -64,7 +64,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { displayName } from '../utils/i18n';
+import { displayName, t } from '../utils/i18n';
 import { formatDuration } from '../utils/time';
 
 const props = withDefaults(
@@ -78,8 +78,4 @@ const props = withDefaults(
 );
 
 const displayRuleName = computed(() => displayName(props.ruleName));
-
-function t(key: string): string {
-  return chrome.i18n.getMessage(key);
-}
 </script>

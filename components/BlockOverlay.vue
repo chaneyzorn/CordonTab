@@ -51,6 +51,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { displayName, t } from '../utils/i18n';
 import BrandLogo from './BrandLogo.vue';
 import BrandMark from './BrandMark.vue';
 import RuleInfoCard from './RuleInfoCard.vue';
@@ -75,14 +76,8 @@ defineEmits<{
   override: [minutes: number];
 }>();
 
-function t(key: string): string {
-  return chrome.i18n.getMessage(key);
-}
-
 // Preset mode names are i18n keys; custom mode names are user text.
-const displayModeName = computed(() => {
-  return chrome.i18n.getMessage(props.modeName) || props.modeName;
-});
+const displayModeName = computed(() => displayName(props.modeName));
 
 const blockTitle = computed(() => {
   const key =

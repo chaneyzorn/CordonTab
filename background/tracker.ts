@@ -33,6 +33,7 @@ import { dateString, hourString, sessionElapsedSeconds } from '../utils/time';
 import { findBlockingResult, findAllowRule, isCatchAllRule } from '../utils/matcher';
 import { PRESET_MODES, PRESET_RULES } from '../utils/constants';
 import { evaluateAndNotify } from './interception';
+import { t } from '../utils/i18n';
 
 const AGGREGATION_INTERVAL_MINUTES = 1;
 const IDLE_DETECTION_SECONDS = 60;
@@ -840,22 +841,22 @@ export async function updateActionIcon(): Promise<void> {
     let statusText = '';
 
     if (!currentSite) {
-      statusText = chrome.i18n.getMessage('statusNoActiveSite') || 'No active site';
+      statusText = t('statusNoActiveSite') || 'No active site';
     } else if (currentSite.isInternal) {
-      statusText = chrome.i18n.getMessage('siteInternal') || 'Internal page';
+      statusText = t('siteInternal') || 'Internal page';
     } else if (currentSite.hasOverride) {
       badgeText = ' ';
       badgeColor = '#F59E0B';
-      statusText = chrome.i18n.getMessage('siteOverridden') || 'Temporarily allowed';
+      statusText = t('siteOverridden') || 'Temporarily allowed';
     } else if (currentSite.isBlocked) {
       badgeText = ' ';
       badgeColor = '#EF4444';
-      statusText = chrome.i18n.getMessage('siteBlocked') || 'Blocked';
+      statusText = t('siteBlocked') || 'Blocked';
     } else {
-      statusText = chrome.i18n.getMessage('siteAllowed') || 'Allowed';
+      statusText = t('siteAllowed') || 'Allowed';
     }
 
-    const modeName = mode ? chrome.i18n.getMessage(mode.name) || mode.name : '';
+    const modeName = mode ? t(mode.name) || mode.name : '';
     const domain = currentSite?.domain || '';
 
     chrome.action.setBadgeText({ text: badgeText });

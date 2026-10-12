@@ -2,6 +2,7 @@ import { ref, onMounted, onUnmounted } from 'vue';
 import { liveQuery } from 'dexie';
 import { db } from '../db/dexie';
 import { getLabelDisplayI18nKey, getOwnPageI18nKey } from '../utils/domain';
+import { t } from '../utils/i18n';
 
 // Stats rows and debug sessions only carry the storage label (e.g.
 // "chrome-extension:<id>"), often without the URL. This turns a label into a
@@ -20,10 +21,6 @@ export function useLabelDisplay() {
     });
   });
   onUnmounted(() => sub?.unsubscribe());
-
-  function t(key: string): string {
-    return chrome.i18n.getMessage(key);
-  }
 
   function displayLabel(label: string, url?: string): string {
     if (url) {

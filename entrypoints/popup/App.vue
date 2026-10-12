@@ -553,6 +553,7 @@ import { sendMessage } from '../../utils/messaging';
 import { useLabelDisplay } from '../../composables/useLabelDisplay';
 import LabelIcon from '../../components/LabelIcon.vue';
 import BrandLogo from '../../components/BrandLogo.vue';
+import { t } from '../../utils/i18n';
 import { sessionElapsedSeconds, sessionUnflushedSeconds } from '../../utils/time';
 
 const {
@@ -675,10 +676,6 @@ const liveTodaySeconds = computed(() => {
   }
   return total;
 });
-
-function t(key: string, substitutions?: string[]): string {
-  return chrome.i18n.getMessage(key, substitutions);
-}
 
 // Deleting rules is destructive; popup only offers it for precise-rule
 // blockers, and always behind a confirmation.

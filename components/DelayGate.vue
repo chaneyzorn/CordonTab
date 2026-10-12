@@ -48,7 +48,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue';
-import { displayName } from '../utils/i18n';
+import { displayName, t } from '../utils/i18n';
 import BrandMark from './BrandMark.vue';
 import RuleInfoCard from './RuleInfoCard.vue';
 
@@ -79,10 +79,6 @@ const dashOffset = computed(() => {
 const displayModeName = computed(() => displayName(props.modeName || ''));
 
 let timer: ReturnType<typeof setInterval> | undefined;
-
-function t(key: string): string {
-  return chrome.i18n.getMessage(key);
-}
 
 onMounted(() => {
   timer = setInterval(() => {
