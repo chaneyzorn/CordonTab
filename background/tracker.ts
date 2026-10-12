@@ -22,12 +22,14 @@ import {
   addDailyTotalSeconds,
   getDailyTotal,
   cleanupDailyTotalsBefore,
+  addHourlyTotalSeconds,
+  cleanupHourlyTotalsBefore,
   upsertExtName,
 } from '../db';
 import { state } from './state';
 import type { ActiveSession } from './state';
 import { getDomain, getDomainLabel, isChromeInternalUrl } from '../utils/domain';
-import { dateString, sessionElapsedSeconds } from '../utils/time';
+import { dateString, hourString, sessionElapsedSeconds } from '../utils/time';
 import { findBlockingResult, findAllowRule, isCatchAllRule } from '../utils/matcher';
 import { PRESET_MODES, PRESET_RULES } from '../utils/constants';
 import { evaluateAndNotify } from './interception';
@@ -101,15 +103,24 @@ async function restoreDailyTicker(): Promise<void> {
   state.dailyCursor = typeof saved?.cursor === 'number' ? saved.cursor : null;
 }
 
-// Attributes the accounted span to the date where it started, matching
-// finalizeSession's rule; per-minute settlement keeps midnight drift negligible.
+// Splits the accounted span at hour boundaries and books each piece into both
+// the daily and the hourly total. Splitting keeps the daily attribution exact
+// across midnight, not just the hourly one.
 async function settleDailyTicker(now: number): Promise<void> {
   if (state.dailyCursor === null) return;
-  const seconds = Math.floor((now - state.dailyCursor) / 1000);
-  if (seconds > 0) {
-    await addDailyTotalSeconds(dateString(state.dailyCursor), seconds).catch(console.error);
-  }
+  let spanStart = state.dailyCursor;
   state.dailyCursor = now;
+  while (spanStart < now) {
+    const nextHour = new Date(spanStart);
+    nextHour.setMinutes(60, 0, 0);
+    const segEnd = Math.min(nextHour.getTime(), now);
+    const seconds = Math.floor((segEnd - spanStart) / 1000);
+    if (seconds > 0) {
+      await addDailyTotalSeconds(dateString(spanStart), seconds).catch(console.error);
+      await addHourlyTotalSeconds(hourString(spanStart), seconds).catch(console.error);
+    }
+    spanStart = segEnd;
+  }
   await persistDailyTicker();
 }
 
@@ -728,6 +739,7 @@ export async function handleAlarm(alarm: chrome.alarms.Alarm): Promise<void> {
     const statsCutoffDate = dateString(Date.now() - STATS_RETENTION_DAYS * 24 * 60 * 60 * 1000);
     await cleanupStatsBefore(statsCutoffDate);
     await cleanupDailyTotalsBefore(statsCutoffDate);
+    await cleanupHourlyTotalsBefore(statsCutoffDate);
     await updateSettings({ lastCleanupAt: Date.now() });
   }
 }

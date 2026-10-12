@@ -16,27 +16,24 @@
       </button>
     </div>
 
-    <!-- Daily wall-clock totals (week / month only) -->
-    <div
-      v-if="range !== 'today' && dailyBars.length"
-      class="mb-5 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm"
-    >
+    <!-- Wall-clock totals chart: hourly for today, daily for week / month -->
+    <div v-if="bars.length" class="mb-5 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
       <div class="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 class="text-sm font-semibold text-gray-900">{{ t('statsDailyTotalTitle') }}</h3>
+        <h3 class="text-sm font-semibold text-gray-900">{{ t(chartTitleKey) }}</h3>
         <p class="text-xs text-gray-400">{{ t('statsDailyTotalHint') }}</p>
       </div>
       <div class="flex h-32 items-end gap-1">
-        <div v-for="bar in dailyBars" :key="bar.date" class="group relative flex h-full flex-1 flex-col justify-end">
+        <div v-for="bar in bars" :key="bar.key" class="group relative flex h-full flex-1 flex-col justify-end">
           <div
             class="pointer-events-none absolute -top-2 left-1/2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-full border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 opacity-0 shadow-sm transition-opacity duration-150 group-hover:opacity-100"
           >
-            {{ bar.date.slice(5) }} · {{ formatDuration(bar.totalSeconds) }}
+            {{ bar.label }} · {{ formatDuration(bar.totalSeconds) }}
           </div>
           <div
             class="mx-auto w-full max-w-10 rounded-t-md transition-colors duration-150"
             :class="
               bar.totalSeconds > 0
-                ? bar.isToday
+                ? bar.isCurrent
                   ? 'bg-amber-400 group-hover:bg-amber-500'
                   : 'bg-brand-400 group-hover:bg-brand-500'
                 : 'bg-gray-200'
@@ -47,12 +44,12 @@
       </div>
       <div class="mt-1.5 flex gap-1">
         <span
-          v-for="(bar, i) in dailyBars"
-          :key="bar.date"
+          v-for="(bar, i) in bars"
+          :key="bar.key"
           class="flex-1 text-center text-[10px]"
-          :class="bar.isToday ? 'font-semibold text-amber-600' : 'text-gray-400'"
+          :class="bar.isCurrent ? 'font-semibold text-amber-600' : 'text-gray-400'"
         >
-          {{ showLabel(i) ? bar.date.slice(5) : '' }}
+          {{ showLabel(i) ? bar.shortLabel : '' }}
         </span>
       </div>
     </div>
@@ -110,7 +107,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { StatsRange, DailyBar } from '../composables/useStats';
+import type { StatsRange, ChartBar } from '../composables/useStats';
 import { useLabelDisplay } from '../composables/useLabelDisplay';
 import LabelIcon from './LabelIcon.vue';
 
@@ -120,7 +117,7 @@ const props = defineProps<{
   range: StatsRange;
   loading: boolean;
   stats: { domain: string; totalSeconds: number; openCount: number }[];
-  dailyBars: DailyBar[];
+  bars: ChartBar[];
   formatDuration: (s: number) => string;
 }>();
 
@@ -130,16 +127,18 @@ const emit = defineEmits<{
 
 const ranges: StatsRange[] = ['today', 'week', 'month'];
 
-const maxBarSeconds = computed(() => Math.max(1, ...props.dailyBars.map((b) => b.totalSeconds)));
+const chartTitleKey = computed(() => (props.range === 'today' ? 'statsHourlyTotalTitle' : 'statsDailyTotalTitle'));
 
-function barHeight(bar: DailyBar): string {
+const maxBarSeconds = computed(() => Math.max(1, ...props.bars.map((b) => b.totalSeconds)));
+
+function barHeight(bar: ChartBar): string {
   if (bar.totalSeconds <= 0) return '2px';
   return `${Math.max(4, (bar.totalSeconds / maxBarSeconds.value) * 100)}%`;
 }
 
 function showLabel(index: number): boolean {
-  if (props.dailyBars.length <= 7) return true;
-  return index % 5 === 0 || props.dailyBars[index]?.isToday === true;
+  if (props.bars.length <= 7) return true;
+  return index % 4 === 0 || props.bars[index]?.isCurrent === true;
 }
 
 function t(key: string): string {

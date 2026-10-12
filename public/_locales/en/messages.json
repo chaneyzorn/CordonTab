@@ -185,6 +185,9 @@
   "statsDailyTotalTitle": {
     "message": "Daily Total"
   },
+  "statsHourlyTotalTitle": {
+    "message": "Hourly Total (Today)"
+  },
   "statsDailyTotalHint": {
     "message": "Wall-clock time with any tab actively tracked; parallel windows count only once."
   },

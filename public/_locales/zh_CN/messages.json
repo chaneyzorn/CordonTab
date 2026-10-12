@@ -185,6 +185,9 @@
   "statsDailyTotalTitle": {
     "message": "每日总用时"
   },
+  "statsHourlyTotalTitle": {
+    "message": "今日分时统计"
+  },
   "statsDailyTotalHint": {
     "message": "任意标签页处于跟踪状态的墙钟时长，多窗口并行只计一次。"
   },

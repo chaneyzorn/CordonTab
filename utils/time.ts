@@ -27,6 +27,12 @@ export function dateString(timestamp?: number): string {
   return `${year}-${month}-${day}`;
 }
 
+// "YYYY-MM-DD HH" — bucket key for hourly totals, local time.
+export function hourString(timestamp: number): string {
+  const hour = String(new Date(timestamp).getHours()).padStart(2, '0');
+  return `${dateString(timestamp)} ${hour}`;
+}
+
 export function formatDuration(totalSeconds: number): string {
   if (totalSeconds <= 0) return '0s';
   const hours = Math.floor(totalSeconds / 3600);

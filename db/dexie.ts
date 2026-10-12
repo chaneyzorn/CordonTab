@@ -1,5 +1,16 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { EventRecord, Rule, Mode, DomainStat, DailyTotal, Settings, DebugEvent, Override, ExtName } from './types';
+import type {
+  EventRecord,
+  Rule,
+  Mode,
+  DomainStat,
+  DailyTotal,
+  HourlyTotal,
+  Settings,
+  DebugEvent,
+  Override,
+  ExtName,
+} from './types';
 
 export class CordonTabDatabase extends Dexie {
   events!: EntityTable<EventRecord, 'id'>;
@@ -9,6 +20,7 @@ export class CordonTabDatabase extends Dexie {
   overrides!: EntityTable<Override, 'id'>;
   stats!: EntityTable<DomainStat, 'id'>;
   dailyTotals!: EntityTable<DailyTotal, 'date'>;
+  hourlyTotals!: EntityTable<HourlyTotal, 'dateHour'>;
   settings!: EntityTable<Settings, 'id'>;
   extNames!: EntityTable<ExtName, 'id'>;
 
@@ -38,6 +50,10 @@ export class CordonTabDatabase extends Dexie {
     // Wall-clock daily usage totals, one row per day
     this.version(7).stores({
       dailyTotals: 'date',
+    });
+    // Same wall-clock metric at hour granularity, for the today view
+    this.version(8).stores({
+      hourlyTotals: 'dateHour',
     });
   }
 }

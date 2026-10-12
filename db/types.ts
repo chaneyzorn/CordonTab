@@ -76,6 +76,12 @@ export interface DailyTotal {
   updatedAt: number;
 }
 
+export interface HourlyTotal {
+  dateHour: string; // "YYYY-MM-DD HH" (local time, HH = 00..23)
+  totalSeconds: number;
+  updatedAt: number;
+}
+
 export interface DomainStat {
   id?: [string, string]; // [date, domain]
   date: string; // "YYYY-MM-DD"

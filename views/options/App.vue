@@ -46,7 +46,7 @@
             v-model:range="stats.range.value"
             :loading="stats.loading.value"
             :stats="stats.aggregated.value"
-            :daily-bars="stats.dailyBars.value"
+            :bars="stats.chartBars.value"
             :format-duration="stats.formatDuration"
           />
         </section>
