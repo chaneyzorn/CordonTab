@@ -46,7 +46,7 @@
         <span
           v-for="(bar, i) in bars"
           :key="bar.key"
-          class="flex-1 text-center text-[10px]"
+          class="flex-1 whitespace-nowrap text-center text-[10px]"
           :class="bar.isCurrent ? 'font-semibold text-amber-600' : 'text-gray-400'"
         >
           {{ showLabel(i) ? bar.shortLabel : '' }}
