@@ -64,12 +64,26 @@ export function useStats() {
     return { start: dateString(d.getTime()), end };
   }
 
-  async function load() {
-    loading.value = true;
+  // Guards against overlapping loads: a slow earlier load must not overwrite
+  // the result of a newer one (range switch racing a liveQuery refresh).
+  let loadSeq = 0;
+
+  async function load(showSpinner = false) {
+    const seq = ++loadSeq;
+    // Only the first load and explicit range switches show the loading
+    // placeholder; background-triggered refreshes patch data in place so the
+    // ranking list never unmounts (which looked like a flash).
+    if (showSpinner) loading.value = true;
     const { start, end } = rangeToDates(range.value);
-    stats.value = await getStatsForDateRange(start, end);
-    dailyTotals.value = await getDailyTotalsForRange(start, end);
-    hourlyTotals.value = await getHourlyTotalsForDate(end);
+    const [nextStats, nextDaily, nextHourly] = await Promise.all([
+      getStatsForDateRange(start, end),
+      getDailyTotalsForRange(start, end),
+      getHourlyTotalsForDate(end),
+    ]);
+    if (seq !== loadSeq) return;
+    stats.value = nextStats;
+    dailyTotals.value = nextDaily;
+    hourlyTotals.value = nextHourly;
     loading.value = false;
   }
 
@@ -136,7 +150,7 @@ export function useStats() {
 
   const chartBars = computed<ChartBar[]>(() => (range.value === 'today' ? hourlyBars.value : dailyBars.value));
 
-  watch(range, load);
+  watch(range, () => load(true));
   onMounted(() => {
     load();
     refreshTicker();
