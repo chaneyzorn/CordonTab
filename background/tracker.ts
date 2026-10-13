@@ -17,6 +17,7 @@ import {
   createOverride,
   cleanupExpiredOverrides,
   getActiveOverride,
+  getNextOverrideExpiry,
   deleteEmptyDomainStats,
   cleanupStatsBefore,
   addDailyTotalSeconds,
@@ -154,6 +155,7 @@ export async function initializeDatabase(): Promise<void> {
 
   // Clean up expired overrides on startup
   await cleanupExpiredOverrides();
+  await scheduleOverrideExpiryAlarm();
 
   // Remove legacy stats recorded with an empty domain
   await deleteEmptyDomainStats();
@@ -711,6 +713,20 @@ export async function handleTabRemoved(tabId: number, removeInfo?: chrome.tabs.T
   await logEvent({ type: 'tabRemoved', timestamp: now, tabId });
 }
 
+const OVERRIDE_EXPIRY_ALARM = 'cordon-override-expiry';
+
+// Points a one-shot alarm at the earliest upcoming override expiry so blocking
+// resumes the moment it lapses. chrome.alarms persists across worker restarts,
+// so this survives the service worker lifecycle; the minute-granular sync
+// alarm re-schedules it as a safety net.
+export async function scheduleOverrideExpiryAlarm(): Promise<void> {
+  const next = await getNextOverrideExpiry();
+  await chrome.alarms.clear(OVERRIDE_EXPIRY_ALARM);
+  if (next !== undefined) {
+    await chrome.alarms.create(OVERRIDE_EXPIRY_ALARM, { when: next });
+  }
+}
+
 export async function handleAlarm(alarm: chrome.alarms.Alarm): Promise<void> {
   if (alarm.name === 'cordon-sync') {
     const now = Date.now();
@@ -733,6 +749,14 @@ export async function handleAlarm(alarm: chrome.alarms.Alarm): Promise<void> {
     // Re-evaluate active tabs periodically so time limits and override expirations
     // are enforced on the currently tracked tab(s).
     await reevaluateActiveTabs();
+    // Self-heal the expiry alarm in case a scheduling path was missed.
+    await scheduleOverrideExpiryAlarm();
+  } else if (alarm.name === OVERRIDE_EXPIRY_ALARM) {
+    // An override just expired: enforce blocking again immediately instead of
+    // waiting for the next minute-granular sync.
+    await cleanupExpiredOverrides();
+    await reevaluateActiveTabs();
+    await scheduleOverrideExpiryAlarm();
   } else if (alarm.name === 'cordon-cleanup') {
     const cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000; // 90 days
     const { cleanupEventsBefore } = await import('../db/events');
@@ -1038,6 +1062,7 @@ export async function switchMode(modeId: string): Promise<void> {
 
   // Clean up expired overrides when switching modes
   await cleanupExpiredOverrides();
+  await scheduleOverrideExpiryAlarm();
 
   await debug({
     type: 'mode',
@@ -1164,6 +1189,7 @@ export async function applyOverride(tabId: number, minutes: number): Promise<voi
 
   if (domain) {
     await createOverride(domain, mode.id, minutes * 60, url);
+    await scheduleOverrideExpiryAlarm();
     await logEvent({
       type: 'allowOverride',
       timestamp: Date.now(),

@@ -44,6 +44,11 @@ export async function deleteOverride(id: string): Promise<void> {
   await db.overrides.delete(id);
 }
 
+export async function getNextOverrideExpiry(): Promise<number | undefined> {
+  const next = await db.overrides.where('expiresAt').above(Date.now()).first();
+  return next?.expiresAt;
+}
+
 export async function cleanupExpiredOverrides(): Promise<number> {
   const now = Date.now();
   return await db.overrides.where('expiresAt').belowOrEqual(now).delete();
