@@ -411,7 +411,7 @@
     "message": "Block this site"
   },
   "deleteThisRule": {
-    "message": "Remove blocking rule"
+    "message": "Stop blocking"
   },
   "removeAllowRuleHint": {
     "message": "Blocking rules will apply to this site once removed"
