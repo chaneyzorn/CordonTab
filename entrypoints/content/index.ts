@@ -8,6 +8,8 @@ import type { BlockMessage, AllowMessage } from '../../utils/messaging';
 
 const HOST_ID = 'cordontab-overlay-host';
 const PREHIDE_ID = 'cordontab-prehide';
+const PROBE_EVENT = 'cordontab:probe';
+const PONG_KEY = '__CORDONTAB_PONG';
 const WARN_DISMISS_MS = 6000;
 // Safety net: never leave the page hidden if the background is slow or asleep.
 const PREHIDE_TIMEOUT_MS = 1200;
@@ -27,14 +29,28 @@ export default defineContentScript({
   matches: ['<all_urls>'],
   runAt: 'document_start',
   main(ctx) {
-    // Prevent duplicate listeners when the content script is re-injected after
-    // an extension reload. Clean up stale artifacts from the previous run.
+    // Handover protocol for re-injection after an extension reload. The old
+    // script left in the page is orphaned (its chrome.runtime channel is dead,
+    // so it can no longer receive BLOCK/ALLOW); only a script whose runtime
+    // channel is alive answers the probe. If the previous instance is alive
+    // this is a genuine duplicate injection and we bail out; otherwise we
+    // remove its stale artifacts and take over.
+    const instanceId = crypto.randomUUID();
     if ((window as any).__CORDONTAB_CONTENT_SCRIPT) {
+      (window as any)[PONG_KEY] = undefined;
+      window.dispatchEvent(new Event(PROBE_EVENT));
+      if ((window as any)[PONG_KEY]) return;
       document.getElementById(HOST_ID)?.remove();
       document.getElementById(PREHIDE_ID)?.remove();
-      return;
     }
-    (window as any).__CORDONTAB_CONTENT_SCRIPT = true;
+    (window as any).__CORDONTAB_CONTENT_SCRIPT = instanceId;
+    window.addEventListener(PROBE_EVENT, () => {
+      try {
+        if (chrome.runtime?.id) (window as any)[PONG_KEY] = instanceId;
+      } catch {
+        // Orphaned contexts may throw when touching chrome APIs; stay silent.
+      }
+    });
 
     // Hide the page until the background decides whether this navigation is
     // intercepted, so blocked content never flashes on screen. Only applies to

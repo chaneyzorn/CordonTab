@@ -8,6 +8,38 @@ import type { MatchResult } from '../utils/matcher';
 import { sendTabMessage } from '../utils/messaging';
 import type { BlockMessage, AllowMessage } from '../utils/messaging';
 
+// Delivers BLOCK/ALLOW to a tab, and if there is no live receiver (the page
+// still runs a content script orphaned by an extension reload), re-injects
+// the content script. The fresh script proactively sends EVALUATE_TAB on
+// startup, so the state is pulled again without re-sending the message here.
+async function deliverToTab(
+  tabId: number,
+  message: BlockMessage | AllowMessage,
+  context?: { url?: string; domain?: string },
+): Promise<void> {
+  try {
+    await sendTabMessage(tabId, message);
+  } catch {
+    try {
+      await chrome.scripting.executeScript({
+        target: { tabId },
+        files: ['content-scripts/content.js'],
+      });
+      await debug({
+        type: 'lifecycle',
+        timestamp: Date.now(),
+        tabId,
+        url: context?.url,
+        domain: context?.domain,
+        details:
+          'Content script re-injected after message delivery failed; the previous script was orphaned by an extension reload.',
+      });
+    } catch {
+      // chrome:// pages, discarded tabs, etc. cannot be injected; ignore.
+    }
+  }
+}
+
 interface UrlEvaluation {
   modeName: string;
   result: MatchResult;
@@ -166,9 +198,7 @@ export async function evaluateAndNotify(
       reason: evaluated.result.reason ?? 'schedule',
       allowOverride: blockingRule.allowOverride,
     };
-    sendTabMessage(tabId, message).catch(() => {
-      // Tab may not have content script yet
-    });
+    await deliverToTab(tabId, message, { url, domain });
     if (state.blockedTabs.get(tabId) !== blockingRule.id) {
       state.blockedTabs.set(tabId, blockingRule.id);
       await logEvent({ type: 'block', timestamp: Date.now(), tabId, url, domain });
@@ -192,9 +222,7 @@ async function sendAllow(tabId: number, context?: { url?: string; domain?: strin
   const previousRuleId = state.blockedTabs.get(tabId);
   state.blockedTabs.delete(tabId);
   const message: AllowMessage = { type: 'ALLOW' };
-  sendTabMessage(tabId, message).catch(() => {
-    // ignore
-  });
+  await deliverToTab(tabId, message, context);
   if (previousRuleId) {
     const previousRule = await getRuleById(previousRuleId);
     await debug({
