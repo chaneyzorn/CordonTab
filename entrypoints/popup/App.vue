@@ -155,14 +155,16 @@
                 in background/tracker.ts). State = evaluation result x
                 provenance x durability; every button is a real transition
                 out of the current state — no-ops and absurd actions are
-                never offered.
+                never offered. The permanent action adapts to the block
+                source: precise rules are deleted (blacklist mindset),
+                catch-all blockers get an exception (whitelist mindset).
 
-                allowed, default / redundant exception : [拦截此站点]
-                allowed, load-bearing exception        : [移除放行规则]+hint
-                blocked, precise rule   : [临时放行] [始终放行] [删除此规则]
-                blocked, catch-all rule : [临时放行] [始终放行]
-                time-boxed exception    : countdown [取消放行] [始终放行]
-                                          [删除此规则 if underlying precise]
+                allowed, default / redundant exception : [Block this site]
+                allowed, load-bearing exception        : [Stop allowing]+hint
+                blocked, precise rule   : [Temporary allow] [Stop blocking]+hint
+                blocked, catch-all rule : [Temporary allow] [Always allow]+hint
+                time-boxed exception    : countdown [Cancel override]
+                                          [Stop blocking | Always allow]+hint
               -->
 
               <!-- Allowed: default or redundant exception -> only blocking is meaningful -->
@@ -220,25 +222,15 @@
                     {{ m }}{{ t('minutesShort') }}
                   </button>
                 </div>
-                <div class="flex gap-2">
+                <!-- One permanent action, adapted to the block source: a
+                     precise rule is removed (blacklist mindset), a catch-all
+                     blocker gets an exception instead (whitelist mindset). -->
+                <template v-if="currentSite.blockSourceCatchAll === false">
                   <button
-                    class="flex flex-1 items-center justify-center gap-1 rounded-full border border-gray-200 bg-white px-2 py-1.5 text-xs font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
-                    @click="quickAllowDomain(currentSite.domain)"
-                  >
-                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                    {{ t('alwaysAllowSite') }}
-                  </button>
-                  <!-- Deleting the source rule is only meaningful when the
-                       blocker is a precise rule; a catch-all would un-block
-                       the whole mode, so it is never offered. -->
-                  <button
-                    v-if="currentSite.blockSourceCatchAll === false"
-                    class="flex flex-1 items-center justify-center gap-1 rounded-full border border-red-200 bg-white px-2 py-1.5 text-xs font-medium text-red-600 shadow-sm transition-all duration-200 hover:bg-red-50 hover:shadow"
+                    class="flex w-full items-center justify-center gap-1.5 rounded-full border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-600 shadow-sm transition-all duration-200 hover:bg-red-50 hover:shadow"
                     @click="removeRulesWithConfirm(currentSite.domain)"
                   >
-                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                       <path
                         stroke-linecap="round"
                         stroke-linejoin="round"
@@ -247,7 +239,20 @@
                     </svg>
                     {{ t('deleteThisRule') }}
                   </button>
-                </div>
+                  <p class="text-center text-[10px] text-gray-400">{{ t('stopBlockingHint') }}</p>
+                </template>
+                <template v-else>
+                  <button
+                    class="flex w-full items-center justify-center gap-1.5 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
+                    @click="quickAllowDomain(currentSite.domain)"
+                  >
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    {{ t('alwaysAllowSite') }}
+                  </button>
+                  <p class="text-center text-[10px] text-gray-400">{{ t('alwaysAllowHint') }}</p>
+                </template>
               </div>
 
               <!-- Time-boxed exception (override) -->
@@ -285,23 +290,13 @@
                   </svg>
                   {{ t('cancelOverride') }}
                 </button>
-                <div class="flex gap-2">
-                  <!-- Make the temporary exception permanent -->
+                <!-- Same adaptive permanent action as the blocked state. -->
+                <template v-if="currentSite.blockSourceCatchAll === false">
                   <button
-                    class="flex flex-1 items-center justify-center gap-1 rounded-full border border-gray-200 bg-white px-2 py-1.5 text-xs font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
-                    @click="quickAllowDomain(currentSite.domain)"
-                  >
-                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                    {{ t('alwaysAllowSite') }}
-                  </button>
-                  <button
-                    v-if="currentSite.blockSourceCatchAll === false"
-                    class="flex flex-1 items-center justify-center gap-1 rounded-full border border-red-200 bg-white px-2 py-1.5 text-xs font-medium text-red-600 shadow-sm transition-all duration-200 hover:bg-red-50 hover:shadow"
+                    class="flex w-full items-center justify-center gap-1.5 rounded-full border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-600 shadow-sm transition-all duration-200 hover:bg-red-50 hover:shadow"
                     @click="removeRulesWithConfirm(currentSite.domain)"
                   >
-                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                       <path
                         stroke-linecap="round"
                         stroke-linejoin="round"
@@ -310,7 +305,21 @@
                     </svg>
                     {{ t('deleteThisRule') }}
                   </button>
-                </div>
+                  <p class="text-center text-[10px] text-gray-400">{{ t('stopBlockingHint') }}</p>
+                </template>
+                <template v-else>
+                  <!-- Make the temporary exception permanent -->
+                  <button
+                    class="flex w-full items-center justify-center gap-1.5 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
+                    @click="quickAllowDomain(currentSite.domain)"
+                  >
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    {{ t('alwaysAllowSite') }}
+                  </button>
+                  <p class="text-center text-[10px] text-gray-400">{{ t('alwaysAllowHint') }}</p>
+                </template>
               </div>
             </div>
           </div>

@@ -414,7 +414,13 @@
     "message": "移除拦截规则"
   },
   "removeAllowRuleHint": {
-    "message": "移除后，该站点将按拦截规则处理"
+    "message": "此站点将在当前模式下被拦截"
+  },
+  "stopBlockingHint": {
+    "message": "删除当前模式下拦截此站点的规则"
+  },
+  "alwaysAllowHint": {
+    "message": "添加例外，此站点在当前模式下始终放行"
   },
   "cancelOverride": {
     "message": "取消放行"
@@ -537,7 +543,7 @@
     "message": "始终放行"
   },
   "removeAllowRule": {
-    "message": "移除放行规则"
+    "message": "停止放行"
   },
   "manageRules": {
     "message": "管理规则"

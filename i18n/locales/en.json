@@ -414,7 +414,13 @@
     "message": "Stop blocking"
   },
   "removeAllowRuleHint": {
-    "message": "Blocking rules will apply to this site once removed"
+    "message": "This site will be blocked in the current mode"
+  },
+  "stopBlockingHint": {
+    "message": "Deletes the rule that blocks this site in the current mode"
+  },
+  "alwaysAllowHint": {
+    "message": "Adds an exception so this site is always allowed in the current mode"
   },
   "cancelOverride": {
     "message": "Cancel override"
@@ -537,7 +543,7 @@
     "message": "Always allow"
   },
   "removeAllowRule": {
-    "message": "Remove allow rule"
+    "message": "Stop allowing"
   },
   "manageRules": {
     "message": "Manage rules"
