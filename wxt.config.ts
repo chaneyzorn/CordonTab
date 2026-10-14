@@ -3,6 +3,7 @@ import vue from '@vitejs/plugin-vue';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import enMessages from './i18n/locales/en.json';
 import zhCNMessages from './i18n/locales/zh-CN.json';
+import { renderIcons } from './scripts/generate-icons';
 
 // The single source of truth for UI strings is i18n/locales. Chrome still
 // requires a _locales directory inside the extension for manifest __MSG_*__
@@ -16,6 +17,10 @@ for (const [dir, messages] of Object.entries(CHROME_LOCALE_FILES)) {
   mkdirSync(`public/_locales/${dir}`, { recursive: true });
   writeFileSync(`public/_locales/${dir}/messages.json`, JSON.stringify(messages, null, 2) + '\n');
 }
+
+// Manifest PNG icons are likewise generated output (rasterized from
+// public/icon/icon.svg) and not tracked by git.
+renderIcons();
 
 export default defineConfig({
   vite: () => ({

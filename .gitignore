@@ -5,3 +5,5 @@ node_modules
 .DS_Store
 # Generated from i18n/locales by wxt.config.ts on every build
 public/_locales
+# Rasterized from public/icon/icon.svg by scripts/generate-icons.ts
+public/icon/*.png
