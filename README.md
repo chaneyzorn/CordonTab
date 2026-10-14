@@ -45,8 +45,6 @@ rules that you organize into switchable modes. All data stays on your device.
 - **Debug panel.** An optional debug view exposes the live tracking state of
   every window and a detailed event log, which makes the timing behavior
   transparent and verifiable.
-- **Bilingual interface.** The interface is available in English and
-  Simplified Chinese.
 
 ## Privacy
 
