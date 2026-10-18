@@ -203,6 +203,12 @@
   "statsDailyTotalHint": {
     "message": "任意标签页处于跟踪状态的实际时长，多窗口并行只计一次。"
   },
+  "statsTotal": {
+    "message": "总时长"
+  },
+  "statsDailyAvg": {
+    "message": "日均"
+  },
   "sectionRules": {
     "message": "拦截规则"
   },

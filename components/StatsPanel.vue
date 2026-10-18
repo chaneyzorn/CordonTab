@@ -1,19 +1,30 @@
 <template>
   <div>
-    <div class="mb-5 inline-flex rounded-full border border-gray-200 bg-gray-100 px-1 py-1">
-      <button
-        v-for="r in ranges"
-        :key="r"
-        class="rounded-full px-4 py-1.5 text-sm font-medium transition-all duration-200"
-        :class="
-          range === r
-            ? 'border border-brand-200 bg-white text-brand-800 shadow-sm'
-            : 'text-gray-500 hover:text-gray-700'
-        "
-        @click="$emit('update:range', r)"
-      >
-        {{ t(`range${r.charAt(0).toUpperCase() + r.slice(1)}`) }}
-      </button>
+    <div class="mb-5 flex items-center justify-between gap-4">
+      <div class="inline-flex rounded-full border border-gray-200 bg-gray-100 px-1 py-1">
+        <button
+          v-for="r in ranges"
+          :key="r"
+          class="rounded-full px-4 py-1.5 text-sm font-medium transition-all duration-200"
+          :class="
+            range === r
+              ? 'border border-brand-200 bg-white text-brand-800 shadow-sm'
+              : 'text-gray-500 hover:text-gray-700'
+          "
+          @click="$emit('update:range', r)"
+        >
+          {{ t(`range${r.charAt(0).toUpperCase() + r.slice(1)}`) }}
+        </button>
+      </div>
+      <div v-if="bars.length" class="flex items-baseline gap-1.5 text-xs">
+        <span class="text-gray-400">{{ t('statsTotal') }}</span>
+        <span class="font-semibold tabular-nums text-gray-700">{{ formatDuration(totalSeconds) }}</span>
+        <template v-if="range !== 'today'">
+          <span class="text-gray-300">·</span>
+          <span class="text-gray-400">{{ t('statsDailyAvg') }}</span>
+          <span class="font-semibold tabular-nums text-gray-700">{{ formatDuration(Math.round(avgSeconds)) }}</span>
+        </template>
+      </div>
     </div>
 
     <!-- Wall-clock totals chart: hourly for today, daily for week / month -->
@@ -22,7 +33,19 @@
         <h3 class="text-sm font-semibold text-gray-900">{{ t(chartTitleKey) }}</h3>
         <p class="text-xs text-gray-400">{{ t('statsDailyTotalHint') }}</p>
       </div>
-      <div class="flex h-32 items-end gap-1">
+      <div class="relative flex h-32 items-end gap-1">
+        <!-- Daily-average reference line (week / month ranges only) -->
+        <div
+          v-if="range !== 'today' && avgSeconds > 0"
+          class="pointer-events-none absolute inset-x-0 z-10 border-t border-dashed border-gray-300"
+          :style="{ bottom: avgLineBottom }"
+        >
+          <span
+            class="absolute right-0 top-0.5 rounded bg-white/90 px-1 text-[10px] font-medium tabular-nums text-gray-500"
+          >
+            {{ t('statsDailyAvg') }} {{ formatDuration(Math.round(avgSeconds)) }}
+          </span>
+        </div>
         <div v-for="bar in bars" :key="bar.key" class="group relative flex h-full flex-1 flex-col justify-end">
           <div
             class="pointer-events-none absolute -top-2 left-1/2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-full border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 opacity-0 shadow-sm transition-opacity duration-150 group-hover:opacity-100"
@@ -157,6 +180,14 @@ const ranges: StatsRange[] = ['today', 'week', 'month'];
 const chartTitleKey = computed(() => (props.range === 'today' ? 'statsHourlyTotalTitle' : 'statsDailyTotalTitle'));
 
 const maxBarSeconds = computed(() => Math.max(1, ...props.bars.map((b) => b.totalSeconds)));
+
+// Range summary: total over the displayed window, and the per-calendar-day
+// average for week / month (today's range shows the total only).
+const totalSeconds = computed(() => props.bars.reduce((sum, b) => sum + b.totalSeconds, 0));
+const avgSeconds = computed(() =>
+  props.range === 'today' || props.bars.length === 0 ? 0 : totalSeconds.value / props.bars.length,
+);
+const avgLineBottom = computed(() => `${Math.min(100, (avgSeconds.value / maxBarSeconds.value) * 100)}%`);
 
 const maxUsedSeconds = computed(() => Math.max(1, ...props.stats.map((s) => s.totalSeconds)));
 const maxOpenCount = computed(() => Math.max(1, ...props.stats.map((s) => s.openCount)));

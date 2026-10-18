@@ -203,6 +203,12 @@
   "statsDailyTotalHint": {
     "message": "Actual elapsed time with any tab actively tracked; parallel windows count only once."
   },
+  "statsTotal": {
+    "message": "Total"
+  },
+  "statsDailyAvg": {
+    "message": "Daily avg"
+  },
   "sectionRules": {
     "message": "Blocking Rules"
   },
