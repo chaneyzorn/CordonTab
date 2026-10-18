@@ -53,8 +53,18 @@
 
     <!-- Wall-clock totals chart: hourly for today, daily for week / month -->
     <div v-if="bars.length" class="mb-5 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-      <div class="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 class="text-sm font-semibold text-gray-900">{{ t(chartTitleKey) }}</h3>
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <!-- Title + legend cluster: the legend explains a chart element, so
+             it sits next to the title (same pattern as the list header);
+             the measurement-caliber hint stays on the right as a footnote. -->
+        <div class="flex items-center gap-3">
+          <h3 class="text-sm font-semibold text-gray-900">{{ t(chartTitleKey) }}</h3>
+          <span v-if="range !== 'today' && dailyAvg > 0" class="inline-flex items-center gap-1.5 text-xs text-gray-400">
+            <span class="inline-block h-0 w-4 border-t border-dashed border-gray-400" />
+            {{ t('statsDailyAvg') }}
+            <span class="font-medium tabular-nums text-gray-600">{{ formatDuration(Math.round(dailyAvg)) }}</span>
+          </span>
+        </div>
         <p class="text-xs text-gray-400">{{ t('statsDailyTotalHint') }}</p>
       </div>
       <div class="relative flex h-32 items-end gap-1">
@@ -63,13 +73,7 @@
           v-if="range !== 'today' && dailyAvg > 0"
           class="pointer-events-none absolute right-0 z-10 border-t border-dashed border-gray-300"
           :style="{ bottom: avgLineBottom, left: avgLineLeft }"
-        >
-          <span
-            class="absolute right-0 top-0.5 rounded bg-white/90 px-1 text-[10px] font-medium tabular-nums text-gray-500"
-          >
-            {{ t('statsDailyAvg') }} {{ formatDuration(Math.round(dailyAvg)) }}
-          </span>
-        </div>
+        />
         <div v-for="bar in bars" :key="bar.key" class="group relative flex h-full flex-1 flex-col justify-end">
           <div
             class="pointer-events-none absolute -top-2 left-1/2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-full border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 opacity-0 shadow-sm transition-opacity duration-150 group-hover:opacity-100"
