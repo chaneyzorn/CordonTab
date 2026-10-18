@@ -16,11 +16,13 @@
           {{ t(`range${r.charAt(0).toUpperCase() + r.slice(1)}`) }}
         </button>
       </div>
-      <!-- Window navigation: ‹ steps one window back, › one forward (disabled
-           at the live window — there is no future to show). -->
-      <div class="flex items-center gap-1">
+      <!-- Window navigation as one capsule control, mirroring the range-tabs
+           container: ‹ steps one window back, › one forward (disabled at the
+           live window — there is no future to show). Buttons stay transparent
+           and only gain the tab-selected style (white + shadow) on hover. -->
+      <div class="flex items-center gap-0.5 rounded-full border border-gray-200 bg-gray-100 px-1 py-1">
         <button
-          class="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700"
+          class="flex h-6 w-6 items-center justify-center rounded-full text-gray-500 transition-all duration-200 hover:bg-white hover:text-brand-700 hover:shadow-sm"
           :title="t('statsPrevWindow')"
           @click="$emit('update:offset', offset + 1)"
         >
@@ -28,9 +30,11 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
         </button>
-        <span class="min-w-20 text-center text-xs font-medium tabular-nums text-gray-600">{{ windowLabel }}</span>
+        <span class="whitespace-nowrap px-1 text-center text-xs font-medium tabular-nums text-gray-600">{{
+          windowLabel
+        }}</span>
         <button
-          class="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-gray-200 disabled:hover:bg-white disabled:hover:text-gray-500"
+          class="flex h-6 w-6 items-center justify-center rounded-full text-gray-500 transition-all duration-200 hover:bg-white hover:text-brand-700 hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-gray-500 disabled:hover:shadow-none"
           :disabled="offset === 0"
           :title="t('statsNextWindow')"
           @click="$emit('update:offset', offset - 1)"
