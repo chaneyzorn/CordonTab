@@ -40,32 +40,46 @@
           </svg>
         </button>
       </div>
-      <div v-if="bars.length" class="flex items-baseline gap-1.5 text-xs">
-        <span class="text-gray-400">{{ t('statsTotal') }}</span>
-        <span class="font-semibold tabular-nums text-gray-700">{{ formatDuration(totalSeconds) }}</span>
-        <template v-if="range !== 'today'">
-          <span class="text-gray-300">·</span>
-          <span class="text-gray-400">{{ t('statsDailyAvg') }}</span>
-          <span class="font-semibold tabular-nums text-gray-700">{{ formatDuration(Math.round(dailyAvg)) }}</span>
-        </template>
-      </div>
     </div>
 
     <!-- Wall-clock totals chart: hourly for today, daily for week / month -->
     <div v-if="bars.length" class="mb-5 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
       <div class="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <!-- Title + legend cluster: the legend explains a chart element, so
-             it sits next to the title (same pattern as the list header);
-             the measurement-caliber hint stays on the right as a footnote. -->
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-1.5">
           <h3 class="text-sm font-semibold text-gray-900">{{ t(chartTitleKey) }}</h3>
-          <span v-if="range !== 'today' && dailyAvg > 0" class="inline-flex items-center gap-1.5 text-xs text-gray-400">
+          <!-- Measurement-caliber note behind an info icon: low-frequency
+               reference text, so it lives in a hover tooltip (same pill
+               style as the bar tooltips) instead of taking a text slot. -->
+          <span class="group relative inline-flex cursor-default text-gray-300 transition-colors hover:text-gray-400">
+            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"
+              />
+            </svg>
+            <span
+              class="pointer-events-none absolute left-0 top-full z-10 mt-1.5 whitespace-nowrap rounded-full border border-gray-200 bg-white px-2.5 py-1 text-xs font-normal text-gray-600 opacity-0 shadow-sm transition-opacity duration-150 group-hover:opacity-100"
+            >
+              {{ t('statsDailyTotalHint') }}
+            </span>
+          </span>
+        </div>
+        <!-- Legend group for the two chart elements: brand swatch for the
+             bars (window total), dashed swatch for the average line — same
+             visual language as the list-header legend chips. -->
+        <div class="flex items-center gap-3 text-xs text-gray-400">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-1.5 w-3 rounded-full bg-brand-400" />
+            {{ t('statsTotal') }}
+            <span class="font-medium tabular-nums text-gray-600">{{ formatDuration(totalSeconds) }}</span>
+          </span>
+          <span v-if="range !== 'today' && dailyAvg > 0" class="inline-flex items-center gap-1.5">
             <span class="inline-block h-0 w-4 border-t border-dashed border-gray-400" />
             {{ t('statsDailyAvg') }}
             <span class="font-medium tabular-nums text-gray-600">{{ formatDuration(Math.round(dailyAvg)) }}</span>
           </span>
         </div>
-        <p class="text-xs text-gray-400">{{ t('statsDailyTotalHint') }}</p>
       </div>
       <div class="relative flex h-32 items-end gap-1">
         <!-- Daily-average reference line (week / month ranges only) -->
