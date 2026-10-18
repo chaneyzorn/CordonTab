@@ -5,7 +5,6 @@ const DEFAULT_SETTINGS: Settings = {
   id: 'global',
   activeModeId: '',
   trackingEnabled: true,
-  overrideMinutes: 15,
   lastCleanupAt: 0,
   debugEnabled: false,
   trackBackgroundWindows: false,

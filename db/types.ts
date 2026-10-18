@@ -96,7 +96,6 @@ export interface Settings {
   id: 'global';
   activeModeId: string;
   trackingEnabled: boolean;
-  overrideMinutes: number;
   lastCleanupAt: number;
   debugEnabled: boolean;
   trackBackgroundWindows: boolean;

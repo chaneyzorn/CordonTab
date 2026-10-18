@@ -1,4 +1,4 @@
-export function normalizeDomain(domain?: string): string | undefined {
+function normalizeDomain(domain?: string): string | undefined {
   if (!domain) return undefined;
   return domain.toLowerCase().replace(/^www\./, '');
 }
@@ -49,11 +49,6 @@ export function getDomain(url?: string): string | undefined {
   } catch {
     return undefined;
   }
-}
-
-export function isValidHttpUrl(url?: string): boolean {
-  if (!url) return false;
-  return url.startsWith('http://') || url.startsWith('https://');
 }
 
 export function isChromeInternalUrl(url?: string): boolean {
