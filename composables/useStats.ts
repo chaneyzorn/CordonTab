@@ -20,6 +20,8 @@ export interface ChartBar {
 
 export function useStats() {
   const range = ref<StatsRange>('today');
+  // Windows stepped back from the latest one; 0 = the live, up-to-date window.
+  const offset = ref(0);
   const stats = ref<DomainStat[]>([]);
   const dailyTotals = ref<DailyTotal[]>([]);
   const hourlyTotals = ref<HourlyTotal[]>([]);
@@ -53,16 +55,26 @@ export function useStats() {
     return Array.from(map.values()).sort((a, b) => b.totalSeconds - a.totalSeconds);
   });
 
-  function rangeToDates(r: StatsRange): { start: string; end: string } {
-    const now = new Date();
-    const end = dateString(now.getTime());
-    if (r === 'today') return { start: end, end };
+  // One step back moves the window by its own length (paging, not sliding):
+  // today +-1 day, week +-7 days, month +-30 days.
+  const RANGE_DAYS: Record<StatsRange, number> = { today: 1, week: 7, month: 30 };
 
-    const d = new Date(now);
-    if (r === 'week') d.setDate(d.getDate() - 6);
-    if (r === 'month') d.setDate(d.getDate() - 29);
-    return { start: dateString(d.getTime()), end };
+  function rangeToDates(r: StatsRange, off = offset.value): { start: string; end: string } {
+    const endDate = new Date();
+    endDate.setDate(endDate.getDate() - off * RANGE_DAYS[r]);
+    const end = dateString(endDate.getTime());
+
+    const startDate = new Date(endDate);
+    startDate.setDate(startDate.getDate() - (RANGE_DAYS[r] - 1));
+    return { start: dateString(startDate.getTime()), end };
   }
+
+  // Concrete dates of the displayed window; with navigation the window is no
+  // longer self-evident, so it is always shown explicitly.
+  const windowLabel = computed(() => {
+    const { start, end } = rangeToDates(range.value);
+    return range.value === 'today' ? end.slice(5) : `${start.slice(5)} ~ ${end.slice(5)}`;
+  });
 
   // Guards against overlapping loads: a slow earlier load must not overwrite
   // the result of a newer one (range switch racing a liveQuery refresh).
@@ -130,19 +142,23 @@ export function useStats() {
 
   const hourlyBars = computed<ChartBar[]>(() => {
     if (range.value !== 'today') return [];
+    const { end } = rangeToDates('today');
     const today = dateString(Date.now());
+    const isToday = end === today;
     const currentHour = new Date().getHours();
     const byHour = new Map(hourlyTotals.value.map((h) => [h.dateHour, h.totalSeconds]));
     const bars: ChartBar[] = [];
     for (let hour = 0; hour < 24; hour++) {
       const hh = String(hour).padStart(2, '0');
-      const key = `${today} ${hh}`;
+      const key = `${end} ${hh}`;
       bars.push({
         key,
         label: `${hh}:00`,
         shortLabel: hh,
-        totalSeconds: (byHour.get(key) ?? 0) + (hour === currentHour ? liveTickerSeconds.value : 0),
-        isCurrent: hour === currentHour,
+        // The live ticker only exists when the displayed day is today;
+        // historical windows are fully settled.
+        totalSeconds: (byHour.get(key) ?? 0) + (isToday && hour === currentHour ? liveTickerSeconds.value : 0),
+        isCurrent: isToday && hour === currentHour,
       });
     }
     return bars;
@@ -150,7 +166,13 @@ export function useStats() {
 
   const chartBars = computed<ChartBar[]>(() => (range.value === 'today' ? hourlyBars.value : dailyBars.value));
 
-  watch(range, () => load(true));
+  // Range switches reset the offset back to the live window; offset changes
+  // reload without the spinner (the window swap itself signals the change).
+  watch(range, () => {
+    offset.value = 0;
+    load(true);
+  });
+  watch(offset, () => load());
   onMounted(() => {
     load();
     refreshTicker();
@@ -174,6 +196,8 @@ export function useStats() {
 
   return {
     range,
+    offset,
+    windowLabel,
     loading,
     aggregated,
     chartBars,

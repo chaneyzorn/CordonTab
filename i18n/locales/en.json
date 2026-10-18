@@ -209,6 +209,12 @@
   "statsDailyAvg": {
     "message": "Daily avg"
   },
+  "statsPrevWindow": {
+    "message": "Previous period"
+  },
+  "statsNextWindow": {
+    "message": "Next period"
+  },
   "sectionRules": {
     "message": "Blocking Rules"
   },

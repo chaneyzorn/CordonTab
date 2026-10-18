@@ -209,6 +209,12 @@
   "statsDailyAvg": {
     "message": "日均"
   },
+  "statsPrevWindow": {
+    "message": "上一时段"
+  },
+  "statsNextWindow": {
+    "message": "下一时段"
+  },
   "sectionRules": {
     "message": "拦截规则"
   },

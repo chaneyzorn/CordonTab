@@ -16,6 +16,30 @@
           {{ t(`range${r.charAt(0).toUpperCase() + r.slice(1)}`) }}
         </button>
       </div>
+      <!-- Window navigation: ‹ steps one window back, › one forward (disabled
+           at the live window — there is no future to show). -->
+      <div class="flex items-center gap-1">
+        <button
+          class="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700"
+          :title="t('statsPrevWindow')"
+          @click="$emit('update:offset', offset + 1)"
+        >
+          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <span class="min-w-20 text-center text-xs font-medium tabular-nums text-gray-600">{{ windowLabel }}</span>
+        <button
+          class="flex h-7 w-7 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-gray-200 disabled:hover:bg-white disabled:hover:text-gray-500"
+          :disabled="offset === 0"
+          :title="t('statsNextWindow')"
+          @click="$emit('update:offset', offset - 1)"
+        >
+          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
       <div v-if="bars.length" class="flex items-baseline gap-1.5 text-xs">
         <span class="text-gray-400">{{ t('statsTotal') }}</span>
         <span class="font-semibold tabular-nums text-gray-700">{{ formatDuration(totalSeconds) }}</span>
@@ -165,6 +189,8 @@ const { displayLabel } = useLabelDisplay();
 
 const props = defineProps<{
   range: StatsRange;
+  offset: number;
+  windowLabel: string;
   loading: boolean;
   stats: { domain: string; totalSeconds: number; openCount: number }[];
   bars: ChartBar[];
@@ -173,6 +199,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:range': [range: StatsRange];
+  'update:offset': [offset: number];
 }>();
 
 const ranges: StatsRange[] = ['today', 'week', 'month'];

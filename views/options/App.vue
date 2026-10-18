@@ -68,6 +68,8 @@
           </div>
           <StatsPanel
             v-model:range="stats.range.value"
+            v-model:offset="stats.offset.value"
+            :window-label="stats.windowLabel.value"
             :loading="stats.loading.value"
             :stats="stats.aggregated.value"
             :bars="stats.chartBars.value"
