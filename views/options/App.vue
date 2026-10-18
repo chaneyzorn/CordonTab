@@ -449,7 +449,7 @@
             <div class="flex gap-3">
               <button
                 class="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
-                @click="exportData"
+                @click="showExportDialog = true"
               >
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path
@@ -460,6 +460,26 @@
                 </svg>
                 {{ t('exportData') }}
               </button>
+              <button
+                class="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
+                @click="pickImportFile"
+              >
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0l-4 4m4-4v12"
+                  />
+                </svg>
+                {{ t('importData') }}
+              </button>
+              <input
+                ref="importInput"
+                type="file"
+                accept="application/json,.json"
+                class="hidden"
+                @change="onImportFile"
+              />
               <button
                 class="inline-flex items-center gap-1.5 rounded-full bg-red-500 px-4 py-2.5 text-sm font-medium text-white shadow-sm shadow-red-500/20 transition-all duration-200 hover:bg-red-600 hover:shadow-md hover:shadow-red-500/25"
                 @click="clearData"
@@ -474,6 +494,7 @@
                 {{ t('clearData') }}
               </button>
             </div>
+            <p v-if="importError" class="mt-3 text-xs text-red-500">{{ importError }}</p>
           </div>
         </section>
 
@@ -485,6 +506,91 @@
           <DebugPanel />
         </section>
       </main>
+    </div>
+
+    <!-- Export dialog: pick which backup sections to include -->
+    <div
+      v-if="showExportDialog"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/30 p-6"
+      @click.self="showExportDialog = false"
+    >
+      <div class="w-full max-w-sm rounded-2xl border border-gray-100 bg-white p-6 shadow-xl">
+        <h3 class="text-sm font-semibold text-gray-900">{{ t('exportData') }}</h3>
+        <div class="mt-4 space-y-3">
+          <label class="flex cursor-pointer items-start gap-2.5">
+            <input
+              type="checkbox"
+              class="mt-0.5 h-4 w-4 accent-brand-600"
+              :checked="exportSections.includes('config')"
+              @change="toggleExportSection('config')"
+            />
+            <span>
+              <span class="block text-sm font-medium text-gray-800">{{ t('backupSectionConfig') }}</span>
+              <span class="mt-0.5 block text-xs text-gray-400">{{ t('backupSectionConfigHint') }}</span>
+            </span>
+          </label>
+          <label class="flex cursor-pointer items-start gap-2.5">
+            <input
+              type="checkbox"
+              class="mt-0.5 h-4 w-4 accent-brand-600"
+              :checked="exportSections.includes('stats')"
+              @change="toggleExportSection('stats')"
+            />
+            <span>
+              <span class="block text-sm font-medium text-gray-800">{{ t('backupSectionStats') }}</span>
+              <span class="mt-0.5 block text-xs text-gray-400">{{ t('backupSectionStatsHint') }}</span>
+            </span>
+          </label>
+        </div>
+        <div class="mt-6 flex justify-end gap-2">
+          <button
+            class="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-600 transition-all duration-200 hover:border-gray-300 hover:bg-gray-50"
+            @click="showExportDialog = false"
+          >
+            {{ t('cancel') }}
+          </button>
+          <button
+            class="rounded-full bg-brand-500 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-brand-500/20 transition-all duration-200 hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-40"
+            :disabled="exportSections.length === 0 || exportBusy"
+            @click="confirmExport"
+          >
+            {{ t('exportData') }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Import confirm dialog: states exactly what will be overwritten -->
+    <div v-if="pendingImport" class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/30 p-6">
+      <div class="w-full max-w-sm rounded-2xl border border-gray-100 bg-white p-6 shadow-xl">
+        <h3 class="text-sm font-semibold text-gray-900">{{ t('importData') }}</h3>
+        <ul class="mt-4 space-y-1.5 text-sm text-gray-700">
+          <li v-if="pendingImport.sections.includes('config')">
+            {{
+              t('importSummaryConfig', [pendingImport.data.modes?.length ?? 0, pendingImport.data.rules?.length ?? 0])
+            }}
+          </li>
+          <li v-if="pendingImport.sections.includes('stats')">
+            {{ t('importSummaryStats', [importStatsDays]) }}
+          </li>
+        </ul>
+        <p class="mt-4 text-xs leading-relaxed text-red-500">{{ t('importOverwriteWarning') }}</p>
+        <div class="mt-6 flex justify-end gap-2">
+          <button
+            class="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-600 transition-all duration-200 hover:border-gray-300 hover:bg-gray-50"
+            @click="pendingImport = null"
+          >
+            {{ t('cancel') }}
+          </button>
+          <button
+            class="rounded-full bg-red-500 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-red-500/20 transition-all duration-200 hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-40"
+            :disabled="importBusy"
+            @click="confirmImport"
+          >
+            {{ t('importConfirm') }}
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -502,9 +608,17 @@ import StatsPanel from '../../components/StatsPanel.vue';
 import BrandLogo from '../../components/BrandLogo.vue';
 import DebugPanel from '../../components/DebugPanel.vue';
 import type { Rule, Mode } from '../../db/types';
-import { formatDuration } from '../../utils/time';
+import { formatDuration, dateString } from '../../utils/time';
 import { displayName } from '../../utils/i18n';
 import { db } from '../../db/dexie';
+import {
+  buildBackup,
+  parseBackup,
+  applyBackup,
+  BackupParseError,
+  type BackupFile,
+  type BackupSection,
+} from '../../db/backup';
 
 const rules = useRules();
 const modes = useModes();
@@ -713,20 +827,79 @@ async function confirmDeleteMode(modeId: string) {
   }
 }
 
-async function exportData() {
-  const data = {
-    rules: await db.rules.toArray(),
-    modes: await db.modes.toArray(),
-    stats: await db.stats.toArray(),
-    events: await db.events.toArray(),
-  };
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `cordontab-backup-${new Date().toISOString().slice(0, 10)}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
+// Backup export: the user picks which sections to include (config vs usage
+// history) — stats are browsing history and may not be wanted in a backup
+// meant for sharing or migrating just the blocking setup.
+const showExportDialog = ref(false);
+const exportSections = ref<BackupSection[]>(['config', 'stats']);
+const exportBusy = ref(false);
+
+function toggleExportSection(section: BackupSection) {
+  const idx = exportSections.value.indexOf(section);
+  if (idx >= 0) exportSections.value.splice(idx, 1);
+  else exportSections.value.push(section);
+}
+
+async function confirmExport() {
+  if (exportSections.value.length === 0 || exportBusy.value) return;
+  exportBusy.value = true;
+  try {
+    const backup = await buildBackup(exportSections.value);
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `cordontab-backup-${dateString(Date.now())}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showExportDialog.value = false;
+  } finally {
+    exportBusy.value = false;
+  }
+}
+
+// Import: pick a file, parse + validate, then confirm the overwrite scope
+// (per-section full replace) before touching the database.
+const importInput = ref<HTMLInputElement | null>(null);
+const pendingImport = ref<BackupFile | null>(null);
+const importBusy = ref(false);
+const importError = ref('');
+
+function pickImportFile() {
+  importError.value = '';
+  importInput.value?.click();
+}
+
+async function onImportFile(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file) return;
+  try {
+    pendingImport.value = parseBackup(await file.text());
+  } catch (error) {
+    importError.value = error instanceof BackupParseError ? t(`importError_${error.code}`) : t('importError_notBackup');
+  }
+}
+
+const importStatsDays = computed(() => {
+  const backup = pendingImport.value;
+  if (!backup) return 0;
+  const days = new Set((backup.data.stats ?? []).map((s) => s.date));
+  return Math.max(backup.data.dailyTotals?.length ?? 0, days.size);
+});
+
+async function confirmImport() {
+  if (!pendingImport.value || importBusy.value) return;
+  importBusy.value = true;
+  try {
+    await applyBackup(pendingImport.value);
+    location.reload();
+  } catch {
+    importBusy.value = false;
+    pendingImport.value = null;
+    importError.value = t('importFailed');
+  }
 }
 
 async function clearData() {

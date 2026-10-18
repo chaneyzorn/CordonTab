@@ -296,6 +296,61 @@
   "exportData": {
     "message": "导出备份"
   },
+  "importData": {
+    "message": "导入备份"
+  },
+  "backupSectionConfig": {
+    "message": "配置"
+  },
+  "backupSectionConfigHint": {
+    "message": "模式、规则与偏好设置"
+  },
+  "backupSectionStats": {
+    "message": "统计"
+  },
+  "backupSectionStatsHint": {
+    "message": "各站点的使用时长与打开次数历史"
+  },
+  "importSummaryConfig": {
+    "message": "配置：$MODES$ 个模式、$RULES$ 条规则",
+    "placeholders": {
+      "modes": {
+        "content": "$1",
+        "example": "3"
+      },
+      "rules": {
+        "content": "$2",
+        "example": "12"
+      }
+    }
+  },
+  "importSummaryStats": {
+    "message": "统计：$DAYS$ 天的使用记录",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "42"
+      }
+    }
+  },
+  "importOverwriteWarning": {
+    "message": "导入将整体覆盖当前对应类别的现有数据，此操作不可撤销。"
+  },
+  "importConfirm": {
+    "message": "覆盖并导入"
+  },
+  "importError_notJson": {
+    "message": "文件不是有效的 JSON。"
+  },
+  "importError_notBackup": {
+    "message": "文件不是有效的 CordonTab 备份。"
+  },
+  "importError_tooNew": {
+    "message": "备份由更新版本的扩展生成，请升级扩展后再导入。"
+  },
+  "importFailed": {
+    "message": "导入失败，请重试。"
+  },
   "clearData": {
     "message": "清空所有数据"
   },

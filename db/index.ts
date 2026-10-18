@@ -8,5 +8,6 @@ export * from './overrides';
 export * from './stats';
 export * from './dailyTotals';
 export * from './hourlyTotals';
+export * from './backup';
 export * from './settings';
 export * from './extNames';

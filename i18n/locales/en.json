@@ -296,6 +296,61 @@
   "exportData": {
     "message": "Export backup"
   },
+  "importData": {
+    "message": "Import Backup"
+  },
+  "backupSectionConfig": {
+    "message": "Configuration"
+  },
+  "backupSectionConfigHint": {
+    "message": "Modes, rules and preferences"
+  },
+  "backupSectionStats": {
+    "message": "Statistics"
+  },
+  "backupSectionStatsHint": {
+    "message": "Usage history of time and open counts per site"
+  },
+  "importSummaryConfig": {
+    "message": "Configuration: $MODES$ modes, $RULES$ rules",
+    "placeholders": {
+      "modes": {
+        "content": "$1",
+        "example": "3"
+      },
+      "rules": {
+        "content": "$2",
+        "example": "12"
+      }
+    }
+  },
+  "importSummaryStats": {
+    "message": "Statistics: $DAYS$ days of usage history",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "42"
+      }
+    }
+  },
+  "importOverwriteWarning": {
+    "message": "Importing replaces the current data of the included sections. This cannot be undone."
+  },
+  "importConfirm": {
+    "message": "Overwrite & Import"
+  },
+  "importError_notJson": {
+    "message": "The file is not valid JSON."
+  },
+  "importError_notBackup": {
+    "message": "The file is not a valid CordonTab backup."
+  },
+  "importError_tooNew": {
+    "message": "This backup was created by a newer version of the extension. Please update and try again."
+  },
+  "importFailed": {
+    "message": "Import failed. Please try again."
+  },
   "clearData": {
     "message": "Clear all data"
   },
