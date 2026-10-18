@@ -13,6 +13,16 @@ CordonTab 是一个 Chrome 扩展，帮助你了解并控制自己在浏览器�
 ## 界面展示
 
 <p align="center">
+  <img src="https://github.com/user-attachments/assets/1326b846-55a6-4114-ad7c-ad4da6040804" alt="弹窗快捷操作" width="320" /><br />
+  <sub>弹窗 —— 当前站点的快捷操作</sub>
+</p>
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/3206f61c-c433-463d-bd25-392478d99c03" alt="拦截页面" width="360" /><br />
+  <sub>拦截页 —— 拦截规则触发时展示的页面</sub>
+</p>
+
+<p align="center">
   <img src="https://github.com/user-attachments/assets/aa75e90d-9e06-44a4-8b86-0c0ea2738fd7" alt="统计仪表盘" width="840" /><br />
   <sub>统计页 —— 小时分布图与域名排行</sub>
 </p>
@@ -25,11 +35,6 @@ CordonTab 是一个 Chrome 扩展，帮助你了解并控制自己在浏览器�
 <p align="center">
   <img src="https://github.com/user-attachments/assets/3896357d-edbd-42ff-ac7b-fec2c1e094f3" alt="模式详情与拦截规则" width="840" /><br />
   <sub>模式详情 —— 拦截与放行规则</sub>
-</p>
-
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/b279e83a-fa2a-4289-aa81-55b799a2ab95" alt="弹窗快捷操作" width="320" /><br />
-  <sub>弹窗 —— 当前站点的快捷操作</sub>
 </p>
 
 ## 功能特性
