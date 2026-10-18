@@ -20,7 +20,7 @@
         </span>
       </div>
 
-      <RuleInfoCard :domain="domain" :rule-name="ruleLabel" :used-seconds="usedSeconds" :limit-seconds="limitSeconds" />
+      <RuleInfoCard :domain="domain" :rule-name="ruleName" :used-seconds="usedSeconds" :limit-seconds="limitSeconds" />
 
       <div class="flex flex-col gap-4">
         <button
@@ -62,8 +62,10 @@ import RuleInfoCard from '../../components/RuleInfoCard.vue';
 const params = new URLSearchParams(location.search);
 const fromUrl = params.get('from') || '';
 const domain = params.get('domain') || '';
-const ruleLabel = displayName(params.get('rule') || '');
-const modeLabel = displayName(params.get('mode') || '');
+// Pass preset i18n keys through untranslated: child components resolve them
+// reactively, after the locale override has loaded from storage.
+const ruleName = params.get('rule') || '';
+const modeLabel = computed(() => displayName(params.get('mode') || ''));
 const reason = params.get('reason') || 'schedule';
 const usedSeconds = Number(params.get('used') || 0);
 const limitSeconds = params.get('limit') ? Number(params.get('limit')) : undefined;
