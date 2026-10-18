@@ -46,7 +46,7 @@
         <template v-if="range !== 'today'">
           <span class="text-gray-300">·</span>
           <span class="text-gray-400">{{ t('statsDailyAvg') }}</span>
-          <span class="font-semibold tabular-nums text-gray-700">{{ formatDuration(Math.round(avgSeconds)) }}</span>
+          <span class="font-semibold tabular-nums text-gray-700">{{ formatDuration(Math.round(dailyAvg)) }}</span>
         </template>
       </div>
     </div>
@@ -60,14 +60,14 @@
       <div class="relative flex h-32 items-end gap-1">
         <!-- Daily-average reference line (week / month ranges only) -->
         <div
-          v-if="range !== 'today' && avgSeconds > 0"
-          class="pointer-events-none absolute inset-x-0 z-10 border-t border-dashed border-gray-300"
-          :style="{ bottom: avgLineBottom }"
+          v-if="range !== 'today' && dailyAvg > 0"
+          class="pointer-events-none absolute right-0 z-10 border-t border-dashed border-gray-300"
+          :style="{ bottom: avgLineBottom, left: avgLineLeft }"
         >
           <span
             class="absolute right-0 top-0.5 rounded bg-white/90 px-1 text-[10px] font-medium tabular-nums text-gray-500"
           >
-            {{ t('statsDailyAvg') }} {{ formatDuration(Math.round(avgSeconds)) }}
+            {{ t('statsDailyAvg') }} {{ formatDuration(Math.round(dailyAvg)) }}
           </span>
         </div>
         <div v-for="bar in bars" :key="bar.key" class="group relative flex h-full flex-1 flex-col justify-end">
@@ -194,6 +194,10 @@ const props = defineProps<{
   loading: boolean;
   stats: { domain: string; totalSeconds: number; openCount: number }[];
   bars: ChartBar[];
+  dailyAvg: number;
+  // Date (YYYY-MM-DD) of the first real record in the window, null when the
+  // window has no data; the average line starts at this bar, not the edge.
+  dailyAvgFrom: string | null;
   formatDuration: (s: number) => string;
 }>();
 
@@ -208,13 +212,17 @@ const chartTitleKey = computed(() => (props.range === 'today' ? 'statsHourlyTota
 
 const maxBarSeconds = computed(() => Math.max(1, ...props.bars.map((b) => b.totalSeconds)));
 
-// Range summary: total over the displayed window, and the per-calendar-day
-// average for week / month (today's range shows the total only).
+// Range summary: total over the displayed window. The daily average for
+// week / month comes from useStats, which knows the real data span.
 const totalSeconds = computed(() => props.bars.reduce((sum, b) => sum + b.totalSeconds, 0));
-const avgSeconds = computed(() =>
-  props.range === 'today' || props.bars.length === 0 ? 0 : totalSeconds.value / props.bars.length,
-);
-const avgLineBottom = computed(() => `${Math.min(100, (avgSeconds.value / maxBarSeconds.value) * 100)}%`);
+const avgLineBottom = computed(() => `${Math.min(100, (props.dailyAvg / maxBarSeconds.value) * 100)}%`);
+// Left edge of the average line: aligned with the first bar that has a real
+// record, so the line spans exactly the days it averages over.
+const avgLineLeft = computed(() => {
+  if (!props.dailyAvgFrom || props.bars.length === 0) return '0%';
+  const idx = props.bars.findIndex((b) => b.key >= props.dailyAvgFrom!);
+  return `${(Math.max(0, idx) / props.bars.length) * 100}%`;
+});
 
 const maxUsedSeconds = computed(() => Math.max(1, ...props.stats.map((s) => s.totalSeconds)));
 const maxOpenCount = computed(() => Math.max(1, ...props.stats.map((s) => s.openCount)));

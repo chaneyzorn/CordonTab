@@ -73,6 +73,8 @@
             :loading="stats.loading.value"
             :stats="stats.aggregated.value"
             :bars="stats.chartBars.value"
+            :daily-avg="stats.dailyAvgSeconds.value"
+            :daily-avg-from="stats.dailyAvgFrom.value"
             :format-duration="stats.formatDuration"
           />
         </section>

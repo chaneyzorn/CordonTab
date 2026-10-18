@@ -166,6 +166,31 @@ export function useStats() {
 
   const chartBars = computed<ChartBar[]>(() => (range.value === 'today' ? hourlyBars.value : dailyBars.value));
 
+  // First day with an actual record inside the displayed window: the average
+  // divisor and the chart's average reference line both start here instead of
+  // at the window edge, so a fresh install is not diluted by empty leading
+  // days. Days in between without records still count as 0.
+  const dailyAvgFrom = computed<string | null>(() => {
+    if (range.value === 'today') return null;
+    let first: string | null = null;
+    for (const d of dailyTotals.value) {
+      if (first === null || d.date < first) first = d.date;
+    }
+    return first;
+  });
+
+  // Total mirrors the bars (live today included) so it stays consistent with
+  // the range summary shown next to it.
+  const dailyAvgSeconds = computed(() => {
+    const first = dailyAvgFrom.value;
+    if (first === null) return 0;
+    const { end } = rangeToDates(range.value);
+    const days =
+      Math.round((new Date(`${end}T00:00:00`).getTime() - new Date(`${first}T00:00:00`).getTime()) / 86_400_000) + 1;
+    const total = dailyBars.value.reduce((sum, b) => sum + b.totalSeconds, 0);
+    return total / Math.max(1, days);
+  });
+
   // Range switches reset the offset back to the live window; offset changes
   // reload without the spinner (the window swap itself signals the change).
   watch(range, () => {
@@ -201,6 +226,8 @@ export function useStats() {
     loading,
     aggregated,
     chartBars,
+    dailyAvgSeconds,
+    dailyAvgFrom,
     todayLiveSeconds,
     load,
     formatDuration,
