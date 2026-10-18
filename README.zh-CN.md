@@ -18,7 +18,7 @@ CordonTab 是一个 Chrome 扩展，帮助你了解并控制自己在浏览器�
 </p>
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/3206f61c-c433-463d-bd25-392478d99c03" alt="拦截页面" width="360" /><br />
+  <img src="https://github.com/user-attachments/assets/8960b6e4-3204-47ec-976a-a5e6b2ae970a" alt="拦截页面" width="360" /><br />
   <sub>拦截页 —— 拦截规则触发时展示的页面</sub>
 </p>
 
@@ -48,6 +48,10 @@ CordonTab 是一个 Chrome 扩展，帮助你了解并控制自己在浏览器�
 - **信息完整的拦截蒙层。** 当规则生效时，蒙层会显示当前模式、拦截原因以及您今日预算的已用量，并提供"关闭标签页"或"再允许几分钟"的选项。
 - **统计图表。** 仪表盘提供今日的小时分布图、最近 7 天或 30 天的每日总量图，以及带有时长和打开次数对比横条的域名排名。
 - **调试面板。** 可选的调试视图会展示每个窗口的实时跟踪状态和详细的事件日志，让计时行为完全透明、可验证。
+
+## 本地化
+
+CordonTab 目前提供 English 和 简体中文。非常欢迎支持更多语言——如果你希望看到自己使用的语言，请在 [issue](https://github.com/chaneyzorn/CordonTab/issues) 中告诉我。
 
 ## 隐私
 

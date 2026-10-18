@@ -21,7 +21,7 @@ rules that you organize into switchable modes. All data stays on your device.
 </p>
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/3206f61c-c433-463d-bd25-392478d99c03" alt="Block page shown when a rule intervenes" width="360" /><br />
+  <img src="https://github.com/user-attachments/assets/8960b6e4-3204-47ec-976a-a5e6b2ae970a" alt="Block page shown when a rule intervenes" width="360" /><br />
   <sub>Block page — shown when a blocking rule intervenes</sub>
 </p>
 
@@ -72,6 +72,12 @@ rules that you organize into switchable modes. All data stays on your device.
 - **Debug panel.** An optional debug view exposes the live tracking state of
   every window and a detailed event log, which makes the timing behavior
   transparent and verifiable.
+
+## Localization
+
+CordonTab currently ships in English and 简体中文. More languages are very
+welcome — if you would like to see your language supported, please let me know
+in an [issue](https://github.com/chaneyzorn/CordonTab/issues).
 
 ## Privacy
 
