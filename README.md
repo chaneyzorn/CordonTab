@@ -13,6 +13,28 @@ spend time in the browser, similar to Screen Time on iOS. It measures how long
 you spend on each website and how often you open it, and it can intervene with
 rules that you organize into switchable modes. All data stays on your device.
 
+## Screenshots
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/aa75e90d-9e06-44a4-8b86-0c0ea2738fd7" alt="Usage statistics dashboard" width="840" /><br />
+  <sub>Usage statistics — hourly chart and domain ranking</sub>
+</p>
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/538cc185-e3c9-42e1-bfc6-41f4bec589cc" alt="Modes list" width="840" /><br />
+  <sub>Modes — switchable rule groups</sub>
+</p>
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/3896357d-edbd-42ff-ac7b-fec2c1e094f3" alt="Mode detail with blocking rules" width="840" /><br />
+  <sub>Mode detail — blocking and allow rules</sub>
+</p>
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/b279e83a-fa2a-4289-aa81-55b799a2ab95" alt="Popup with quick actions" width="320" /><br />
+  <sub>Popup — quick actions for the current site</sub>
+</p>
+
 ## Features
 
 - **Local time tracking.** CordonTab records the daily usage time and open

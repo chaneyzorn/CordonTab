@@ -10,6 +10,28 @@
 
 CordonTab 是一个 Chrome 扩展，帮助你了解并控制自己在浏览器中度过的时光，类似于 iOS 上的"屏幕使用时间"。它会统计你在每个网站上花费的时长和打开次数，并可以通过组织成"模式"的规则进行干预。所有数据都保存在你的设备上。
 
+## 界面展示
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/aa75e90d-9e06-44a4-8b86-0c0ea2738fd7" alt="统计仪表盘" width="840" /><br />
+  <sub>统计页 —— 小时分布图与域名排行</sub>
+</p>
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/538cc185-e3c9-42e1-bfc6-41f4bec589cc" alt="模式列表" width="840" /><br />
+  <sub>模式 —— 可切换的规则分组</sub>
+</p>
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/3896357d-edbd-42ff-ac7b-fec2c1e094f3" alt="模式详情与拦截规则" width="840" /><br />
+  <sub>模式详情 —— 拦截与放行规则</sub>
+</p>
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/b279e83a-fa2a-4289-aa81-55b799a2ab95" alt="弹窗快捷操作" width="320" /><br />
+  <sub>弹窗 —— 当前站点的快捷操作</sub>
+</p>
+
 ## 功能特性
 
 - **本地时长统计。** CordonTab 记录你访问的每个域名的每日使用时长和打开次数，并将所有数据保存在本地的 IndexedDB 中，不会有任何数据被上传。
