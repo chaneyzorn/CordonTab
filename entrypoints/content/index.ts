@@ -35,7 +35,11 @@ export default defineContentScript({
     // channel is alive answers the probe. If the previous instance is alive
     // this is a genuine duplicate injection and we bail out; otherwise we
     // remove its stale artifacts and take over.
-    const instanceId = crypto.randomUUID();
+    // Hostile pages (and their anti-fraud scripts) may patch or delete
+    // crypto.randomUUID on the shared window.crypto object — x.com does this.
+    // The id only needs page-local uniqueness, so fall back gracefully.
+    const instanceId =
+      crypto.randomUUID?.() ?? `ct-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
     if ((window as any).__CORDONTAB_CONTENT_SCRIPT) {
       (window as any)[PONG_KEY] = undefined;
       window.dispatchEvent(new Event(PROBE_EVENT));
