@@ -155,6 +155,10 @@ export interface CurrentSiteStatus {
   allowedByRule?: boolean; // a permanent exception (allow rule) currently exempts the site
   allowRuleLoadBearing?: boolean; // the exception is suppressing a real intervention hit
   blockSourceCatchAll?: boolean; // the underlying blocker is a catch-all rule
+  // A blocking rule exists but is inert right now (outside its schedule, or
+  // its daily budget is not yet exhausted); explains an "allowed" state.
+  dormantRule?: Rule;
+  dormantReason?: 'schedule' | 'limit';
   hasOverride: boolean;
   overrideExpiresAt?: number;
   isInternal?: boolean;

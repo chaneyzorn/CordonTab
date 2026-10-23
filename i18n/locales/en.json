@@ -92,6 +92,12 @@
   "ruleSchedule": {
     "message": "Schedule"
   },
+  "ruleScheduleAllDay": {
+    "message": "All day"
+  },
+  "ruleNoOverrideShort": {
+    "message": "No temp allow"
+  },
   "ruleEnabled": {
     "message": "Enabled"
   },
@@ -497,6 +503,16 @@
   },
   "siteAllowed": {
     "message": "Allowed"
+  },
+  "dormantBySchedule": {
+    "message": "Blocking schedule:"
+  },
+  "dormantByLimit": {
+    "message": "Blocks after $LIMIT$ per day · $USED$ used today",
+    "placeholders": {
+      "limit": { "content": "$1" },
+      "used": { "content": "$2" }
+    }
   },
   "siteBlocked": {
     "message": "Blocked"

@@ -102,3 +102,18 @@ export function displayName(key: string): string {
   if (!key) return '';
   return t(key) || key;
 }
+
+const DAY_KEYS = [
+  'daySunShort',
+  'dayMonShort',
+  'dayTueShort',
+  'dayWedShort',
+  'dayThuShort',
+  'dayFriShort',
+  'daySatShort',
+];
+
+/** Short weekday label indexed by JS getDay() (0 = Sunday). */
+export function dayShortLabel(day: number): string {
+  return t(DAY_KEYS[day]);
+}

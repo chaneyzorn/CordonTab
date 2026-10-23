@@ -113,6 +113,34 @@ export function findBlockingRule(
   return findBlockingResult(rules, url, domain, usedSecondsToday, now)?.rule;
 }
 
+export interface DormantResult {
+  rule: Rule;
+  reason: 'schedule' | 'limit';
+}
+
+// A blocking-type rule that matches the URL but is currently inert: now is
+// outside its schedule window, or its daily budget is not yet exhausted. The
+// popup surfaces this so "allowed" is explainable instead of looking
+// rule-less (and so the block button is not offered when it would no-op).
+export function findDormantBlockingRule(
+  rules: Rule[],
+  url: string,
+  domain: string | undefined,
+  usedSecondsToday: number,
+  now: Date = new Date(),
+): DormantResult | undefined {
+  for (const rule of rules) {
+    if (rule.action === 'allow' || rule.action === 'warn' || rule.action === 'delay') continue;
+    if (!rule.enabled) continue;
+    if (!matchesPattern(url, domain, rule.matchType, rule.pattern)) continue;
+    if (!hasActiveSchedule(rule.schedule, now)) return { rule, reason: 'schedule' };
+    if (rule.dailyLimitSeconds && rule.dailyLimitSeconds > 0 && usedSecondsToday < rule.dailyLimitSeconds) {
+      return { rule, reason: 'limit' };
+    }
+  }
+  return undefined;
+}
+
 // --- Provenance probe -------------------------------------------------------
 //
 // Every popup interaction decision depends on WHERE the current state comes

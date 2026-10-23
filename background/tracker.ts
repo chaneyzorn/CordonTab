@@ -31,7 +31,7 @@ import { state } from './state';
 import type { ActiveSession } from './state';
 import { getDomain, getDomainLabel, isChromeInternalUrl } from '../utils/domain';
 import { dateString, hourString, sessionElapsedSeconds } from '../utils/time';
-import { findBlockingResult, findAllowRule, isCatchAllRule } from '../utils/matcher';
+import { findBlockingResult, findAllowRule, isCatchAllRule, findDormantBlockingRule } from '../utils/matcher';
 import { PRESET_MODES, PRESET_RULES } from '../utils/constants';
 import { evaluateAndNotify } from './interception';
 import { t } from '../utils/i18n';
@@ -959,6 +959,8 @@ async function getCurrentSiteStatus(activeMode: import('../db/types').Mode | und
   let allowedByRule = false;
   let allowRuleLoadBearing = false;
   let blockSourceCatchAll: boolean | undefined;
+  let dormantRule: import('../db/types').Rule | undefined;
+  let dormantReason: 'schedule' | 'limit' | undefined;
   if (activeMode) {
     const rules = await getAllRules();
     const activeRules = rules.filter((r) => r.modeId === activeMode.id && r.enabled);
@@ -973,6 +975,15 @@ async function getCurrentSiteStatus(activeMode: import('../db/types').Mode | und
     // underlying blocker is still probed above so the popup knows the
     // provenance (precise vs catch-all) of what would otherwise apply.
     if (!hasOverride && !allowedByRule) blockingRule = blocker;
+    // Nothing applies right now: check whether a rule merely sleeps (outside
+    // its window or under its budget) so the popup can explain the state.
+    if (!blocker && !allowedByRule && !hasOverride) {
+      const dormant = findDormantBlockingRule(activeRules, tab.url, domain, todaySeconds);
+      if (dormant) {
+        dormantRule = dormant.rule;
+        dormantReason = dormant.reason;
+      }
+    }
   }
 
   return {
@@ -984,6 +995,8 @@ async function getCurrentSiteStatus(activeMode: import('../db/types').Mode | und
     allowedByRule,
     allowRuleLoadBearing,
     blockSourceCatchAll,
+    dormantRule,
+    dormantReason,
     hasOverride,
     overrideExpiresAt: override?.expiresAt,
     isInternal: false,

@@ -188,7 +188,7 @@
               "
               @click="toggleDay(window, day - 1)"
             >
-              {{ dayLabel(day - 1) }}
+              {{ dayShortLabel(day - 1) }}
             </button>
           </div>
           <div class="flex items-center gap-2">
@@ -315,7 +315,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import type { Rule, TimeWindow } from '../db/types';
-import { displayName, t } from '../utils/i18n';
+import { displayName, t, dayShortLabel } from '../utils/i18n';
 
 const props = defineProps<{
   rule?: Rule;
@@ -405,22 +405,8 @@ const actionOptions = [
   { value: 'redirect', label: 'actionRedirect' },
 ] as const;
 
-const dayKeys = [
-  'daySunShort',
-  'dayMonShort',
-  'dayTueShort',
-  'dayWedShort',
-  'dayThuShort',
-  'dayFriShort',
-  'daySatShort',
-];
-
 const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
 const minutes = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
-
-function dayLabel(day: number): string {
-  return t(dayKeys[day]);
-}
 
 function toggleDay(window: TimeWindow, day: number) {
   const idx = window.days.indexOf(day);

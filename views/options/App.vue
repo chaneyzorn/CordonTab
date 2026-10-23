@@ -210,43 +210,25 @@
                     @cancel="cancelRuleEdit"
                   />
                   <template v-else>
-                    <div class="flex items-start justify-between gap-4">
-                      <div class="min-w-0 flex-1">
-                        <div class="flex items-center gap-2">
-                          <div class="h-2 w-2 rounded-full" :class="rule.enabled ? 'bg-brand-400' : 'bg-gray-300'" />
-                          <div class="truncate text-sm font-semibold text-gray-900">
-                            {{ displayName(rule.name) }}
-                          </div>
-                          <span
-                            class="rounded-full border px-2 py-0.5 text-xs font-medium"
-                            :class="
-                              rule.enabled
-                                ? 'border-brand-200 bg-brand-50 text-brand-800'
-                                : 'border-gray-200 bg-gray-50 text-gray-500'
-                            "
-                          >
-                            {{ rule.enabled ? t('ruleEnabled') : t('ruleDisabled') }}
-                          </span>
+                    <div class="flex items-center justify-between gap-4">
+                      <div class="flex min-w-0 items-center gap-2">
+                        <div
+                          class="h-2 w-2 shrink-0 rounded-full"
+                          :class="rule.enabled ? 'bg-brand-400' : 'bg-gray-300'"
+                        />
+                        <div class="truncate text-sm font-semibold text-gray-900">
+                          {{ displayName(rule.name) }}
                         </div>
-                        <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
-                          <code
-                            class="max-w-[280px] truncate rounded-md border border-gray-200 bg-gray-50 px-1.5 py-0.5 font-mono text-[11px] text-gray-700"
-                            >{{ rule.pattern }}</code
-                          >
-                          <span class="h-1 w-1 rounded-full bg-gray-300" />
-                          <span>{{ t('ruleAction') }}: {{ actionLabel(rule.action) }}</span>
-                          <span class="h-1 w-1 rounded-full bg-gray-300" />
-                          <span>{{ t('matchType') }}: {{ matchTypeLabel(rule.matchType) }}</span>
-                          <span class="h-1 w-1 rounded-full bg-gray-300" />
-                          <span>
-                            {{ t('ruleLimitShort') }}:
-                            <span :class="rule.dailyLimitSeconds ? 'font-medium text-amber-700' : ''">{{
-                              rule.dailyLimitSeconds
-                                ? formatDuration(rule.dailyLimitSeconds)
-                                : t(group.key === 'allow' ? 'limitAlwaysAllow' : 'limitAlwaysBlock')
-                            }}</span>
-                          </span>
-                        </div>
+                        <span
+                          class="shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium"
+                          :class="
+                            rule.enabled
+                              ? 'border-brand-200 bg-brand-50 text-brand-800'
+                              : 'border-gray-200 bg-gray-50 text-gray-500'
+                          "
+                        >
+                          {{ rule.enabled ? t('ruleEnabled') : t('ruleDisabled') }}
+                        </span>
                       </div>
                       <div class="relative flex shrink-0 items-center gap-2">
                         <div class="relative">
@@ -284,6 +266,101 @@
                           {{ t('delete') }}
                         </button>
                       </div>
+                    </div>
+                    <!-- Meta row: a natural left-to-right flow of
+                         self-describing chips; the schedule, the visually
+                         heaviest element, trails at the end. -->
+                    <div class="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-gray-500">
+                      <div class="min-w-0">
+                        <span
+                          class="inline-flex max-w-[420px] items-stretch overflow-hidden rounded-full border border-gray-200 bg-gray-50"
+                          :title="rule.pattern"
+                        >
+                          <span
+                            class="inline-flex shrink-0 items-center gap-1 border-r border-gray-200 bg-white px-2 py-0.5 text-[10px] font-medium text-gray-500"
+                          >
+                            <svg
+                              class="h-3 w-3 shrink-0 text-gray-400"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                              stroke-width="2"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M21 12a9 9 0 11-18 0 9 9 0 0118 0zM12 12h.01"
+                              />
+                            </svg>
+                            {{ matchTypeLabel(rule.matchType) }}
+                          </span>
+                          <span class="flex min-w-0 items-center px-2.5 py-0.5">
+                            <code class="truncate font-mono text-[10px] text-gray-700">{{ rule.pattern }}</code>
+                          </span>
+                        </span>
+                        <div
+                          v-if="rule.action === 'redirect' && rule.redirectUrl"
+                          class="mt-1 truncate text-[10px] text-red-400"
+                          :title="rule.redirectUrl"
+                        >
+                          → {{ rule.redirectUrl }}
+                        </div>
+                      </div>
+                      <div class="flex shrink-0 flex-col items-center gap-0.5">
+                        <ActionBadge :action="rule.action" />
+                        <span v-if="rule.action === 'delay'" class="text-[9px] text-gray-400">
+                          {{ rule.delaySeconds || 10 }}s
+                        </span>
+                        <span
+                          v-if="(rule.action === 'overlay' || rule.action === 'block') && rule.allowOverride === false"
+                          class="text-[9px] font-medium text-red-400"
+                          >{{ t('ruleNoOverrideShort') }}</span
+                        >
+                      </div>
+                      <span
+                        class="inline-flex shrink-0 items-center justify-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium"
+                        :class="
+                          rule.dailyLimitSeconds
+                            ? 'border-amber-200 bg-amber-50 font-mono text-amber-800'
+                            : 'border-gray-200 bg-white text-gray-400'
+                        "
+                        :title="t('ruleLimit')"
+                      >
+                        <svg
+                          class="h-3 w-3 shrink-0"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        >
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                          />
+                        </svg>
+                        {{
+                          rule.dailyLimitSeconds
+                            ? formatDurationShort(rule.dailyLimitSeconds)
+                            : t(group.key === 'allow' ? 'limitAlwaysAllow' : 'limitAlwaysBlock')
+                        }}
+                      </span>
+                      <span class="inline-flex shrink-0 items-center gap-1.5">
+                        <svg
+                          class="h-3 w-3 shrink-0 text-gray-400"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        >
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                          />
+                        </svg>
+                        <ScheduleDisplay :windows="rule.schedule" />
+                      </span>
                     </div>
                   </template>
                 </div>
@@ -355,6 +432,12 @@
                             String(modeRuleCounts(mode.id).allow),
                           ])
                         }}
+                      </span>
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-2 py-0.5 text-[10px] font-medium text-gray-600"
+                      >
+                        {{ t('ruleSchedule') }}:
+                        <ScheduleDisplay :windows="mode.schedule" />
                       </span>
                     </div>
                   </div>
@@ -608,8 +691,10 @@ import StatsPanel from '../../components/StatsPanel.vue';
 import BrandLogo from '../../components/BrandLogo.vue';
 import DebugPanel from '../../components/DebugPanel.vue';
 import type { Rule, Mode } from '../../db/types';
-import { formatDuration, dateString } from '../../utils/time';
+import { formatDuration, formatDurationShort, dateString } from '../../utils/time';
 import { displayName } from '../../utils/i18n';
+import ScheduleDisplay from '../../components/ScheduleDisplay.vue';
+import ActionBadge from '../../components/ActionBadge.vue';
 import { db } from '../../db/dexie';
 import {
   buildBackup,
@@ -746,18 +831,6 @@ function matchTypeLabel(type: string): string {
     regex: 'matchRegex',
   };
   return t(map[type] || 'matchDomain');
-}
-
-function actionLabel(action: string): string {
-  const map: Record<string, string> = {
-    warn: 'actionWarn',
-    delay: 'actionDelay',
-    overlay: 'actionOverlay',
-    block: 'actionBlock',
-    redirect: 'actionRedirect',
-    allow: 'actionAllow',
-  };
-  return t(map[action] || 'actionOverlay');
 }
 
 function startAddRule(group: 'block' | 'allow') {

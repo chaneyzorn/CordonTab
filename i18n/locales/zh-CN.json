@@ -92,6 +92,12 @@
   "ruleSchedule": {
     "message": "生效时间"
   },
+  "ruleScheduleAllDay": {
+    "message": "全天"
+  },
+  "ruleNoOverrideShort": {
+    "message": "不可临时放行"
+  },
   "ruleEnabled": {
     "message": "启用"
   },
@@ -497,6 +503,16 @@
   },
   "siteAllowed": {
     "message": "允许访问"
+  },
+  "dormantBySchedule": {
+    "message": "拦截时段："
+  },
+  "dormantByLimit": {
+    "message": "每日限额 $LIMIT$，今日已用 $USED$",
+    "placeholders": {
+      "limit": { "content": "$1" },
+      "used": { "content": "$2" }
+    }
   },
   "siteBlocked": {
     "message": "已被拦截"
