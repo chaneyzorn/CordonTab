@@ -180,27 +180,31 @@
                 class="space-y-2"
               >
                 <template v-if="currentSite.dormantRule">
-                  <div
-                    class="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800"
-                  >
-                    <svg
-                      class="h-3.5 w-3.5 shrink-0"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                      />
-                    </svg>
-                    <template v-if="currentSite.dormantReason === 'schedule'">
-                      <span class="font-medium">{{ t('dormantBySchedule') }}</span>
+                  <!-- Two rows from the start: the reason label on top, the
+                       schedule visualization below it. A single row would
+                       wrap unpredictably at popup width anyway. -->
+                  <div class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                    <div class="flex items-center gap-2">
+                      <svg
+                        class="h-3.5 w-3.5 shrink-0"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                        />
+                      </svg>
+                      <span class="font-medium">
+                        {{ currentSite.dormantReason === 'schedule' ? t('dormantBySchedule') : dormantText }}
+                      </span>
+                    </div>
+                    <div v-if="currentSite.dormantReason === 'schedule'" class="mt-1.5">
                       <ScheduleDisplay :windows="currentSite.dormantRule.schedule" />
-                    </template>
-                    <span v-else class="font-medium">{{ dormantText }}</span>
+                    </div>
                   </div>
                   <button
                     class="flex w-full items-center justify-center gap-1.5 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-600 shadow-sm transition-all duration-200 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 hover:shadow"
