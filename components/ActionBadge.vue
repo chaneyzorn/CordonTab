@@ -1,13 +1,18 @@
 <template>
   <span
-    class="inline-flex shrink-0 items-center justify-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-medium"
+    class="inline-flex shrink-0 items-stretch overflow-hidden rounded-full border text-[10px] font-medium"
     :class="meta.classes"
     :title="t(meta.labelKey)"
   >
-    <svg class="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-      <path stroke-linecap="round" stroke-linejoin="round" :d="meta.icon" />
-    </svg>
-    {{ t(meta.labelKey) }}
+    <span class="inline-flex items-center justify-center gap-1 px-2.5 py-0.5">
+      <svg class="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" :d="meta.icon" />
+      </svg>
+      {{ t(meta.labelKey) }}
+    </span>
+    <!-- Optional second segment (e.g. the delay countdown), visually grouped
+         into the same capsule like the match-type/pattern chip. -->
+    <span v-if="suffix" class="inline-flex items-center border-l bg-white/70 px-2 py-0.5 font-mono">{{ suffix }}</span>
   </span>
 </template>
 
@@ -53,6 +58,6 @@ const ACTION_META: Record<RuleAction, { labelKey: string; classes: string; icon:
   },
 };
 
-const props = defineProps<{ action: RuleAction }>();
+const props = defineProps<{ action: RuleAction; suffix?: string }>();
 const meta = computed(() => ACTION_META[props.action]);
 </script>

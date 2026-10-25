@@ -307,10 +307,10 @@
                         </div>
                       </div>
                       <div class="flex shrink-0 flex-col items-center gap-0.5">
-                        <ActionBadge :action="rule.action" />
-                        <span v-if="rule.action === 'delay'" class="text-[9px] text-gray-400">
-                          {{ rule.delaySeconds || 10 }}s
-                        </span>
+                        <ActionBadge
+                          :action="rule.action"
+                          :suffix="rule.action === 'delay' ? `${rule.delaySeconds || 10}s` : undefined"
+                        />
                         <span
                           v-if="(rule.action === 'overlay' || rule.action === 'block') && rule.allowOverride === false"
                           class="text-[9px] font-medium text-red-400"
