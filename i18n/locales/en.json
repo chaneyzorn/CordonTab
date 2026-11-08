@@ -38,6 +38,9 @@
   "modeFocus": {
     "message": "Focus Mode"
   },
+  "modeZen": {
+    "message": "Zen Mode"
+  },
   "labelDomain": {
     "message": "Domain"
   },
@@ -195,7 +198,7 @@
     "message": "CordonTab measures how long you spend on each site and how often you open it. Everything is stored locally on this device — nothing is ever uploaded."
   },
   "welcomeBodyPresets": {
-    "message": "Three preset modes (Work / Leisure / Focus) ship with a few starter rules already enabled: for example, social and video sites show a gentle blocking overlay on weekdays 9:00–18:00. You can adjust or disable them anytime in the Modes tab."
+    "message": "Four preset modes (Work / Leisure / Focus / Zen) ship with starter rules already enabled. Work limits social and video sites during work hours, while Zen demonstrates a whitelist by blocking every site except its allow rules. You can adjust or disable them anytime in the Modes tab."
   },
   "welcomeDismiss": {
     "message": "Got it"
@@ -445,13 +448,16 @@
     "message": "Continue timing the active tab in non-focused windows. When off, only the focused window is tracked."
   },
   "modeWorkDescription": {
-    "message": "Limit social and entertainment sites during work hours, with room to proceed."
+    "message": "Limit social and entertainment sites during work hours, with the option to visit temporarily when needed."
   },
   "modeLeisureDescription": {
-    "message": "Relaxed mode with only daily time limits."
+    "message": "Browse freely; video entertainment is blocked only after its daily time limit is used up."
   },
   "modeFocusDescription": {
-    "message": "An on-demand strict mode that blocks distracting sites all day."
+    "message": "Block common distractions all day to help you stay focused."
+  },
+  "modeZenDescription": {
+    "message": "Block every site by default, allowing only the sites you explicitly permit."
   },
   "ruleBlockSocial": {
     "message": "Social Media"
@@ -464,6 +470,12 @@
   },
   "ruleLimitVideo60": {
     "message": "Video Daily Limit"
+  },
+  "ruleBlockAllSites": {
+    "message": "Block All Sites"
+  },
+  "ruleAllowWikipedia": {
+    "message": "Wikipedia"
   },
   "popupTabNow": {
     "message": "Now"

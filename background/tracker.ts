@@ -184,13 +184,21 @@ export async function initializeDatabase(): Promise<void> {
     await updateSettings({ presetsSeeded: true });
   }
 
-  // Preset modes cannot be deleted, so a missing one only occurs on a fresh
-  // install or data corruption. Re-add it without touching user modifications.
+  // Preset modes cannot be deleted. A missing one belongs to a fresh install,
+  // a newly introduced preset, or data corruption; restore it with its starter
+  // rules. Rules deleted from a mode that still exists are never resurrected.
   const existingModes = await getAllModes();
   const existingModeIds = new Set(existingModes.map((m) => m.id));
   const missingModes = PRESET_MODES.filter((m) => !existingModeIds.has(m.id));
   if (missingModes.length > 0) {
     await db.modes.bulkAdd(missingModes);
+    const missingModeIds = new Set(missingModes.map((m) => m.id));
+    const existingRules = await getAllRules();
+    const existingRuleIds = new Set(existingRules.map((r) => r.id));
+    const missingModeRules = PRESET_RULES.filter((r) => missingModeIds.has(r.modeId) && !existingRuleIds.has(r.id));
+    if (missingModeRules.length > 0) {
+      await db.rules.bulkAdd(missingModeRules);
+    }
   }
 
   // One-time migration: rules become exclusive sub-resources of a single mode.

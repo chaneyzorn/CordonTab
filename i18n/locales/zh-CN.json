@@ -38,6 +38,9 @@
   "modeFocus": {
     "message": "专注模式"
   },
+  "modeZen": {
+    "message": "禅模式"
+  },
   "labelDomain": {
     "message": "域名"
   },
@@ -195,7 +198,7 @@
     "message": "CordonTab 会统计您在每个站点上花费的时长和打开次数，所有数据仅保存在本机，不会上传。"
   },
   "welcomeBodyPresets": {
-    "message": "三个预置模式（工作 / 娱乐 / 专注）自带少量已启用的初始规则：例如工作日 9:00–18:00 访问社交和视频网站时会显示温和的拦截蒙层。您可以随时在“模式”标签页中调整或停用。"
+    "message": "四个预置模式（工作 / 娱乐 / 专注 / 禅）自带已启用的初始规则。工作模式会在工作时段限制社交和视频网站，禅模式则通过“默认拦截全站、按规则放行”展示白名单用法。您可以随时在“模式”标签页中调整或停用。"
   },
   "welcomeDismiss": {
     "message": "知道了"
@@ -445,13 +448,16 @@
     "message": "开启后，即使窗口未被聚焦，其当前标签页仍会继续计时；关闭时仅跟踪当前聚焦窗口。"
   },
   "modeWorkDescription": {
-    "message": "工作时段限制社交和娱乐网站，保留进入的余地。"
+    "message": "工作时段限制社交和娱乐网站，需要时仍可临时访问。"
   },
   "modeLeisureDescription": {
-    "message": "放松模式，仅保留每日时长限制。"
+    "message": "自由浏览，视频娱乐超过每日限额后才会被拦截。"
   },
   "modeFocusDescription": {
-    "message": "按需启用的严格模式，全天屏蔽分心网站。"
+    "message": "全天拦截常见的分心网站，帮助您保持专注。"
+  },
+  "modeZenDescription": {
+    "message": "默认拦截所有网站，仅允许访问您明确放行的站点。"
   },
   "ruleBlockSocial": {
     "message": "社交媒体"
@@ -464,6 +470,12 @@
   },
   "ruleLimitVideo60": {
     "message": "视频每日限额"
+  },
+  "ruleBlockAllSites": {
+    "message": "拦截所有网站"
+  },
+  "ruleAllowWikipedia": {
+    "message": "Wikipedia"
   },
   "popupTabNow": {
     "message": "当前"

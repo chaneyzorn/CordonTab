@@ -7,6 +7,7 @@ import {
   getLabelKind,
 } from '../utils/domain.ts';
 import type { Rule } from '../db/types.ts';
+import { MODE_IDS, PRESET_RULES } from '../utils/constants.ts';
 
 function assert(cond: boolean, msg: string) {
   if (!cond) throw new Error(msg);
@@ -107,6 +108,21 @@ assert(!isCatchAllRule(preciseDomain), 'domain rule is precise');
 assert(!isCatchAllRule(preciseGlob), 'single-site glob is precise');
 assert(isCatchAllRule(catchAllGlob), 'star glob is catch-all');
 assert(isCatchAllRule(catchAllRegex), 'dot-star regex is catch-all');
+
+// Zen is a preset composition of existing catch-all blocking and allow rules.
+const zenRules = PRESET_RULES.filter((rule) => rule.modeId === MODE_IDS.ZEN);
+const zenBlockAll = zenRules.find((rule) => rule.id === 'zen-block-all');
+assert(zenBlockAll && isCatchAllRule(zenBlockAll), 'Zen blocks every site by default');
+assert(
+  findAllowRule(zenRules, 'https://en.wikipedia.org/wiki/Zen', 'en.wikipedia.org', 0, scheduledAt)?.id ===
+    'zen-allow-wikipedia',
+  'Zen allows its Wikipedia exception',
+);
+assert(
+  !findAllowRule(zenRules, 'https://example.com/', 'example.com', 0, scheduledAt) &&
+    findBlockingRule(zenRules, 'https://example.com/', 'example.com', 0, scheduledAt)?.id === 'zen-block-all',
+  'Zen blocks sites outside its allowlist',
+);
 
 // Localhost / private IP port handling
 assert(getDomain('http://localhost:3000/') === 'localhost:3000', 'localhost with port');

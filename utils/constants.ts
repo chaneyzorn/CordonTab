@@ -4,6 +4,7 @@ export const MODE_IDS = {
   WORK: 'work',
   LEISURE: 'leisure',
   FOCUS: 'focus',
+  ZEN: 'zen',
 } as const;
 
 export const PRESET_MODES: Mode[] = [
@@ -28,6 +29,13 @@ export const PRESET_MODES: Mode[] = [
     type: 'preset',
     order: 2,
   },
+  {
+    id: MODE_IDS.ZEN,
+    name: 'modeZen',
+    description: 'modeZenDescription',
+    type: 'preset',
+    order: 3,
+  },
 ];
 
 // Rules are owned by exactly one mode; presets that conceptually appear in
@@ -36,7 +44,7 @@ export const PRESET_MODES: Mode[] = [
 // The samples double as a tour of the action vocabulary: Work uses delay
 // (friction, not a wall) and schedule windows; Focus is strict and on-demand
 // (no schedule, one rule refusing temporary overrides); Leisure keeps only a
-// daily budget.
+// daily budget; Zen combines a catch-all blocker with an allow exception.
 export const PRESET_RULES: Rule[] = [
   {
     id: 'work-block-social',
@@ -95,5 +103,23 @@ export const PRESET_RULES: Rule[] = [
     pattern: 'reddit.com',
     action: 'overlay',
     allowOverride: false,
+  },
+  {
+    id: 'zen-block-all',
+    modeId: MODE_IDS.ZEN,
+    name: 'ruleBlockAllSites',
+    enabled: true,
+    matchType: 'glob',
+    pattern: '*://*/*',
+    action: 'overlay',
+  },
+  {
+    id: 'zen-allow-wikipedia',
+    modeId: MODE_IDS.ZEN,
+    name: 'ruleAllowWikipedia',
+    enabled: true,
+    matchType: 'domain',
+    pattern: 'wikipedia.org',
+    action: 'allow',
   },
 ];

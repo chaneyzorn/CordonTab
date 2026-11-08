@@ -7,7 +7,7 @@ Guidance for AI coding agents (and humans) working in this repository.
 CordonTab is a local-only Chrome extension (Manifest V3) that tracks per-tab
 and per-domain usage time and open counts, enforces rule-based website
 intervention, and supports quick switching between modes (groups of rules,
-e.g. Work / Leisure / Focus), similar to iOS Screen Time. All data lives in
+e.g. Work / Leisure / Focus / Zen), similar to iOS Screen Time. All data lives in
 the browser's IndexedDB; there is no backend, analytics, or telemetry.
 
 ## Tech Stack
@@ -105,8 +105,10 @@ These invariants exist because specific bugs were fixed here. Preserve them.
   a session crossing midnight starts a new record with `openCount = 0`.
 - **Exactly one mode is active at a time.** Rules belong to a mode; allow
   rules are exceptions that exempt a site from blocking rules within the
-  same mode. Preset modes (`utils/constants.ts`) store i18n **keys** in
-  their name/description fields and are localized at display time via
+  same mode. Zen is only a preset composition of these primitives: a catch-all
+  blocking rule plus allow exceptions, not a separate enforcement mechanism.
+  Preset modes (`utils/constants.ts`) store i18n **keys** in their
+  name/description fields and are localized at display time via
   `composables/useLabelDisplay.ts`.
 - **Options page only.** The manifest uses `options_page`; the legacy
   `options_ui` key is deleted in the `build:manifestGenerated` hook in

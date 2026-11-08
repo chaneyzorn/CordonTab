@@ -58,8 +58,10 @@ rules that you organize into switchable modes. All data stays on your device.
   overlay, a hard block page, a redirect, a countdown delay gate, a warning
   banner, or an allow exception that exempts a site from other rules.
 - **Modes.** Rules are grouped into modes such as the built-in Work, Leisure,
-  and Focus presets, and you can create your own. Exactly one mode is active
-  at a time, so switching contexts is a single click.
+  Focus, and Zen presets, and you can create your own. Zen demonstrates the
+  whitelist model: a catch-all rule blocks every site, while allow rules create
+  exceptions. Exactly one mode is active at a time, so switching contexts is a
+  single click.
 - **Quick actions from the popup.** You can block the current site, add it to
   an always-allow list, or grant a temporary override with a live countdown,
   all without opening the settings page.
