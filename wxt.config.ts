@@ -36,7 +36,6 @@ export default defineConfig({
     description: '__MSG_extDescription__',
     default_locale: 'en',
     permissions: ['tabs', 'storage', 'alarms', 'idle', 'scripting', 'webNavigation'],
-    optional_permissions: ['notifications'],
     host_permissions: ['http://*/*', 'https://*/*'],
     action: {
       default_popup: 'popup.html',
