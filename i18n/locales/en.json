@@ -299,6 +299,9 @@
   "rangeMonth": {
     "message": "Last 30 days"
   },
+  "rangeQuarter": {
+    "message": "Last 90 days"
+  },
   "settingsDescription": {
     "message": "All data is stored locally in IndexedDB and is never uploaded to any server."
   },

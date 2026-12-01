@@ -5,7 +5,7 @@ import { db, getStatsForDateRange, getDailyTotalsForRange, getHourlyTotalsForDat
 import { sendMessage } from '../utils/messaging';
 import { dateString, formatDuration } from '../utils/time';
 
-export type StatsRange = 'today' | 'week' | 'month';
+export type StatsRange = 'today' | 'week' | 'month' | 'quarter';
 
 export interface ChartBar {
   key: string;
@@ -56,8 +56,8 @@ export function useStats() {
   });
 
   // One step back moves the window by its own length (paging, not sliding):
-  // today +-1 day, week +-7 days, month +-30 days.
-  const RANGE_DAYS: Record<StatsRange, number> = { today: 1, week: 7, month: 30 };
+  // today +-1 day, week +-7 days, month +-30 days, quarter +-90 days.
+  const RANGE_DAYS: Record<StatsRange, number> = { today: 1, week: 7, month: 30, quarter: 90 };
 
   function rangeToDates(r: StatsRange, off = offset.value): { start: string; end: string } {
     const endDate = new Date();

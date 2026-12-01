@@ -46,7 +46,7 @@
       </div>
     </div>
 
-    <!-- Wall-clock totals chart: hourly for today, daily for week / month -->
+    <!-- Wall-clock totals chart: hourly for today, daily for week / month / quarter -->
     <div v-if="bars.length" class="mb-5 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
       <div class="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <div class="flex items-center gap-1.5">
@@ -228,7 +228,7 @@ const emit = defineEmits<{
   'update:offset': [offset: number];
 }>();
 
-const ranges: StatsRange[] = ['today', 'week', 'month'];
+const ranges: StatsRange[] = ['today', 'week', 'month', 'quarter'];
 
 const chartTitleKey = computed(() => (props.range === 'today' ? 'statsHourlyTotalTitle' : 'statsDailyTotalTitle'));
 
@@ -262,6 +262,7 @@ function barHeight(bar: ChartBar): string {
 
 function showLabel(index: number): boolean {
   if (props.bars.length <= 7) return true;
-  return index % 4 === 0 || props.bars[index]?.isCurrent === true;
+  const step = props.bars.length > 30 ? 10 : 4;
+  return index % step === 0 || props.bars[index]?.isCurrent === true;
 }
 </script>

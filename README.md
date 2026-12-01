@@ -69,8 +69,8 @@ rules that you organize into switchable modes. All data stays on your device.
   the active mode, the reason, and how much of your daily budget you have
   already used, and it offers to close the tab or allow a few more minutes.
 - **Statistics.** The dashboard shows an hourly chart for today, daily charts
-  for the last 7 or 30 days, and a domain ranking with comparison bars for
-  both usage time and open counts.
+  for the last 7, 30, or 90 days, and a domain ranking with comparison bars
+  for both usage time and open counts.
 - **Debug panel.** An optional debug view exposes the live tracking state of
   every window and a detailed event log, which makes the timing behavior
   transparent and verifiable.

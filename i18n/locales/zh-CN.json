@@ -299,6 +299,9 @@
   "rangeMonth": {
     "message": "最近 30 天"
   },
+  "rangeQuarter": {
+    "message": "最近 90 天"
+  },
   "settingsDescription": {
     "message": "所有数据均存储在本地 IndexedDB 中，不会上传到任何服务器。"
   },
