@@ -38,7 +38,7 @@ jobs:
         run: |
           set -e
           if ! gh release view latest >/dev/null 2>&1; then
-            gh release create latest --prerelease --title "Latest" --notes "Rolling build of the main branch."
+            gh release create latest --prerelease --title "Development snapshot" --notes "Rolling development build of the main branch. This is not the latest stable release; see versioned releases."
           fi
           git tag -f latest "$GITHUB_SHA"
           git push -f origin latest
@@ -53,4 +53,4 @@ jobs:
             gh release delete-asset latest "$asset" --yes
           done
           gh release upload latest release-assets/*.zip
-          gh release edit latest --title "Latest (${SHORT})" --notes "Rolling build of main @ ${GITHUB_SHA}"
+          gh release edit latest --title "Development snapshot (${SHORT})" --notes "Rolling development build of main @ ${GITHUB_SHA}. This is not the latest stable release; see versioned releases."
