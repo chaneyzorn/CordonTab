@@ -8,6 +8,10 @@
   <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
 </p>
 
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/cordontab/fmmncgfdiocoddfgoemhemmhmildiign"><strong>Install from the Chrome Web Store</strong></a>
+</p>
+
 CordonTab is a Chrome extension that helps you understand and control how you
 spend time in the browser, similar to Screen Time on iOS. It measures how long
 you spend on each website and how often you open it, and it can intervene with
@@ -124,7 +128,11 @@ pnpm build          # Production build into .output/chrome-mv3/
 pnpm zip            # Package the build as a zip for store submission
 ```
 
-## Load in Chrome
+## Install
+
+Install CordonTab from the [Chrome Web Store](https://chromewebstore.google.com/detail/cordontab/fmmncgfdiocoddfgoemhemmhmildiign).
+
+To load a development build manually:
 
 1. Open `chrome://extensions/`.
 2. Enable **Developer mode**.

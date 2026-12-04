@@ -8,6 +8,10 @@
   <a href="./README.md">English</a> | <strong>简体中文</strong>
 </p>
 
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/cordontab/fmmncgfdiocoddfgoemhemmhmildiign"><strong>从 Chrome 应用商店安装</strong></a>
+</p>
+
 CordonTab 是一个 Chrome 扩展，帮助你了解并控制自己在浏览器中度过的时光，类似于 iOS 上的"屏幕使用时间"。它会统计你在每个网站上花费的时长和打开次数，并可以通过组织成"模式"的规则进行干预。所有数据都保存在你的设备上。
 
 ## 界面展示
@@ -93,7 +97,11 @@ pnpm build          # 生产构建，输出到 .output/chrome-mv3/
 pnpm zip            # 将构建产物打包为用于上架提交的 zip
 ```
 
-## 在 Chrome 中加载
+## 安装
+
+您可以从 [Chrome 应用商店](https://chromewebstore.google.com/detail/cordontab/fmmncgfdiocoddfgoemhemmhmildiign) 安装 CordonTab。
+
+如需手动加载开发构建：
 
 1. 打开 `chrome://extensions/`。
 2. 启用**开发者模式**。
