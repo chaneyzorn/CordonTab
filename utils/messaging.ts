@@ -37,6 +37,10 @@ export interface SwitchModeMessage extends BaseMessage {
 export interface OverrideMessage extends BaseMessage {
   type: 'OVERRIDE';
   tabId?: number;
+  // URL at the moment the user confirms the override. The worker prefers this
+  // over its session snapshot so a stale tracking record cannot target the
+  // wrong domain.
+  url?: string;
   minutes: number;
 }
 

@@ -1179,7 +1179,11 @@ export async function handleIdleStateChanged(newState: chrome.idle.IdleState): P
   await reevaluateActiveTabs();
 }
 
-export async function applyOverride(tabId: number, minutes: number): Promise<void> {
+function isOverridableUrl(value: string | undefined): value is string {
+  return !!value && !isChromeInternalUrl(value);
+}
+
+export async function applyOverride(tabId: number, minutes: number, urlHint?: string): Promise<void> {
   const settings = await getSettings();
   const mode = await getModeById(settings.activeModeId);
   if (!mode) return;
@@ -1192,23 +1196,19 @@ export async function applyOverride(tabId: number, minutes: number): Promise<voi
     }
   }
 
-  let domain: string | undefined;
-  let url: string | undefined;
-
-  if (session) {
-    domain = getDomain(session.url);
-    url = session.url;
-  } else {
+  let url = isOverridableUrl(urlHint) ? urlHint : undefined;
+  if (!url && session) url = session.url;
+  if (!url) {
     try {
       const tab = await chrome.tabs.get(tabId);
-      domain = getDomain(tab.url);
-      url = tab.url;
+      if (isOverridableUrl(tab.url)) url = tab.url;
     } catch {
-      // ignore
+      // Tab may already be gone; nothing further can be overridden.
     }
   }
 
-  if (domain) {
+  const domain = url ? getDomain(url) : undefined;
+  if (domain && url) {
     await createOverride(domain, mode.id, minutes * 60, url);
     await scheduleOverrideExpiryAlarm();
     await logEvent({
@@ -1226,14 +1226,35 @@ export async function applyOverride(tabId: number, minutes: number): Promise<voi
       domain,
       details: `Override granted for ${minutes} minutes in mode "${mode.name}".`,
     });
+    await evaluateAndNotify(tabId, url, domain);
   }
 
   await reevaluateActiveTabs();
 }
 
 export async function reevaluateActiveTabs(): Promise<void> {
+  // Enforcement surfaces are broader than timing sessions: a blocked tab can
+  // be visible without being tracked (for example in a background window).
+  // Include blockedTabs so overrides and expiries reach every tab that can
+  // currently show intervention UI.
+  const sessionByTab = new Map<number, ActiveSession>();
   for (const session of state.activeSessions.values()) {
-    await evaluateAndNotify(session.tabId, session.url, getDomain(session.url));
+    sessionByTab.set(session.tabId, session);
+  }
+
+  const tabIds = new Set<number>([...sessionByTab.keys(), ...state.blockedTabs.keys()]);
+  for (const tabId of tabIds) {
+    let url = sessionByTab.get(tabId)?.url;
+    if (!url) {
+      try {
+        const tab = await chrome.tabs.get(tabId);
+        url = tab.url || '';
+      } catch {
+        state.blockedTabs.delete(tabId);
+        continue;
+      }
+    }
+    await evaluateAndNotify(tabId, url, getDomain(url));
   }
   await updateActionIcon();
 }

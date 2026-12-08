@@ -124,10 +124,10 @@ export default defineBackground(() => {
           break;
         }
         case 'OVERRIDE': {
-          const { minutes } = message as OverrideMessage;
+          const { minutes, url } = message as OverrideMessage;
           const tabId = (message as OverrideMessage).tabId ?? sender.tab?.id;
           if (tabId) {
-            await applyOverride(tabId, minutes);
+            await applyOverride(tabId, minutes, url);
           }
           sendResponse({ ok: true });
           break;

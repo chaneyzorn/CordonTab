@@ -132,7 +132,14 @@ export default defineContentScript({
                 chrome.runtime.sendMessage({ type: 'CLOSE_TAB' });
               },
               onOverride: (minutes: number) => {
-                chrome.runtime.sendMessage({ type: 'OVERRIDE', minutes });
+                // The click is user feedback first: hide immediately, then let
+                // the worker persist the override and re-evaluate in the
+                // background. A failed request is recovered by the next
+                // evaluation instead of leaving the overlay stuck.
+                interception.action = null;
+                void chrome.runtime
+                  .sendMessage({ type: 'OVERRIDE', minutes, url: window.location.href })
+                  .catch(() => {});
               },
             });
           }

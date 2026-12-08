@@ -95,6 +95,12 @@ These invariants exist because specific bugs were fixed here. Preserve them.
   script sends `EVALUATE_TAB`; the worker evaluates and replies with
   BLOCK/ALLOW. Re-evaluation also happens on tab/window switches, rule or
   mode changes, and override expiry.
+- **Overlay commands may dismiss optimistically.** A temporary-allow click
+  hides the local overlay immediately, then asks the worker to persist the
+  override; the worker remains the source of truth and the next evaluation
+  reconciles a failed request. Re-evaluation must cover both tracked sessions
+  and `state.blockedTabs`, because a blocked tab may be visible without being
+  tracked.
 - **Debug logging is transition-only.** Block/allow debug events are logged
   only when a tab's enforcement state flips, never on every evaluation —
   the debug event log is a bounded ring and must not churn.
